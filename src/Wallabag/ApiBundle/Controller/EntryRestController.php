@@ -709,6 +709,10 @@ class EntryRestController extends WallabagRestController
 
         $url = $request->request->get('url');
 
+        if (!\is_string($url) || '' === trim($url)) {
+            throw new BadRequestHttpException('The "url" parameter is required.');
+        }
+
         $entry = $entryRepository->findByUrlAndUserId(
             $url,
             $this->getUser()->getId()
