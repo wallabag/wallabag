@@ -4682,16 +4682,16 @@
         },
         {
             "name": "j0k3r/php-readability",
-            "version": "1.3.1",
+            "version": "1.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/j0k3r/php-readability.git",
-                "reference": "8ed91105eaa5c40f4a31c25c7c1d3fcc12cf0aca"
+                "reference": "8d1b00eb25000bc387c79c782b61d998781d6c8c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/j0k3r/php-readability/zipball/8ed91105eaa5c40f4a31c25c7c1d3fcc12cf0aca",
-                "reference": "8ed91105eaa5c40f4a31c25c7c1d3fcc12cf0aca",
+                "url": "https://api.github.com/repos/j0k3r/php-readability/zipball/8d1b00eb25000bc387c79c782b61d998781d6c8c",
+                "reference": "8d1b00eb25000bc387c79c782b61d998781d6c8c",
                 "shasum": ""
             },
             "require": {
@@ -4753,7 +4753,7 @@
             ],
             "support": {
                 "issues": "https://github.com/j0k3r/php-readability/issues",
-                "source": "https://github.com/j0k3r/php-readability/tree/1.3.1"
+                "source": "https://github.com/j0k3r/php-readability/tree/1.3.2"
             },
             "funding": [
                 {
@@ -4761,7 +4761,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-03-27T19:36:19+00:00"
+            "time": "2026-11-27T09:23:09+00:00",
+            "published-time": "2026-11-27T09:23:46+00:00"
         },
         {
             "name": "javibravo/simpleue",
