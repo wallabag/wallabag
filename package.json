@@ -49,7 +49,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@babel/preset-env": "^7.29.7",
-    "@biomejs/biome": "^2.6.8",
+    "@biomejs/biome": "^2.6.9",
     "@codecov/webpack-plugin": "^2",
     "@symfony/webpack-encore": "^6.0.0",
     "autoprefixer": "^10.7.0",
