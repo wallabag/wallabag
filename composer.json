@@ -175,7 +175,7 @@
         "wallabag/rulerz-bundle": "dev-master",
         "webklex/php-imap": "^6.2",
         "willdurand/hateoas": "^3.12",
-        "willdurand/hateoas-bundle": "^2.7"
+        "willdurand/hateoas-bundle": "^3.0"
     },
     "require-dev": {
         "dama/doctrine-test-bundle": "^8.2.2",
