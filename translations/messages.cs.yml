@@ -806,3 +806,7 @@ feeds:
     last_fetch: 'Poslední úspěšná aktualizace: %date%'
     manual_mode: Ručně
     page_title: Odběry kanálů
+update:
+    available: Je k dispozici wallabag %version%.
+    security_banner: 'wallabag %version% opravuje bezpečnostní nedostatky: aktualizujte svou instanci co nejdříve.'
+    read_more: Přečtěte si poznámky k vydání
