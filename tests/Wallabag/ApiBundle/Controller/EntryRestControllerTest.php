@@ -1236,6 +1236,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertEmpty($content);
     }
 
+    public function testPostEntriesTagsListActionWithoutListParameter()
+    {
+        $this->client->request('POST', '/api/entries/tags/lists');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
     public function testDeleteEntriesTagsListAction()
     {
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
@@ -1323,6 +1334,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertEmpty($content);
     }
 
+    public function testDeleteEntriesTagsListActionWithoutListParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/tags/list');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
     public function testPostEntriesListAction()
     {
         $list = [
@@ -1346,6 +1368,28 @@ class EntryRestControllerTest extends WallabagApiTestCase
     public function testPostEntriesListActionWithNoUrls()
     {
         $this->client->request('POST', '/api/entries/lists?urls=' . json_encode([]));
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
+    public function testPostEntriesListActionWithoutUrlsParameter()
+    {
+        $this->client->request('POST', '/api/entries/lists');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
+    public function testPostEntriesListActionWithEmptyUrlsParameter()
+    {
+        $this->client->request('POST', '/api/entries/lists?urls=');
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -1382,6 +1426,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
     public function testDeleteEntriesListActionWithNoUrls()
     {
         $this->client->request('DELETE', '/api/entries/list?urls=' . json_encode([]));
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
+    public function testDeleteEntriesListActionWithoutUrlsParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/list');
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
