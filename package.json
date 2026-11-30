@@ -89,7 +89,7 @@
     "@symfony/stimulus-bridge": "^4.0.2",
     "annotator": "wallabag/annotator#master",
     "clipboard": "^2.0.11",
-    "hammerjs": "^2.0.8",
+    "hammerjs": "^2.0.10",
     "highlight.js": "^11.12.0",
     "icomoon-free-npm": "^0.0.0",
     "jr-qrcode": "^1.2.1",
