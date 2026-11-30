@@ -3063,10 +3063,10 @@ postcss-discard-overridden@^7.0.3:
   resolved "https://registry.yarnpkg.com/postcss-discard-overridden/-/postcss-discard-overridden-7.0.3.tgz#366895511ed1d5ffe2d16a84c530d05e554ebff0"
   integrity sha512-aNovXo9UsZuRNLzHJtp13lHIvinDPfiXBPePpXkSjCbgp++iU2FqE+YxvjIsg6EdyPZsASFbfu+JcBFVsErXIQ==
 
-postcss-loader@^8.2.1:
-  version "8.2.1"
-  resolved "https://registry.yarnpkg.com/postcss-loader/-/postcss-loader-8.2.1.tgz#c3d9b35498af906fe6c25eb62583c06f619f92fc"
-  integrity sha512-k98jtRzthjj3f76MYTs9JTpRqV1RaaMhEU0Lpw9OTmQZQdppg4B30VZ74BojuBHt3F4KyubHJoXCMUeM8Bqeow==
+postcss-loader@^8.2.2:
+  version "8.2.2"
+  resolved "https://registry.yarnpkg.com/postcss-loader/-/postcss-loader-8.2.2.tgz#2f3cf970051a0b41eb5ba02f63dd180ba3785e9b"
+  integrity sha512-NMFUxyFeNHdQSnK0wewFwnkYwsjmohSZzGUBTjcxPMJzOOf7BVANeU8rljwkfjuWhZVRSGgCaXwV6YSkfETeyg==
   dependencies:
     cosmiconfig "^9.0.0"
     jiti "^2.5.1"
