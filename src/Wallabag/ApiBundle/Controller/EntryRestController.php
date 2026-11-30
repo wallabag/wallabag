@@ -526,15 +526,15 @@ class EntryRestController extends WallabagRestController
 
         $urls = json_decode($request->query->get('urls', '[]'));
 
+        $results = [];
+        if (empty($urls)) {
+            return $this->sendResponse($results);
+        }
+
         $limit = $this->getParameter('wallabag_core.api_limit_mass_actions');
 
         if (\count($urls) > $limit) {
             throw new HttpException(400, 'API limit reached');
-        }
-
-        $results = [];
-        if (empty($urls)) {
-            return $this->sendResponse($results);
         }
 
         // handle multiple urls
