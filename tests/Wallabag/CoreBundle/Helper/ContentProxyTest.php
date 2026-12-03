@@ -1293,6 +1293,67 @@ class ContentProxyTest extends TestCase
         $this->assertSame($expected_origin_url, $entry->getOriginUrl());
     }
 
+    public function testHeadersWithInvalidUTF8AreConvertedToUTF8()
+    {
+        $tagger = $this->getTaggerMock();
+        $tagger->expects($this->once())
+            ->method('tag');
+
+        $graby = $this->getMockBuilder(Graby::class)
+            ->setMethods(['fetchContent'])
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $graby->expects($this->any())
+            ->method('fetchContent')
+            ->willReturn([
+                'html' => 'foo',
+                'title' => 'bar',
+                'url' => '',
+                'headers' => [
+                    'content-type' => "text/html; name=\"espa\xF1a\"",
+                    'content-disposition' => "inline; filename=\"espa\xF1a.html\"",
+                    'x-already-utf8' => 'España',
+                ],
+                'language' => '',
+            ]);
+
+        $proxy = new ContentProxy($graby, $tagger, $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+        $entry = new Entry(new User());
+        $proxy->updateEntry($entry, 'http://0.0.0.0');
+
+        $this->assertSame([
+            'content-type' => 'text/html; name="españa"',
+            'content-disposition' => 'inline; filename="españa.html"',
+            'x-already-utf8' => 'España',
+        ], $entry->getHeaders());
+        $this->assertSame('text/html; name="españa"', $entry->getMimetype());
+    }
+
+    public function testNullHeaderIsPreserved()
+    {
+        $graby = $this->getMockBuilder(Graby::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $proxy = new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+        $entry = new Entry(new User());
+        $proxy->updateEntry(
+            $entry,
+            'http://0.0.0.0',
+            [
+                'html' => 'foo',
+                'title' => 'bar',
+                'url' => 'http://0.0.0.0',
+                'headers' => ['content-type' => null],
+            ],
+            true
+        );
+
+        $this->assertSame(['content-type' => null], $entry->getHeaders());
+        $this->assertNull($entry->getMimetype());
+    }
+
     /**
      * https://stackoverflow.com/a/18506801.
      *
