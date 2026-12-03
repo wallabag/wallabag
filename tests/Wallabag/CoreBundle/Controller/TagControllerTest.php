@@ -196,6 +196,44 @@ class TagControllerTest extends WallabagCoreTestCase
         $this->assertEmpty($entry2->getTagsLabel());
     }
 
+    public function testDeleteTagOnlyRemovesItFromTheEntriesOfTheUser()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $tag = new Tag();
+        $tag->setLabel('tag to delete');
+
+        $otherUser = $this->getEntityManager()
+            ->getRepository(User::class)
+            ->findOneByUserName('bob');
+
+        $entries = [];
+        foreach ([$this->getLoggedInUser(), $this->getLoggedInUser(), $otherUser] as $key => $user) {
+            $entry = new Entry($user);
+            $entry->setUrl('http://0.0.0.0/delete-tag-' . $key);
+            $entry->addTag($tag);
+            $this->getEntityManager()->persist($entry);
+            $entries[] = $entry;
+        }
+
+        $this->getEntityManager()->flush();
+        $this->getEntityManager()->clear();
+
+        $crawler = $client->request('GET', '/tag/list');
+        $client->submit($crawler->filter('form[action^="/tag/delete/' . $tag->getSlug() . '"]')->form());
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+
+        $repository = $client->getContainer()
+            ->get(EntityManagerInterface::class)
+            ->getRepository(Entry::class);
+
+        $this->assertEmpty($repository->find($entries[0]->getId())->getTags());
+        $this->assertEmpty($repository->find($entries[1]->getId())->getTags());
+        $this->assertCount(1, $repository->find($entries[2]->getId())->getTags());
+    }
+
     public function testShowEntriesForTagAction()
     {
         $this->logInAs('admin');
