@@ -256,7 +256,7 @@ class ContentProxy
     private function sanitizeHeaders(array $headers): array
     {
         return array_map(static function ($value) {
-            if (mb_check_encoding($value, 'UTF-8')) {
+            if (!\is_string($value) || mb_check_encoding($value, 'UTF-8')) {
                 return $value;
             }
 

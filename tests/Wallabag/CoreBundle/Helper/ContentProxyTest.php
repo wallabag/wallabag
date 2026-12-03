@@ -1330,6 +1330,30 @@ class ContentProxyTest extends TestCase
         $this->assertSame('text/html; name="españa"', $entry->getMimetype());
     }
 
+    public function testNullHeaderIsPreserved()
+    {
+        $graby = $this->getMockBuilder(Graby::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $proxy = new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+        $entry = new Entry(new User());
+        $proxy->updateEntry(
+            $entry,
+            'http://0.0.0.0',
+            [
+                'html' => 'foo',
+                'title' => 'bar',
+                'url' => 'http://0.0.0.0',
+                'headers' => ['content-type' => null],
+            ],
+            true
+        );
+
+        $this->assertSame(['content-type' => null], $entry->getHeaders());
+        $this->assertNull($entry->getMimetype());
+    }
+
     /**
      * https://stackoverflow.com/a/18506801.
      *
