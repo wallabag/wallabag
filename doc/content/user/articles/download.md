@@ -19,3 +19,7 @@ these formats. For example, on **Unread** view, click on this icon in
 the top bar:
 
 ![download articles](/img/user/download_articles.png)
+
+In ePUB exports, the images of the articles are downloaded and embedded in
+the file. Images bigger than 10 MB are skipped, and wallabag stops
+downloading images after 100 images or 15 seconds.
