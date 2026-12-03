@@ -696,6 +696,10 @@ class EntryRestController extends WallabagRestController
      *     @OA\Response(
      *         response="200",
      *         description="Returned when successful"
+     *     ),
+     *     @OA\Response(
+     *         response="400",
+     *         description="Returned when the url parameter is missing or invalid"
      *     )
      * )
      *
@@ -711,6 +715,10 @@ class EntryRestController extends WallabagRestController
 
         if (!\is_string($url) || '' === trim($url)) {
             throw new BadRequestHttpException('The "url" parameter is required.');
+        }
+
+        if (!$this->isValidEntryUrl($url)) {
+            throw new BadRequestHttpException('The "url" parameter is not a valid URL.');
         }
 
         $entry = $entryRepository->findByUrlAndUserId(
@@ -1415,5 +1423,20 @@ class EntryRestController extends WallabagRestController
             'authors' => $request->request->get('authors', ''),
             'origin_url' => $request->request->get('origin_url', ''),
         ];
+    }
+
+    private function isValidEntryUrl(string $url): bool
+    {
+        $url = trim($url);
+
+        if (!preg_match('!^[a-z][a-z0-9+.-]*://!i', $url)) {
+            $url = 'http://' . $url;
+        }
+
+        $parts = parse_url($url);
+
+        return isset($parts['scheme'], $parts['host'])
+            && \in_array(strtolower($parts['scheme']), ['http', 'https', 'feed'], true)
+            && !preg_match('/\s/', $parts['host']);
     }
 }

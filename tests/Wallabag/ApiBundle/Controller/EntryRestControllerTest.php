@@ -554,6 +554,8 @@ class EntryRestControllerTest extends WallabagApiTestCase
             'empty url' => [['url' => '']],
             'blank url' => [['url' => '   ']],
             'url as a list' => [['url' => ['https://www.wallabag.org']]],
+            'text that is not a url' => [['url' => 'not a URL']],
+            'unsupported scheme' => [['url' => 'ftp://example.com/file']],
         ];
     }
 
