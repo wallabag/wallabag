@@ -346,6 +346,7 @@ class EntryRestController extends WallabagRestController
                     'tags' => $tags,
                     'since' => $since,
                     'detail' => $detail,
+                    'domain_name' => $domainName,
                     'annotations' => $hasAnnotations,
                 ],
                 true

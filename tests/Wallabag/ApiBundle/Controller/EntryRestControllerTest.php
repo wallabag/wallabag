@@ -190,6 +190,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
             'tags' => 'foo',
             'since' => 1443274283,
             'public' => 0,
+            'domain_name' => 'domain.io',
             'annotations' => 1,
         ]);
 
@@ -218,6 +219,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
             $this->assertStringContainsString('tags=foo', $content['_links'][$link]['href']);
             $this->assertStringContainsString('since=1443274283', $content['_links'][$link]['href']);
             $this->assertStringContainsString('public=0', $content['_links'][$link]['href']);
+            $this->assertStringContainsString('domain_name=domain.io', $content['_links'][$link]['href']);
             $this->assertStringContainsString('annotations=1', $content['_links'][$link]['href']);
         }
 
