@@ -2037,6 +2037,56 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertStringContainsString('/view/', $client->getResponse()->getTargetUrl(), 'All random');
     }
 
+    public function testRandomFromFilteredList(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/unread/list');
+        $this->assertSame('/unread/random', $crawler->filter('a[href*="/random"]')->attr('href'));
+
+        // the unread status is checked by default when filtering from the unread list
+        $form = $crawler->filter('button[id=submit-filter]')->form();
+        $crawler = $client->submit($form, [
+            'entry_filter[language]' => 'de',
+        ]);
+
+        // entry6 is in German too, but it is archived
+        $this->assertCount(1, $crawler->filter($this->entryDataTestAttribute));
+
+        $randomLink = $crawler->filter('a[href*="/random"]')->link();
+        $this->assertStringContainsString('entry_filter%5BisUnread%5D=1', $randomLink->getUri());
+        $this->assertStringContainsString('entry_filter%5Blanguage%5D=de', $randomLink->getUri());
+
+        $client->click($randomLink);
+
+        $entry = $this->getEntityManager()
+            ->getRepository(Entry::class)
+            ->findByUrlAndUserId('http://0.0.0.0/entry7', $this->getLoggedInUserId());
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertStringEndsWith('/view/' . $entry->getId(), $client->getResponse()->getTargetUrl());
+    }
+
+    public function testRandomWithFiltersMatchingNoEntry(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        // the only starred entry is in French
+        $client->request('GET', '/starred/random', [
+            'entry_filter' => ['language' => 'de'],
+        ]);
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/starred/list?entry_filter%5Blanguage%5D=de', $client->getResponse()->getTargetUrl());
+
+        $crawler = $client->followRedirect();
+
+        $this->assertCount(0, $crawler->filter($this->entryDataTestAttribute));
+        $this->assertStringContainsString('flashes.entry.notice.no_random_entry', $crawler->filter('body')->extract(['_text'])[0]);
+    }
+
     public function testMass(): void
     {
         $this->logInAs('admin');
