@@ -5,12 +5,14 @@ namespace Wallabag\Controller;
 use Craue\ConfigBundle\Util\Config;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Doctrine\ORM\QueryBuilder;
 use Pagerfanta\Doctrine\ORM\QueryAdapter as DoctrineORMAdapter;
 use Pagerfanta\Exception\OutOfRangeCurrentPageException;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Cache;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdaterInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -379,20 +381,36 @@ class EntryController extends AbstractController
 
     /**
      * Shows random entry depending on the given type.
+     * The filters of the entries list, given in the query string, are applied too.
      *
      * @return RedirectResponse
      */
     #[Route(path: '/{type}/random', name: 'random_entry', methods: ['GET'], requirements: ['type' => 'unread|starred|archive|untagged|annotated|all'])]
     #[IsGranted('LIST_ENTRIES')]
-    public function redirectRandomEntryAction(string $type = 'all')
+    public function redirectRandomEntryAction(Request $request, string $type = 'all')
     {
+        $userId = $this->getUser()->getId();
+
+        $qb = match ($type) {
+            'unread' => $this->entryRepository->getBuilderForUnreadByUser($userId),
+            'starred' => $this->entryRepository->getBuilderForStarredByUser($userId),
+            'archive' => $this->entryRepository->getBuilderForArchiveByUser($userId),
+            'untagged' => $this->entryRepository->getBuilderForUntaggedByUser($userId),
+            'annotated' => $this->entryRepository->getBuilderForAnnotationsByUser($userId),
+            default => $this->entryRepository->getBuilderForAllByUser($userId),
+        };
+
+        $form = $this->applyEntryFilters($request, $qb);
+
         try {
-            $entry = $this->entryRepository
-                ->getRandomEntry($this->getUser()->getId(), $type);
+            $entry = $this->entryRepository->getRandomEntry($qb);
         } catch (NoResultException) {
             $this->addFlash('notice', 'flashes.entry.notice.no_random_entry');
 
-            return $this->redirect($this->generateUrl($type));
+            // go back to the list, with the same filters
+            $parameters = $form->isSubmitted() ? [$form->getName() => $request->query->all($form->getName())] : [];
+
+            return $this->redirect($this->generateUrl($type, $parameters));
         }
 
         return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
@@ -687,15 +705,7 @@ class EntryController extends AbstractController
 
         $request->getSession()->set(self::LAST_ENTRIES_LIST_SESSION_KEY, $request->getRequestUri());
 
-        $form = $this->createForm(EntryFilterType::class, [], $formOptions);
-
-        if ($request->query->has($form->getName())) {
-            // manually bind values from the request
-            $form->submit($request->query->all($form->getName()));
-
-            // build the query from the given form object
-            $this->filterBuilderUpdater->addFilterConditions($form, $qb);
-        }
+        $form = $this->applyEntryFilters($request, $qb, $formOptions);
 
         $pagerAdapter = new DoctrineORMAdapter($qb->getQuery(), true, false);
 
@@ -721,6 +731,25 @@ class EntryController extends AbstractController
                 'isFiltered' => $form->isSubmitted(),
             ],
         );
+    }
+
+    /**
+     * Apply the filters of the entries list, given in the query string, to the query builder.
+     * The returned form is submitted only if filters were given.
+     */
+    private function applyEntryFilters(Request $request, QueryBuilder $qb, array $formOptions = []): FormInterface
+    {
+        $form = $this->createForm(EntryFilterType::class, [], $formOptions);
+
+        if ($request->query->has($form->getName())) {
+            // manually bind values from the request
+            $form->submit($request->query->all($form->getName()));
+
+            // build the query from the given form object
+            $this->filterBuilderUpdater->addFilterConditions($form, $qb);
+        }
+
+        return $form;
     }
 
     /**
