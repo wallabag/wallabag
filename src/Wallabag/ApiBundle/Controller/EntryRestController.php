@@ -466,7 +466,7 @@ class EntryRestController extends WallabagRestController
 
         $urls = json_decode($request->query->get('urls', '[]'));
 
-        if (empty($urls)) {
+        if (!\is_array($urls) || empty($urls)) {
             return $this->sendResponse([]);
         }
 
@@ -527,7 +527,7 @@ class EntryRestController extends WallabagRestController
         $urls = json_decode($request->query->get('urls', '[]'));
 
         $results = [];
-        if (empty($urls)) {
+        if (!\is_array($urls) || empty($urls)) {
             return $this->sendResponse($results);
         }
 
@@ -1276,7 +1276,7 @@ class EntryRestController extends WallabagRestController
 
         $list = json_decode($request->query->get('list', '[]'));
 
-        if (empty($list)) {
+        if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
         }
 
@@ -1343,7 +1343,7 @@ class EntryRestController extends WallabagRestController
 
         $list = json_decode($request->query->get('list', '[]'));
 
-        if (empty($list)) {
+        if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
         }
 
