@@ -142,6 +142,13 @@ a persistent volume and HTTPS. It asks for a password and creates the
 
 [Install wallabag on Pethost](https://pethost.dev/templates/wallabag/)
 
+### Weeny.Cloud
+
+Weeny.Cloud runs wallabag on a VM with private HTTPS, SQLite and persistent images.
+Setup replaces the default password with a generated one before publishing the HTTPS address.
+
+[Install wallabag on Weeny.Cloud](https://weeny.cloud/deploy/wallabag)
+
 ### Hostim
 
 Hostim has a one-click template that runs the wallabag Docker image with a
