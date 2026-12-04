@@ -647,6 +647,8 @@ site_credential:
         back_to_list: Revenir à la liste
 error:
     page_title: Une erreur est survenue
+toast:
+    close: Fermer
 flashes:
     config:
         notice:
