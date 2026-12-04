@@ -3,11 +3,13 @@
 namespace Wallabag\Controller;
 
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
+use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdaterInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 use Wallabag\Entity\Entry;
+use Wallabag\Form\Type\EntryFilterType;
 use Wallabag\Helper\EntriesExport;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\TagRepository;
@@ -40,26 +42,20 @@ class ExportController extends AbstractController
 
     /**
      * Export all entries for current user.
+     * The filters of the entries list, given in the query string, are applied too.
      *
      * @return Response
      */
     #[Route(path: '/export/{category}.{format}', name: 'export_entries', methods: ['GET'], requirements: ['format' => 'epub|pdf|json|xml|txt|csv|md', 'category' => 'all|unread|starred|archive|tag_entries|untagged|search|annotated|same_domain'])]
     #[IsGranted('EXPORT_ENTRIES')]
-    public function downloadEntriesAction(Request $request, EntryRepository $entryRepository, TagRepository $tagRepository, EntriesExport $entriesExport, string $format, string $category, int $entry = 0)
+    public function downloadEntriesAction(Request $request, EntryRepository $entryRepository, TagRepository $tagRepository, EntriesExport $entriesExport, FilterBuilderUpdaterInterface $filterBuilderUpdater, string $format, string $category, int $entry = 0)
     {
         $method = ucfirst($category);
         $methodBuilder = 'getBuilderFor' . $method . 'ByUser';
         $title = $method;
 
-        if ('same_domain' === $category) {
-            $entries = $entryRepository->getBuilderForSameDomainByUser(
-                $this->getUser()->getId(),
-                $request->query->getInt('entry'),
-            )->getQuery()
-             ->getResult();
-
-            $title = 'Same domain';
-        } elseif ('tag_entries' === $category) {
+        if ('tag_entries' === $category) {
+            // entries of a tag can't be filtered
             $tag = $tagRepository->findOneBySlug($request->query->get('tag'));
 
             $entries = $entryRepository->findAllByTagId(
@@ -68,30 +64,49 @@ class ExportController extends AbstractController
             );
 
             $title = 'Tag ' . $tag->getLabel();
-        } elseif ('search' === $category) {
-            $searchTerm = $request->query->all('search_entry')['term'] ?? '';
-            $currentRoute = $request->query->get('currentRoute') ?? '';
-
-            $entries = $entryRepository->getBuilderForSearchByUser(
-                $this->getUser()->getId(),
-                $searchTerm,
-                $currentRoute,
-            )->getQuery()
-             ->getResult();
-
-            $title = 'Search ' . $searchTerm;
-        } elseif ('annotated' === $category) {
-            $entries = $entryRepository->getBuilderForAnnotationsByUser(
-                $this->getUser()->getId(),
-            )->getQuery()
-             ->getResult();
-
-            $title = 'With annotations';
         } else {
-            $entries = $entryRepository
-                ->$methodBuilder($this->getUser()->getId())
-                ->getQuery()
-                ->getResult();
+            if ('same_domain' === $category) {
+                $qb = $entryRepository->getBuilderForSameDomainByUser(
+                    $this->getUser()->getId(),
+                    $request->query->getInt('entry'),
+                );
+
+                $title = 'Same domain';
+            } elseif ('search' === $category) {
+                $searchTerm = $request->query->all('search_entry')['term'] ?? '';
+                $currentRoute = $request->query->get('currentRoute') ?? '';
+
+                $qb = $entryRepository->getBuilderForSearchByUser(
+                    $this->getUser()->getId(),
+                    $searchTerm,
+                    $currentRoute,
+                );
+
+                $title = 'Search ' . $searchTerm;
+            } elseif ('annotated' === $category) {
+                $qb = $entryRepository->getBuilderForAnnotationsByUser(
+                    $this->getUser()->getId(),
+                );
+
+                $title = 'With annotations';
+            } else {
+                $qb = $entryRepository->$methodBuilder($this->getUser()->getId());
+            }
+
+            $form = $this->createForm(EntryFilterType::class);
+
+            if ($request->query->has($form->getName())) {
+                // export the same entries as the filtered list
+                $form->submit($request->query->all($form->getName()));
+                $filterBuilderUpdater->addFilterConditions($form, $qb);
+
+                // like the filtered list, titled "Filtered entries"
+                if ('all' === $category) {
+                    $title = 'Filtered';
+                }
+            }
+
+            $entries = $qb->getQuery()->getResult();
         }
 
         try {

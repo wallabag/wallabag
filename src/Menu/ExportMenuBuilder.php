@@ -56,6 +56,11 @@ class ExportMenuBuilder
             $parameters['entry'] = $filters['entry'] ?? null;
         }
 
+        if (isset($filters['entry_filter']) && \is_array($filters['entry_filter'])) {
+            // filters applied on the entries list
+            $parameters['entry_filter'] = $filters['entry_filter'];
+        }
+
         $menu = $this->factory->createItem('list_exports');
 
         if ($this->authorization->isGranted('EXPORT_ENTRIES')) {
