@@ -28,6 +28,9 @@
 {% elseif export_category == 'same_domain' %}
     {% set export_filters = {entry: app.request.attributes.get('id')} %}
 {% endif %}
+{% if app.request.query.has('entry_filter') %}
+    {% set export_filters = export_filters|merge({entry_filter: app.request.query.all('entry_filter')}) %}
+{% endif %}
 {% set list_exports = knp_menu_get('wallabag_list_exports', [], {category: export_category, filters: export_filters}) %}
 {% set has_exports = list_exports.hasChildren and list_exports.displayChildren %}
 
