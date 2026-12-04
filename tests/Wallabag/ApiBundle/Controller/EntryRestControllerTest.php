@@ -1247,6 +1247,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertEmpty($content);
     }
 
+    public function testPostEntriesTagsListActionWithNonArrayListParameter()
+    {
+        $this->client->request('POST', '/api/entries/tags/lists?list="something"');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
     public function testDeleteEntriesTagsListAction()
     {
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
@@ -1345,6 +1356,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertEmpty($content);
     }
 
+    public function testDeleteEntriesTagsListActionWithNonArrayListParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/tags/list?list="something"');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
     public function testPostEntriesListAction()
     {
         $list = [
@@ -1398,6 +1420,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertEmpty($content);
     }
 
+    public function testPostEntriesListActionWithNonArrayUrlsParameter()
+    {
+        $this->client->request('POST', '/api/entries/lists?urls="something"');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
     public function testDeleteEntriesListAction()
     {
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
@@ -1437,6 +1470,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
     public function testDeleteEntriesListActionWithoutUrlsParameter()
     {
         $this->client->request('DELETE', '/api/entries/list');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertEmpty($content);
+    }
+
+    public function testDeleteEntriesListActionWithNonArrayUrlsParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/list?urls="something"');
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
