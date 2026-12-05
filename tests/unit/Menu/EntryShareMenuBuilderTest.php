@@ -38,7 +38,7 @@ final class EntryShareMenuBuilderTest extends TestCase
         $entry = new Entry(new User());
         $entry->setUrl('https://example.com/article');
         $entry->setOriginUrl($origin);
-        $authorization = $this->createMock(AuthorizationCheckerInterface::class);
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
         $settings = $this->createMock(Config::class);
         $settings->method('get')->willReturnMap([
             ['share_shaarli', '1'],

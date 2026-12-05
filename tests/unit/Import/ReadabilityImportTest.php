@@ -54,7 +54,7 @@ final class ReadabilityImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createMock(Entry::class);
+        $entry = $this->createStub(Entry::class);
 
         $this->contentProxy
             ->expects($this->exactly(3))
@@ -111,7 +111,7 @@ final class ReadabilityImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createMock(Entry::class);
+        $entry = $this->createStub(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
@@ -145,7 +145,7 @@ final class ReadabilityImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createMock(Entry::class);
+        $entry = $this->createStub(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())

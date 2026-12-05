@@ -45,9 +45,9 @@ final class AuthenticationFailureListenerTest extends TestCase
 
     public function testOnAuthenticationFailure(): void
     {
-        $authenticator = $this->createMock(AuthenticatorInterface::class);
+        $authenticator = $this->createStub(AuthenticatorInterface::class);
 
-        $exception = $this->createMock(AuthenticationException::class);
+        $exception = $this->createStub(AuthenticationException::class);
 
         $event = new LoginFailureEvent($exception, $authenticator, $this->requestStack->getMainRequest(), null, 'main', null);
 
