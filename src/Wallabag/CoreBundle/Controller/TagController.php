@@ -283,9 +283,7 @@ class TagController extends AbstractController
             throw new BadRequestHttpException('Bad CSRF token.');
         }
 
-        foreach ($tag->getEntriesByUserId($this->getUser()->getId()) as $entry) {
-            $entryRepository->removeTag($this->getUser()->getId(), $tag);
-        }
+        $entryRepository->removeTag($this->getUser()->getId(), $tag);
 
         // remove orphan tag in case no entries are associated to it
         if (0 === \count($tag->getEntries())) {
