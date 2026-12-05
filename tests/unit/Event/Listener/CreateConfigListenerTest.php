@@ -30,12 +30,8 @@ class CreateConfigListenerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-        $this->requestStack = $this->getMockBuilder(RequestStack::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
+        $this->requestStack = $this->createMock(RequestStack::class);
 
         $this->listener = new CreateConfigListener(
             $this->em,

@@ -10,9 +10,7 @@ class ImportChainTest extends TestCase
 {
     public function testGetAll(): void
     {
-        $import = $this->getMockBuilder(ImportInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $import = $this->createMock(ImportInterface::class);
 
         $importChain = new ImportChain();
         $importChain->addImport($import, 'alias');

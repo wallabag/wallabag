@@ -106,17 +106,11 @@ class WallabagExtensionTest extends TestCase
 
     private function createExtension(string $articleReportingUrl = 'mailto:support@example.com'): WallabagExtension
     {
-        $entryRepository = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepository = $this->createMock(EntryRepository::class);
 
-        $tokenStorage = $this->getMockBuilder(TokenStorageInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $tokenStorage = $this->createMock(TokenStorageInterface::class);
 
-        $translator = $this->getMockBuilder(TranslatorInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $translator = $this->createMock(TranslatorInterface::class);
 
         return new WallabagExtension($entryRepository, $tokenStorage, 0, $translator, '', $articleReportingUrl);
     }

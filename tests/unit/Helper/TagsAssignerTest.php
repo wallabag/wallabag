@@ -102,8 +102,6 @@ class TagsAssignerTest extends TestCase
 
     private function getTagRepositoryMock()
     {
-        return $this->getMockBuilder(TagRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(TagRepository::class);
     }
 }

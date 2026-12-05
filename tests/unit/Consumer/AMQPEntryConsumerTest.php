@@ -18,9 +18,7 @@ class AMQPEntryConsumerTest extends TestCase
 {
     public function testMessageOk(): void
     {
-        $em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(EntityManager::class);
 
         $em
             ->expects($this->once())
@@ -93,9 +91,7 @@ JSON;
         $user = new User();
         $entry = new Entry($user);
 
-        $userRepository = $this->getMockBuilder(UserRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $userRepository = $this->createMock(UserRepository::class);
 
         $userRepository
             ->expects($this->once())
@@ -104,9 +100,7 @@ JSON;
             ->with(1)
             ->willReturn($user);
 
-        $import = $this->getMockBuilder(AbstractImport::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $import = $this->createMock(AbstractImport::class);
 
         $import
             ->expects($this->once())
@@ -119,9 +113,7 @@ JSON;
             ->with(json_decode($body, true))
             ->willReturn($entry);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->once())
@@ -143,9 +135,7 @@ JSON;
 
     public function testMessageWithBadUser(): void
     {
-        $em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(EntityManager::class);
 
         $em
             ->expects($this->never())
@@ -160,9 +150,7 @@ JSON;
         $user = new User();
         $entry = new Entry($user);
 
-        $userRepository = $this->getMockBuilder(UserRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $userRepository = $this->createMock(UserRepository::class);
 
         $userRepository
             ->expects($this->once())
@@ -171,13 +159,9 @@ JSON;
             ->with(123)
             ->willReturn(null);
 
-        $import = $this->getMockBuilder(AbstractImport::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $import = $this->createMock(AbstractImport::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->never())
@@ -201,9 +185,7 @@ JSON;
 
     public function testMessageWithEntryProcessed(): void
     {
-        $em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(EntityManager::class);
 
         $em
             ->expects($this->never())
@@ -217,9 +199,7 @@ JSON;
 
         $user = new User();
 
-        $userRepository = $this->getMockBuilder(UserRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $userRepository = $this->createMock(UserRepository::class);
 
         $userRepository
             ->expects($this->once())
@@ -228,9 +208,7 @@ JSON;
             ->with(123)
             ->willReturn($user);
 
-        $import = $this->getMockBuilder(AbstractImport::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $import = $this->createMock(AbstractImport::class);
 
         $import
             ->expects($this->once())
@@ -243,9 +221,7 @@ JSON;
             ->with(json_decode($body, true))
             ->willReturn(null);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->never())
