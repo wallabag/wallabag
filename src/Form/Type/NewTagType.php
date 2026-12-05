@@ -20,7 +20,6 @@ class NewTagType extends AbstractType
             ->add('label', TextType::class, [
                 'required' => true,
                 'attr' => [
-                    'placeholder' => 'tag.new.placeholder',
                     'max_length' => self::MAX_LENGTH,
                 ],
             ])
