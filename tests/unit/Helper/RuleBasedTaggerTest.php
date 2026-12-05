@@ -248,18 +248,14 @@ class RuleBasedTaggerTest extends TestCase
             ->method('satisfies')
             ->willReturn(true);
 
-        $query = $this->getMockBuilder(AbstractQuery::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $query = $this->createMock(AbstractQuery::class);
 
         $query
             ->expects($this->once())
             ->method('getResult')
             ->willReturn([new Entry($user), new Entry($user)]);
 
-        $qb = $this->getMockBuilder(QueryBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $qb = $this->createMock(QueryBuilder::class);
 
         $qb
             ->expects($this->once())
@@ -309,23 +305,17 @@ class RuleBasedTaggerTest extends TestCase
 
     private function getRulerZMock()
     {
-        return $this->getMockBuilder(RulerZ::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(RulerZ::class);
     }
 
     private function getTagRepositoryMock()
     {
-        return $this->getMockBuilder(TagRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(TagRepository::class);
     }
 
     private function getEntryRepositoryMock()
     {
-        return $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(EntryRepository::class);
     }
 
     private function getLogger()

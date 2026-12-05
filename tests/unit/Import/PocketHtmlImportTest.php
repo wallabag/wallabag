@@ -44,9 +44,7 @@ class PocketHtmlImportTest extends TestCase
         $pocketHtmlImport = $this->getPocketHtmlImport(false, 2);
         $pocketHtmlImport->setFilepath(__DIR__ . '/../../fixtures/Import/ril_export.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
@@ -57,9 +55,7 @@ class PocketHtmlImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entry = $this->createMock(Entry::class);
 
         $titles = [];
         $this->contentProxy
@@ -84,9 +80,7 @@ class PocketHtmlImportTest extends TestCase
         $pocketHtmlImport = $this->getPocketHtmlImport(false, 1);
         $pocketHtmlImport->setFilepath(__DIR__ . '/../../fixtures/Import/ril_export.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
@@ -121,9 +115,7 @@ class PocketHtmlImportTest extends TestCase
         $pocketHtmlImport = $this->getPocketHtmlImport();
         $pocketHtmlImport->setFilepath(__DIR__ . '/../../fixtures/Import/ril_export.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -132,17 +124,13 @@ class PocketHtmlImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entry = $this->createMock(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(2))
@@ -161,9 +149,7 @@ class PocketHtmlImportTest extends TestCase
         $pocketHtmlImport = $this->getPocketHtmlImport();
         $pocketHtmlImport->setFilepath(__DIR__ . '/../../fixtures/Import/ril_export.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -172,9 +158,7 @@ class PocketHtmlImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entry = $this->createMock(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
@@ -215,9 +199,7 @@ class PocketHtmlImportTest extends TestCase
         $pocketHtmlImport = $this->getPocketHtmlImport(false, 1);
         $pocketHtmlImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket_html_no_date.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->once())
             ->method('findByUrlAndUserId')
@@ -256,21 +238,13 @@ class PocketHtmlImportTest extends TestCase
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

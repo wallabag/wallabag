@@ -233,16 +233,12 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
     private function getRulerZMock()
     {
-        return $this->getMockBuilder(RulerZ::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(RulerZ::class);
     }
 
     private function getIgnoreOriginInstanceRuleRepositoryMock()
     {
-        return $this->getMockBuilder(IgnoreOriginInstanceRuleRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(IgnoreOriginInstanceRuleRepository::class);
     }
 
     private function getLogger()

@@ -47,9 +47,7 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import(false, 2);
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(6))
             ->method('findByUrlAndUserId')
@@ -75,9 +73,7 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import(false, 2);
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2-read.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
@@ -110,9 +106,7 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import();
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -125,9 +119,7 @@ class WallabagV2ImportTest extends TestCase
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(6))
@@ -146,9 +138,7 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import();
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -221,9 +211,7 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import(false, 2);
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(6))
             ->method('findByUrlAndUserId')
@@ -249,13 +237,9 @@ class WallabagV2ImportTest extends TestCase
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->uow = $this->getMockBuilder(UnitOfWork::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->uow = $this->createMock(UnitOfWork::class);
 
         $this->em
             ->expects($this->any())
@@ -267,17 +251,11 @@ class WallabagV2ImportTest extends TestCase
             ->method('getScheduledEntityInsertions')
             ->willReturn([]);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

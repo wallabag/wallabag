@@ -43,9 +43,7 @@ class TablePrefixSubscriberTest extends TestCase
      */
     public function testPrefix($prefix, $entityName, $tableName, $tableNameExpected, $finalTableName, $finalTableNameQuoted, $platform): void
     {
-        $em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(EntityManager::class);
 
         $subscriber = new TablePrefixSubscriber($prefix);
 
@@ -67,9 +65,7 @@ class TablePrefixSubscriberTest extends TestCase
      */
     public function testSubscribedEvents($prefix, $entityName, $tableName, $tableNameExpected, $finalTableName, $finalTableNameQuoted, $platform): void
     {
-        $em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(EntityManager::class);
 
         $metaClass = new ClassMetadata($entityName);
         $metaClass->setPrimaryTable(['name' => $tableName]);
@@ -89,9 +85,7 @@ class TablePrefixSubscriberTest extends TestCase
 
     public function testPrefixManyToMany(): void
     {
-        $em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(EntityManager::class);
 
         $subscriber = new TablePrefixSubscriber('yo_');
 

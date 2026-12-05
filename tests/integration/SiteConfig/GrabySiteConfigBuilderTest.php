@@ -46,9 +46,7 @@ class GrabySiteConfigBuilderTest extends WallabagKernelTestCase
      */
     public function testBuildConfigWithDbAccess($host, $expectedUsername = null, $expectedPassword = null): void
     {
-        $grabyConfigBuilderMock = $this->getMockBuilder(ConfigBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $grabyConfigBuilderMock = $this->createMock(ConfigBuilder::class);
 
         $grabySiteConfig = new GrabySiteConfig();
         $grabySiteConfig->requires_login = true;

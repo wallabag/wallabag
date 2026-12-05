@@ -44,9 +44,7 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport(false, 7);
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(7))
             ->method('findByUrlAndUserId')
@@ -57,9 +55,7 @@ class PocketCsvImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entry = $this->createMock(Entry::class);
 
         $this->contentProxy
             ->expects($this->exactly(7))
@@ -76,9 +72,7 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport(false, 1);
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(7))
             ->method('findByUrlAndUserId')
@@ -113,9 +107,7 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport();
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -124,17 +116,13 @@ class PocketCsvImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entry = $this->createMock(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(7))
@@ -153,9 +141,7 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport();
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -164,9 +150,7 @@ class PocketCsvImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entry = $this->createMock(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
@@ -238,21 +222,13 @@ class PocketCsvImportTest extends TestCase
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))
