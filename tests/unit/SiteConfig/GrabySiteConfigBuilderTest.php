@@ -197,7 +197,7 @@ class GrabySiteConfigBuilderTest extends TestCase
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 
-        $siteCrentialRepo = $this->createMock(SiteCredentialRepository::class);
+        $siteCrentialRepo = $this->createStub(SiteCredentialRepository::class);
 
         $tokenStorage = new TokenStorage();
 

@@ -15,7 +15,7 @@ class AuthenticatorTest extends TestCase
 {
     public function testLoginIfRequiredNotRequired(): void
     {
-        $authenticator = $this->createMock(LoginFormAuthenticator::class);
+        $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
         $builder = new ArraySiteConfigBuilder(['example.com' => []]);
         $subscriber = new Authenticator($builder, $authenticator);
@@ -99,7 +99,7 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequestedNotRequired(): void
     {
-        $authenticator = $this->createMock(LoginFormAuthenticator::class);
+        $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
         $builder = new ArraySiteConfigBuilder(['example.com' => []]);
         $subscriber = new Authenticator($builder, $authenticator);
@@ -214,7 +214,7 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequestedRedirect(): void
     {
-        $authenticator = $this->createMock(LoginFormAuthenticator::class);
+        $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
         $builder = new ArraySiteConfigBuilder(['example.com' => [
             'requiresLogin' => true,

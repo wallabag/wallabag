@@ -158,7 +158,7 @@ JSON;
             ->with(123)
             ->willReturn(null);
 
-        $import = $this->createMock(AbstractImport::class);
+        $import = $this->createStub(AbstractImport::class);
 
         $dispatcher = $this->createMock(EventDispatcher::class);
 

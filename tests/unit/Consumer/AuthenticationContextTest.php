@@ -42,7 +42,7 @@ class AuthenticationContextTest extends TestCase
         $config = $this->createMock(ConfigBuilder::class);
         $config->method('buildForHost')->willReturn(new SiteConfig());
         $builder = new GrabySiteConfigBuilder($config, $storage, $credentials, new NullLogger());
-        $em = $this->createMock(EntityManagerInterface::class);
+        $em = $this->createStub(EntityManagerInterface::class);
         $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturnCallback(static fn ($id) => $users[$id]);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
@@ -73,7 +73,7 @@ class AuthenticationContextTest extends TestCase
         $storage = new TokenStorage();
         $original = new UsernamePasswordToken(new User(), 'main', ['ROLE_USER']);
         $storage->setToken($original);
-        $em = $this->createMock(EntityManagerInterface::class);
+        $em = $this->createStub(EntityManagerInterface::class);
         $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();

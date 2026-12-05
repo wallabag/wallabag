@@ -55,7 +55,7 @@ class ShaarliImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createMock(Entry::class);
+        $entry = $this->createStub(Entry::class);
 
         $titles = [];
         $this->contentProxy
@@ -124,7 +124,7 @@ class ShaarliImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createMock(Entry::class);
+        $entry = $this->createStub(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
@@ -158,7 +158,7 @@ class ShaarliImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createMock(Entry::class);
+        $entry = $this->createStub(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
