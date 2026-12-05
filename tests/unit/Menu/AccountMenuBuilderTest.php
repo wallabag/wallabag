@@ -36,7 +36,7 @@ class AccountMenuBuilderTest extends TestCase
         }
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'none' => [[], false, []];
         yield 'config' => [['EDIT_CONFIG'], false, ['config']];

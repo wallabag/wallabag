@@ -37,7 +37,7 @@ class EntryMenuBuilderTest extends TestCase
         $this->assertNotNull($menu->getChild('add_tag'));
     }
 
-    public function availability(): iterable
+    public static function availability(): iterable
     {
         yield 'none' => [[], false, []];
         yield 'reload' => [['RELOAD'], false, ['reload']];

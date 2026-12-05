@@ -102,7 +102,7 @@ class IgnoreOriginInstanceRuleControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.ignore_origin_instance_rule.notice.deleted', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public function dataForIgnoreOriginInstanceRuleCreationFail()
+    public static function dataForIgnoreOriginInstanceRuleCreationFail()
     {
         return [
             [

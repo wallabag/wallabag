@@ -60,7 +60,7 @@ class FeedControllerTest extends WallabagTestCase
         }
     }
 
-    public function dataForBadUrl()
+    public static function dataForBadUrl()
     {
         return [
             [
@@ -322,7 +322,7 @@ class FeedControllerTest extends WallabagTestCase
         $this->assertSame(302, $client->getResponse()->getStatusCode());
     }
 
-    public function dataForRedirect()
+    public static function dataForRedirect()
     {
         return [
             [

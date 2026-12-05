@@ -17,7 +17,7 @@ class StringToListTransformerTest extends TestCase
         $this->assertSame($expectedResult, $transformer->transform($inputData));
     }
 
-    public function transformProvider()
+    public static function transformProvider()
     {
         return [
             [null, ''],
@@ -37,7 +37,7 @@ class StringToListTransformerTest extends TestCase
         $this->assertSame($expectedResult, $transformer->reverseTransform($inputData));
     }
 
-    public function reverseTransformProvider()
+    public static function reverseTransformProvider()
     {
         return [
             [null, null],

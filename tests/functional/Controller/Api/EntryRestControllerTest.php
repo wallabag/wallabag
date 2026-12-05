@@ -1317,7 +1317,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertGreaterThanOrEqual((new \DateTime($content['starred_at']))->getTimestamp(), $now->getTimestamp());
     }
 
-    public function dataForEntriesExistWithUrl()
+    public static function dataForEntriesExistWithUrl()
     {
         $url = hash('sha1', 'http://0.0.0.0/entry2');
 

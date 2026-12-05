@@ -69,7 +69,7 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         self::assertSame(0, $this->getEntityManager()->getRepository(FeedUrl::class)->count([]));
     }
 
-    public function invalidSubscriptions(): iterable
+    public static function invalidSubscriptions(): iterable
     {
         yield 'credentials' => ['Invalid feed', 'https://user:pass@example.org/feed', 'This value is not a valid URL.'];
         yield 'scheme' => ['Invalid feed', 'ftp://example.org/feed', 'This value is not a valid URL.'];
@@ -452,7 +452,7 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         self::assertFalse($this->getEntityManager()->find(FeedItem::class, $item->getId())->isTrashed());
     }
 
-    public function viewModes(): iterable
+    public static function viewModes(): iterable
     {
         yield 'cards' => [0, 'main .entry-card'];
         yield 'list' => [1, 'main .feed-list-row'];
@@ -488,7 +488,7 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         }
     }
 
-    public function protectedFeedRoutes(): iterable
+    public static function protectedFeedRoutes(): iterable
     {
         yield 'edit' => ['edit', false, 'POST'];
         yield 'items' => ['items', false, 'GET'];

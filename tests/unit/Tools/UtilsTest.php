@@ -16,7 +16,7 @@ class UtilsTest extends TestCase
         static::assertSame($expectedCount, Utils::getReadingTime($text), 'Reading time for: ' . $filename);
     }
 
-    public function examples()
+    public static function examples()
     {
         $examples = [];
         $finder = (new Finder())->in(__DIR__ . '/../../Tools/samples');

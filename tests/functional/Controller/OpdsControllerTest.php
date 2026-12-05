@@ -32,7 +32,7 @@ class OpdsControllerTest extends WallabagTestCase
         $this->assertSame(4, $xpath->query('//a:entry/a:link[@rel="subsection"]')->length, 'root feed exposes 4 shelf links');
     }
 
-    public function dataForShelf(): array
+    public static function dataForShelf(): array
     {
         return [
             ['unread'],
@@ -138,7 +138,7 @@ class OpdsControllerTest extends WallabagTestCase
         $this->assertNotEmpty($client->getResponse()->getContent());
     }
 
-    public function dataForBadToken(): array
+    public static function dataForBadToken(): array
     {
         return [
             ['/opds/admin/WRONGTOKEN'],
