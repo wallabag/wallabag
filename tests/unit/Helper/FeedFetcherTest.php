@@ -86,7 +86,7 @@ class FeedFetcherTest extends TestCase
         self::assertSame(1, $this->createFetcher($rabbit, $redis, $import)->fetch($this->feed));
     }
 
-    public function processingModes(): iterable
+    public static function processingModes(): iterable
     {
         yield 'synchronous' => [false, false, null];
         yield 'RabbitMQ' => [true, false, 'rabbitmq'];

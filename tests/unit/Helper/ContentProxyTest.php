@@ -170,7 +170,7 @@ class ContentProxyTest extends TestCase
         $this->assertFalse($entry->isNotParsed());
     }
 
-    public function fetchFailures(): iterable
+    public static function fetchFailures(): iterable
     {
         yield 'fetch throws' => [true];
         yield 'fetch returns error' => [false];
@@ -197,7 +197,7 @@ class ContentProxyTest extends TestCase
         $this->assertTrue($entry->isNotParsed());
     }
 
-    public function storedFetchingErrorSuffixes(): iterable
+    public static function storedFetchingErrorSuffixes(): iterable
     {
         yield 'placeholder' => [''];
         yield 'placeholder with a description' => ['<p><i>But we found a short description: </i></p>Short description'];
@@ -736,7 +736,7 @@ class ContentProxyTest extends TestCase
         $this->assertCount(0, $entry->getTags());
     }
 
-    public function dataForCrazyHtml()
+    public static function dataForCrazyHtml()
     {
         return [
             'script and comment' => [
@@ -1227,7 +1227,7 @@ class ContentProxyTest extends TestCase
      * $expected_domain
      * $processor_result
      */
-    public function dataForChangedUrl()
+    public static function dataForChangedUrl()
     {
         return [
             'normal' => [

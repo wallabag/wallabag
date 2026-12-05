@@ -39,7 +39,7 @@ class FeedSubscriptionVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, $subject, ['INVALID']));
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'edit' => ['EDIT'];
         yield 'list articles' => ['LIST_ITEMS'];

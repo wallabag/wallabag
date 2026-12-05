@@ -45,7 +45,7 @@ class EntryActionsMenuBuilderTest extends TestCase
         $this->assertSame('entry.confirm.delete', $menu->getChild('delete')->getExtra('confirmation'));
     }
 
-    public function states(): iterable
+    public static function states(): iterable
     {
         yield 'unread and not starred' => [false, false, 'entry.action.set_as_read', 'entry.action.star'];
         yield 'archived and starred' => [true, true, 'entry.action.set_as_unread', 'entry.action.unstar'];
@@ -53,7 +53,7 @@ class EntryActionsMenuBuilderTest extends TestCase
         yield 'archived and not starred' => [true, false, 'entry.action.set_as_unread', 'entry.action.star'];
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'none' => [[], []];
         yield 'archive' => [['ARCHIVE'], ['archive']];

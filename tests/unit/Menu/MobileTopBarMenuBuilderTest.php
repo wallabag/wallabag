@@ -34,7 +34,7 @@ class MobileTopBarMenuBuilderTest extends TestCase
         }
     }
 
-    public function actions(): iterable
+    public static function actions(): iterable
     {
         yield 'none' => [[]];
         yield 'native actions' => [['archive', 'star', 'delete']];
