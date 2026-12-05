@@ -25,7 +25,7 @@ class ExportMenuBuilderTest extends TestCase
         $this->assertSame($expected, array_keys($builder->createListMenu(['category' => 'all', 'filters' => []])->getChildren()));
     }
 
-    public function availability(): iterable
+    public static function availability(): iterable
     {
         $allFormats = ['epub', 'pdf', 'csv', 'json', 'txt', 'xml', 'md'];
         $allSettings = array_map(static fn (string $format): string => 'export_' . $format, $allFormats);

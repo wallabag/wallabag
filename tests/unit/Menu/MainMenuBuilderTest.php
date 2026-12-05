@@ -71,7 +71,7 @@ class MainMenuBuilderTest extends TestCase
         }
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'none' => [[], []];
         yield 'tags only' => [['LIST_TAGS'], ['tags']];

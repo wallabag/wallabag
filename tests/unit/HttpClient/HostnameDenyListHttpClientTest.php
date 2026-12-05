@@ -162,7 +162,7 @@ class HostnameDenyListHttpClientTest extends TestCase
         $this->assertSame(1, $transport->getRequestsCount());
     }
 
-    public function blockedRedirectDestinations(): iterable
+    public static function blockedRedirectDestinations(): iterable
     {
         yield 'hostname policy' => ['https://blocked.example', 'Host "blocked.example" is blocked by WALLABAG_FETCH_BLOCKED_HOSTS.'];
         yield 'private-network policy' => ['https://127.0.0.1', 'Host "127.0.0.1" is blocked'];
@@ -235,7 +235,7 @@ class HostnameDenyListHttpClientTest extends TestCase
         $this->assertSame('https://allowed.example/final', $third->getRequestUrl());
     }
 
-    public function queryOptions(): iterable
+    public static function queryOptions(): iterable
     {
         yield 'request options' => [false];
         yield 'client defaults' => [true];
@@ -306,7 +306,7 @@ class HostnameDenyListHttpClientTest extends TestCase
         $this->assertSame('converted', $response->getContent());
     }
 
-    public function redirectsThatDropTheRequestBody(): iterable
+    public static function redirectsThatDropTheRequestBody(): iterable
     {
         yield '301 POST to GET' => [301, 'POST', 'GET'];
         yield '302 POST to GET' => [302, 'POST', 'GET'];
@@ -343,7 +343,7 @@ class HostnameDenyListHttpClientTest extends TestCase
         $this->assertSame('preserved', $response->getContent());
     }
 
-    public function redirectStatusCodesThatPreserveTheRequest(): iterable
+    public static function redirectStatusCodesThatPreserveTheRequest(): iterable
     {
         yield '307' => [307];
         yield '308' => [308];
@@ -432,7 +432,7 @@ class HostnameDenyListHttpClientTest extends TestCase
         $this->assertContains('X-Safe: retained', $headers);
     }
 
-    public function redirectOrigins(): iterable
+    public static function redirectOrigins(): iterable
     {
         yield 'host changes' => ['https://allowed.example/start', 'https://other.example/result', false];
         yield 'scheme changes' => ['https://allowed.example/start', 'http://allowed.example:443/result', false];

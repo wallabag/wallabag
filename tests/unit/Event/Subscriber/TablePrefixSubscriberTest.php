@@ -17,7 +17,7 @@ use Wallabag\Event\Subscriber\TablePrefixSubscriber;
 
 class TablePrefixSubscriberTest extends TestCase
 {
-    public function dataForPrefix()
+    public static function dataForPrefix()
     {
         return [
             ['wallabag_', User::class, '`user`', 'user', 'wallabag_user', '"wallabag_user"', new PostgreSQLPlatform()],
