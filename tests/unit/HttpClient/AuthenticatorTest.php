@@ -114,7 +114,7 @@ final class AuthenticatorTest extends TestCase
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $login = $subscriber->loginIfRequested($response);
@@ -151,7 +151,7 @@ final class AuthenticatorTest extends TestCase
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $response->expects($this->once())
@@ -195,7 +195,7 @@ final class AuthenticatorTest extends TestCase
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $response->expects($this->once())
@@ -232,7 +232,7 @@ final class AuthenticatorTest extends TestCase
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $response->expects($this->once())

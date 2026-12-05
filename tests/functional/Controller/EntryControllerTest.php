@@ -1955,8 +1955,7 @@ class EntryControllerTest extends WallabagTestCase
             ->disableOriginalConstructor()
             ->onlyMethods(['updateEntry'])
             ->getMock();
-        $contentProxy->expects($this->any())
-            ->method('updateEntry')
+        $contentProxy->method('updateEntry')
             ->willThrowException(new \Exception('Test Fetch content fails'));
 
         $crawler = $client->request('GET', '/new');

@@ -143,7 +143,7 @@ final class RuleBasedTaggerTest extends TestCase
 
         $this->rulerz
             ->method('satisfies')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $this->tagger->tag($entry);
 

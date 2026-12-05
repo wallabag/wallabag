@@ -54,7 +54,6 @@ final class InstapaperImportTest extends TestCase
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -89,7 +88,6 @@ final class InstapaperImportTest extends TestCase
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -135,10 +133,9 @@ final class InstapaperImportTest extends TestCase
 
         $entryRepo->expects($this->exactly(4))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, true, true));
+            ->willReturnOnConsecutiveCalls(false, true, true, true);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -266,12 +263,10 @@ final class InstapaperImportTest extends TestCase
         $this->uow = $this->createMock(UnitOfWork::class);
 
         $this->em
-            ->expects($this->any())
             ->method('getUnitOfWork')
             ->willReturn($this->uow);
 
         $this->uow
-            ->expects($this->any())
             ->method('getScheduledEntityInsertions')
             ->willReturn([]);
 

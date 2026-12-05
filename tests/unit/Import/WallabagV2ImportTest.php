@@ -51,10 +51,9 @@ final class WallabagV2ImportTest extends TestCase
 
         $entryRepo->expects($this->exactly(6))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, false));
+            ->willReturnOnConsecutiveCalls(false, true, false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -77,10 +76,9 @@ final class WallabagV2ImportTest extends TestCase
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, false));
+            ->willReturnOnConsecutiveCalls(false, false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -90,7 +88,6 @@ final class WallabagV2ImportTest extends TestCase
 
         // check that every entry persisted are archived
         $this->em
-            ->expects($this->any())
             ->method('persist')
             ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
 
@@ -215,17 +212,16 @@ final class WallabagV2ImportTest extends TestCase
 
         $entryRepo->expects($this->exactly(6))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, false));
+            ->willReturnOnConsecutiveCalls(false, true, false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
         $this->contentProxy
             ->expects($this->exactly(2))
             ->method('updateEntry')
-            ->will($this->throwException(new \Exception()));
+            ->willThrowException(new \Exception());
 
         $res = $wallabagV2Import->import();
 
@@ -242,12 +238,10 @@ final class WallabagV2ImportTest extends TestCase
         $this->uow = $this->createMock(UnitOfWork::class);
 
         $this->em
-            ->expects($this->any())
             ->method('getUnitOfWork')
             ->willReturn($this->uow);
 
         $this->uow
-            ->expects($this->any())
             ->method('getScheduledEntityInsertions')
             ->willReturn([]);
 
