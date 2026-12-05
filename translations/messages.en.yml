@@ -662,6 +662,8 @@ ignore_origin_instance_rule:
         back_to_list: Back to list
 error:
     page_title: An error occurred
+toast:
+    close: Close
 flashes:
     config:
         notice:

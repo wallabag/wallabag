@@ -253,6 +253,17 @@ class ContentProxy
         return mb_convert_encoding($rawText, 'UTF-8', 'UTF-8');
     }
 
+    private function sanitizeHeaders(array $headers): array
+    {
+        return array_map(static function ($value) {
+            if (!\is_string($value) || mb_check_encoding($value, 'UTF-8')) {
+                return $value;
+            }
+
+            return mb_convert_encoding($value, 'UTF-8', 'ISO-8859-1');
+        }, $headers);
+    }
+
     /**
      * Stock entry with fetched or imported content.
      * Will fall back to OpenGraph data if available.
@@ -292,6 +303,7 @@ class ContentProxy
         }
 
         if (!empty($content['headers'])) {
+            $content['headers'] = $this->sanitizeHeaders($content['headers']);
             $entry->setHeaders($content['headers']);
         }
 

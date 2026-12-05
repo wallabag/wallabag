@@ -18,7 +18,31 @@
 {% block messages %}
     {% for flash_message in app.session.flashbag.get('notice') %}
         <script>
-            Materialize.toast('{{ flash_message|trans }}', 4000);
+            (function () {
+                var message = '{{ flash_message|trans|e('js') }}';
+                var content = document.createElement('div');
+                var text = document.createElement('span');
+                text.textContent = message;
+                var close = document.createElement('button');
+                close.type = 'button';
+                close.className = 'btn-flat toast-action';
+                close.setAttribute('aria-label', '{{ 'toast.close'|trans|e('js') }}');
+                close.textContent = '×';
+                content.appendChild(text);
+                content.appendChild(close);
+                var toast = Materialize.toast(content, Math.max(4000, 3000 + 40 * message.length));
+                toast.el.setAttribute('role', 'status');
+                toast.el.setAttribute('aria-live', 'polite');
+                toast.el.addEventListener('mouseenter', function () { toast.panning = true; });
+                toast.el.addEventListener('mouseleave', function () { toast.panning = false; });
+                toast.el.addEventListener('focusin', function () { toast.panning = true; });
+                toast.el.addEventListener('focusout', function () { toast.panning = false; });
+                close.addEventListener('click', function () {
+                    if (toast.el.parentNode) {
+                        toast.remove();
+                    }
+                });
+            })();
         </script>
     {% endfor %}
 {% endblock %}
