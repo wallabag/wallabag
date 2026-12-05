@@ -10,7 +10,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Menu\ExportMenuBuilder;
 
-class ExportMenuBuilderTest extends TestCase
+final class ExportMenuBuilderTest extends TestCase
 {
     /** @dataProvider availability */
     public function testFormatsRequireTheirSettingAndPermission(bool $granted, array $enabled, array $expected): void

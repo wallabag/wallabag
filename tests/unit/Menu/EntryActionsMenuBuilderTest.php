@@ -9,7 +9,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Menu\EntryActionsMenuBuilder;
 
-class EntryActionsMenuBuilderTest extends TestCase
+final class EntryActionsMenuBuilderTest extends TestCase
 {
     /** @dataProvider permissions */
     public function testActionsAreOnlyAddedWhenGranted(array $grants, array $expected): void

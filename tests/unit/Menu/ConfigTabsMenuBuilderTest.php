@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Wallabag\MailImport\MailImportSettings;
 use Wallabag\Menu\ConfigTabsMenuBuilder;
 
-class ConfigTabsMenuBuilderTest extends TestCase
+final class ConfigTabsMenuBuilderTest extends TestCase
 {
     public function testAvailableTabs(): void
     {

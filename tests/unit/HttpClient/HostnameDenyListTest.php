@@ -5,7 +5,7 @@ namespace Wallabag\Tests\Unit\HttpClient;
 use PHPUnit\Framework\TestCase;
 use Wallabag\HttpClient\HostnameDenyList;
 
-class HostnameDenyListTest extends TestCase
+final class HostnameDenyListTest extends TestCase
 {
     public function testDefaultsToEmptyConfiguration(): void
     {

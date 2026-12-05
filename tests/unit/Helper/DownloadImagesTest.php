@@ -13,7 +13,7 @@ use Wallabag\Helper\DownloadImages;
 use Wallabag\HttpClient\HostnameDenyList;
 use Wallabag\HttpClient\HostnameDenyListHttpClient;
 
-class DownloadImagesTest extends TestCase
+final class DownloadImagesTest extends TestCase
 {
     public static function dataForSuccessImage()
     {

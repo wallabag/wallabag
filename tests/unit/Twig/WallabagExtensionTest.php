@@ -11,7 +11,7 @@ use Wallabag\Entity\User;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Twig\WallabagExtension;
 
-class WallabagExtensionTest extends TestCase
+final class WallabagExtensionTest extends TestCase
 {
     public static function dataForRemoveDataAttributes(): iterable
     {

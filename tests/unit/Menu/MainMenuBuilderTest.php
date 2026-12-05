@@ -15,7 +15,7 @@ use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\FeedItemRepository;
 use Wallabag\Repository\TagRepository;
 
-class MainMenuBuilderTest extends TestCase
+final class MainMenuBuilderTest extends TestCase
 {
     /** @dataProvider permissions */
     public function testOnlyGrantedSectionsAreAdded(array $grants, array $expected): void

@@ -20,7 +20,7 @@ use Wallabag\Helper\TagsAssigner;
 use Wallabag\Import\FeedsImport;
 use Wallabag\Repository\FeedItemRepository;
 
-class FeedFetcherTest extends TestCase
+final class FeedFetcherTest extends TestCase
 {
     private const ARTICLE_URL = 'https://example.org/article';
 

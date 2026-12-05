@@ -11,7 +11,7 @@ use Wallabag\Entity\Config;
 use Wallabag\Entity\User;
 use Wallabag\Helper\Redirect;
 
-class RedirectTest extends TestCase
+final class RedirectTest extends TestCase
 {
     /** @var Router&MockObject */
     private $routerMock;

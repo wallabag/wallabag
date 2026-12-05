@@ -10,7 +10,7 @@ use Twig\Loader\ArrayLoader;
 use Wallabag\Entity\User;
 use Wallabag\Mailer\AuthCodeMailer;
 
-class AuthCodeMailerTest extends TestCase
+final class AuthCodeMailerTest extends TestCase
 {
     protected $twig;
 

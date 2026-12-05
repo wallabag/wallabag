@@ -9,7 +9,7 @@ use Wallabag\Entity\FeedUrl;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\FeedSubscriptionVoter;
 
-class FeedSubscriptionVoterTest extends TestCase
+final class FeedSubscriptionVoterTest extends TestCase
 {
     /** @dataProvider permissions */
     public function testOnlyTheOwnerCanUseEachPermission(string $permission): void

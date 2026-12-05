@@ -14,7 +14,7 @@ use Wallabag\Helper\EntriesExport;
 use Wallabag\Helper\EpubContentCleaner;
 use Wallabag\Helper\InstanceImageLocator;
 
-class EntriesExportEpubTest extends TestCase
+final class EntriesExportEpubTest extends TestCase
 {
     public function testEpubWithAnElementTooBigToBeSplit(): void
     {

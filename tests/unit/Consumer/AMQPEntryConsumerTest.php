@@ -14,7 +14,7 @@ use Wallabag\Entity\User;
 use Wallabag\Import\AbstractImport;
 use Wallabag\Repository\UserRepository;
 
-class AMQPEntryConsumerTest extends TestCase
+final class AMQPEntryConsumerTest extends TestCase
 {
     public function testMessageOk(): void
     {

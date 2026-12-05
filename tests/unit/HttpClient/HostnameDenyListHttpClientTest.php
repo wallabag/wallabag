@@ -18,7 +18,7 @@ use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 use Wallabag\HttpClient\HostnameDenyList;
 use Wallabag\HttpClient\HostnameDenyListHttpClient;
 
-class HostnameDenyListHttpClientTest extends TestCase
+final class HostnameDenyListHttpClientTest extends TestCase
 {
     public function testBlockedInitialRequestNeverInvokesInnerClient(): void
     {

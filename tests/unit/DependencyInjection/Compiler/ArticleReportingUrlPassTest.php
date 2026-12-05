@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Wallabag\DependencyInjection\Compiler\ArticleReportingUrlPass;
 
-class ArticleReportingUrlPassTest extends TestCase
+final class ArticleReportingUrlPassTest extends TestCase
 {
     private const ENV_NAME = 'WALLABAG_ARTICLE_REPORTING_URL';
     private const DEFAULT_REPORTING_URL = 'mailto:siteconfig@wallabag.org?subject=Wrong%20display%20in%20wallabag';

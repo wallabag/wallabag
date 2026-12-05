@@ -15,7 +15,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Event\Subscriber\TablePrefixSubscriber;
 
-class TablePrefixSubscriberTest extends TestCase
+final class TablePrefixSubscriberTest extends TestCase
 {
     public static function dataForPrefix()
     {

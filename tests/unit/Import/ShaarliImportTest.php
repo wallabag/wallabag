@@ -18,7 +18,7 @@ use Wallabag\Import\ShaarliImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class ShaarliImportTest extends TestCase
+final class ShaarliImportTest extends TestCase
 {
     protected $user;
 

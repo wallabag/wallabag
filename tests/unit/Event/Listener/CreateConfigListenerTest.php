@@ -14,7 +14,7 @@ use Wallabag\Entity\Config;
 use Wallabag\Entity\User;
 use Wallabag\Event\Listener\CreateConfigListener;
 
-class CreateConfigListenerTest extends TestCase
+final class CreateConfigListenerTest extends TestCase
 {
     private $em;
 

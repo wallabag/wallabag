@@ -9,7 +9,7 @@ use Wallabag\Entity\User;
 use Wallabag\Helper\TagsAssigner;
 use Wallabag\Repository\TagRepository;
 
-class TagsAssignerTest extends TestCase
+final class TagsAssignerTest extends TestCase
 {
     public function testAssignTagsWithArrayAndExtraSpaces(): void
     {

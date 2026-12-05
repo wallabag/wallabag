@@ -18,7 +18,7 @@ use Wallabag\Import\PocketCsvImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class PocketCsvImportTest extends TestCase
+final class PocketCsvImportTest extends TestCase
 {
     protected $user;
 

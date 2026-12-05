@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Menu\AdministrationMenuBuilder;
 
-class AdministrationMenuBuilderTest extends TestCase
+final class AdministrationMenuBuilderTest extends TestCase
 {
     /** @dataProvider permissions */
     public function testAvailableItems(array $grants, array $expected): void

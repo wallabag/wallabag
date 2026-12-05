@@ -9,7 +9,7 @@ use Wallabag\Entity\Annotation;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\AnnotationVoter;
 
-class AnnotationVoterTest extends TestCase
+final class AnnotationVoterTest extends TestCase
 {
     private $token;
 

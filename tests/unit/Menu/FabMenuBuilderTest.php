@@ -9,7 +9,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Menu\FabMenuBuilder;
 
-class FabMenuBuilderTest extends TestCase
+final class FabMenuBuilderTest extends TestCase
 {
     /** @dataProvider actions */
     public function testCompositionPreservesAvailableActions(array $names): void

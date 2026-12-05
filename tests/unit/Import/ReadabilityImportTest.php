@@ -18,7 +18,7 @@ use Wallabag\Import\ReadabilityImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class ReadabilityImportTest extends TestCase
+final class ReadabilityImportTest extends TestCase
 {
     protected $user;
 

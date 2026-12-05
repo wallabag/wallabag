@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Wallabag\Import\ImportChain;
 use Wallabag\Import\ImportInterface;
 
-class ImportChainTest extends TestCase
+final class ImportChainTest extends TestCase
 {
     public function testGetAll(): void
     {

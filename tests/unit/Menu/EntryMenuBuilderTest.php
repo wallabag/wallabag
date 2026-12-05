@@ -12,7 +12,7 @@ use Wallabag\Entity\User;
 use Wallabag\Menu\EntryMenuBuilder;
 use Wallabag\Twig\WallabagExtension;
 
-class EntryMenuBuilderTest extends TestCase
+final class EntryMenuBuilderTest extends TestCase
 {
     /** @dataProvider availability */
     public function testReaderSpecificActions(array $grants, bool $print, array $expected): void

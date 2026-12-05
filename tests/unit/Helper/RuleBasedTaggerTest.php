@@ -20,7 +20,7 @@ use Wallabag\Helper\RuleBasedTagger;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\TagRepository;
 
-class RuleBasedTaggerTest extends TestCase
+final class RuleBasedTaggerTest extends TestCase
 {
     private $rulerz;
 

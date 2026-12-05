@@ -11,7 +11,7 @@ use Wallabag\SiteConfig\ArraySiteConfigBuilder;
 use Wallabag\SiteConfig\LoginFormAuthenticator;
 use Wallabag\SiteConfig\SiteConfig;
 
-class AuthenticatorTest extends TestCase
+final class AuthenticatorTest extends TestCase
 {
     public function testLoginIfRequiredNotRequired(): void
     {

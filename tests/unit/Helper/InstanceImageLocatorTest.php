@@ -5,7 +5,7 @@ namespace Wallabag\Tests\Unit\Helper;
 use PHPUnit\Framework\TestCase;
 use Wallabag\Helper\InstanceImageLocator;
 
-class InstanceImageLocatorTest extends TestCase
+final class InstanceImageLocatorTest extends TestCase
 {
     private const WALLABAG_URL = 'http://wallabag.example';
 

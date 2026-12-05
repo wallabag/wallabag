@@ -17,7 +17,7 @@ use Wallabag\Entity\User;
 use Wallabag\Helper\RuleBasedIgnoreOriginProcessor;
 use Wallabag\Repository\IgnoreOriginInstanceRuleRepository;
 
-class RuleBasedIgnoreOriginProcessorTest extends TestCase
+final class RuleBasedIgnoreOriginProcessorTest extends TestCase
 {
     private $rulerz;
 

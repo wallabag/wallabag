@@ -12,7 +12,7 @@ use Wallabag\Entity\Config;
 use Wallabag\Entity\User;
 use Wallabag\Event\Listener\UserLocaleListener;
 
-class UserLocaleListenerTest extends TestCase
+final class UserLocaleListenerTest extends TestCase
 {
     public function testWithLanguage(): void
     {

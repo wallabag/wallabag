@@ -15,7 +15,7 @@ use Wallabag\HttpClient\HostnameDenyListHttpClient;
 use Wallabag\SiteConfig\LoginFormAuthenticator;
 use Wallabag\SiteConfig\SiteConfig;
 
-class LoginFormAuthenticatorTest extends TestCase
+final class LoginFormAuthenticatorTest extends TestCase
 {
     public function testLoginPost(): void
     {

@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Wallabag\Tools\Utils;
 
-class UtilsTest extends TestCase
+final class UtilsTest extends TestCase
 {
     /**
      * @dataProvider examples

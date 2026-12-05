@@ -5,7 +5,7 @@ namespace Wallabag\Tests\Unit\Form\DataTransformer;
 use PHPUnit\Framework\TestCase;
 use Wallabag\Form\DataTransformer\StringToListTransformer;
 
-class StringToListTransformerTest extends TestCase
+final class StringToListTransformerTest extends TestCase
 {
     /**
      * @dataProvider transformProvider

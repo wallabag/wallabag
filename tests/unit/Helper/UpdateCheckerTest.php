@@ -9,7 +9,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Wallabag\Helper\UpdateChecker;
 
-class UpdateCheckerTest extends TestCase
+final class UpdateCheckerTest extends TestCase
 {
     public function testReturnsTheHighestStableRelease(): void
     {
