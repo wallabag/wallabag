@@ -465,6 +465,9 @@ class EntryRestController extends WallabagRestController
         $this->validateAuthentication();
 
         $urls = json_decode($request->query->get('urls', '[]'));
+        if ($urls instanceof \stdClass) {
+            $urls = (array) $urls;
+        }
 
         if (!\is_array($urls) || empty($urls)) {
             return $this->sendResponse([]);
@@ -525,6 +528,9 @@ class EntryRestController extends WallabagRestController
         $this->validateAuthentication();
 
         $urls = json_decode($request->query->get('urls', '[]'));
+        if ($urls instanceof \stdClass) {
+            $urls = (array) $urls;
+        }
 
         $results = [];
         if (!\is_array($urls) || empty($urls)) {
@@ -1275,6 +1281,9 @@ class EntryRestController extends WallabagRestController
         $this->validateAuthentication();
 
         $list = json_decode($request->query->get('list', '[]'));
+        if ($list instanceof \stdClass) {
+            $list = (array) $list;
+        }
 
         if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
@@ -1342,6 +1351,9 @@ class EntryRestController extends WallabagRestController
         $this->validateAuthentication();
 
         $list = json_decode($request->query->get('list', '[]'));
+        if ($list instanceof \stdClass) {
+            $list = (array) $list;
+        }
 
         if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
