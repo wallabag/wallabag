@@ -16,7 +16,10 @@
     {{ knp_menu_render(knp_menu_get('wallabag_entry', [], {entry: entry, redirect: current_path}), {
         template: 'Menu/sidebar.html.twig',
     }) }}
-
+    <form action="{{ path('fos_user_security_logout') }}" method="post" hidden>
+        <input type="hidden" name="token" value="{{ csrf_token('logout') }}"/>
+        <button type="submit" data-shortcuts-target="logout">{{ 'menu.left.logout'|trans }}</button>
+    </form>
 {% endblock %}
 
 {% block content %}
