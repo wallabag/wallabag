@@ -27,9 +27,7 @@ class RedirectTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->routerMock = $this->getMockBuilder(Router::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->routerMock = $this->createMock(Router::class);
 
         $this->routerMock->expects($this->any())
             ->method('generate')

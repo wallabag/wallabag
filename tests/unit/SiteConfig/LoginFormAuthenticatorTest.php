@@ -171,12 +171,12 @@ class LoginFormAuthenticatorTest extends TestCase
             )
         ;
 
-        $requestHtmlFunctionResponse = $this->getMockBuilder(ResponseInterface::class)->getMock();
+        $requestHtmlFunctionResponse = $this->createMock(ResponseInterface::class);
         $requestHtmlFunctionResponse->expects($this->any())
             ->method('getContent')
             ->willReturn(file_get_contents(__DIR__ . '/../../fixtures/aoc.media.html'))
         ;
-        $requestHtmlFunctionClient = $this->getMockBuilder(HttpClientInterface::class)->getMock();
+        $requestHtmlFunctionClient = $this->createMock(HttpClientInterface::class);
         $requestHtmlFunctionClient->expects($this->any())
             ->method('request')
             ->with(
@@ -280,12 +280,12 @@ class LoginFormAuthenticatorTest extends TestCase
             )
         ;
 
-        $requestHtmlFunctionResponse = $this->getMockBuilder(ResponseInterface::class)->getMock();
+        $requestHtmlFunctionResponse = $this->createMock(ResponseInterface::class);
         $requestHtmlFunctionResponse->expects($this->any())
             ->method('getContent')
             ->willReturn(file_get_contents(__DIR__ . '/../../fixtures/nextinpact-login.html'))
         ;
-        $requestHtmlFunctionClient = $this->getMockBuilder(HttpClientInterface::class)->getMock();
+        $requestHtmlFunctionClient = $this->createMock(HttpClientInterface::class);
         $requestHtmlFunctionClient->expects($this->any())
             ->method('request')
             ->with(
