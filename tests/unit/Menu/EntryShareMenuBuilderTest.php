@@ -53,14 +53,14 @@ class EntryShareMenuBuilderTest extends TestCase
         );
     }
 
-    public function shaarliOriginUrls(): iterable
+    public static function shaarliOriginUrls(): iterable
     {
         yield 'disabled' => [false, 'https://example.com/?q=é', ''];
         yield 'enabled with origin' => [true, 'https://example.com/?q=é', '&original_url=https%3A%2F%2Fexample.com%2F%3Fq%3D%C3%A9'];
         yield 'enabled without origin' => [true, null, '&original_url='];
     }
 
-    public function availability(): iterable
+    public static function availability(): iterable
     {
         yield 'disabled' => [[], ['SHARE', 'UNSHARE'], true, []];
         yield 'public denied' => [['share_public'], [], true, []];

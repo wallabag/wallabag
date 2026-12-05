@@ -88,7 +88,7 @@ class WallabagExtensionTest extends TestCase
         );
     }
 
-    public function articleReportingUrlProvider(): iterable
+    public static function articleReportingUrlProvider(): iterable
     {
         yield 'default mailto URL' => [
             'mailto:siteconfig@wallabag.org?subject=Wrong%20display%20in%20wallabag',

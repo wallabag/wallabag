@@ -19,7 +19,7 @@ class AdministrationMenuBuilderTest extends TestCase
         $this->assertSame($expected, array_keys($builder->createMenu([])->getChildren()));
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'none' => [[], []];
         yield 'users' => [['LIST_USERS'], ['users']];

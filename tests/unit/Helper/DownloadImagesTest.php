@@ -15,7 +15,7 @@ use Wallabag\HttpClient\HostnameDenyListHttpClient;
 
 class DownloadImagesTest extends TestCase
 {
-    public function dataForSuccessImage()
+    public static function dataForSuccessImage()
     {
         return [
             'imgur' => [
@@ -90,7 +90,7 @@ class DownloadImagesTest extends TestCase
         $this->assertFalse($download->processSingleImage(123, 'https://example.com/image.jpg', 'https://example.com/article'));
     }
 
-    public function singleImage()
+    public static function singleImage()
     {
         return [
             ['image/pjpeg', 'jpg'],

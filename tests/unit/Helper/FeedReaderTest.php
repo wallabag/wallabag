@@ -128,7 +128,7 @@ class FeedReaderTest extends TestCase
         $reader->resolve('https://8.8.8.8/');
     }
 
-    public function responsesWithoutFeeds(): iterable
+    public static function responsesWithoutFeeds(): iterable
     {
         yield 'empty response' => [''];
         yield 'page without alternate feed' => ['<html><head><title>Example</title></head></html>'];
@@ -148,7 +148,7 @@ class FeedReaderTest extends TestCase
         (new FeedReader('wallabag', new MockHttpClient($response)))->resolve('https://8.8.8.8/');
     }
 
-    public function formats(): iterable
+    public static function formats(): iterable
     {
         yield 'RSS' => ['<rss version="2.0"><channel><title>Example</title></channel></rss>'];
         yield 'Atom' => ['<feed xmlns="http://www.w3.org/2005/Atom"><title>Example</title></feed>'];

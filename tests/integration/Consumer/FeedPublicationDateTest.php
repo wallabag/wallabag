@@ -93,7 +93,7 @@ class FeedPublicationDateTest extends WallabagKernelTestCase
         self::assertSame($scrapedDate->getTimestamp(), $legacyEntry->getPublishedAt()->getTimestamp());
     }
 
-    public function transports(): iterable
+    public static function transports(): iterable
     {
         yield 'RabbitMQ' => ['amqp'];
         yield 'Redis' => ['redis'];

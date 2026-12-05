@@ -54,7 +54,7 @@ class JavaScriptOnlyLinkTest extends TestCase
         );
     }
 
-    public function anchors(): iterable
+    public static function anchors(): iterable
     {
         $projectDirectory = \dirname(__DIR__, 3);
         $templates = new \RecursiveIteratorIterator(

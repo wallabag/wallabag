@@ -67,7 +67,7 @@ class ArticleReportingUrlPassTest extends TestCase
         $this->assertSame($expectedUrl, $container->getParameterBag()->unescapeValue($reportingUrl));
     }
 
-    public function validArticleReportingUrlProvider(): iterable
+    public static function validArticleReportingUrlProvider(): iterable
     {
         yield 'unset value uses the default' => [null, self::DEFAULT_REPORTING_URL];
         yield 'empty value uses the default' => ['', self::DEFAULT_REPORTING_URL];
@@ -96,7 +96,7 @@ class ArticleReportingUrlPassTest extends TestCase
         (new ArticleReportingUrlPass())->process($container);
     }
 
-    public function invalidArticleReportingUrlProvider(): iterable
+    public static function invalidArticleReportingUrlProvider(): iterable
     {
         yield 'whitespace' => [' '];
         yield 'relative URL' => ['/issues/new'];
