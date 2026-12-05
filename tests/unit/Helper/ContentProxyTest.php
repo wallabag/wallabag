@@ -46,8 +46,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => '',
@@ -86,8 +85,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => '',
@@ -216,8 +214,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => 'my title',
@@ -261,8 +258,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => str_repeat('this is my content', 325),
                 'title' => 'this is my title',
@@ -307,8 +303,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => str_repeat('this is my content', 325),
                 'title' => 'this is my title',
@@ -356,8 +351,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => str_repeat('this is my content', 325),
                 'title' => 'this is my title',
@@ -402,8 +396,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => "<h1>Test</h1><p><img src='http://3.3.3.3/cover.jpg'/></p>",
                 'title' => 'this is my title',
@@ -447,8 +440,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => "<h1>Test</h1><p><img src='http://3.3.3.3/nevermind.jpg'/></p>",
                 'title' => 'this is my title',
@@ -497,8 +489,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => str_repeat('this is my content', 325),
                 'title' => 'this is my title',
@@ -538,18 +529,17 @@ class ContentProxyTest extends TestCase
         $validator = $this->getValidator(false);
         $validator->expects($this->exactly(2))
             ->method('validate')
-            ->will($this->onConsecutiveCalls(
+            ->willReturnOnConsecutiveCalls(
                 new ConstraintViolationList(),
                 new ConstraintViolationList([new ConstraintViolation('oops', 'oops', [], 'oops', 'url', 'https://')]),
-            ));
+            );
 
         $graby = $this->getMockBuilder(Graby::class)
             ->onlyMethods(['fetchContent'])
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => str_repeat('this is my content', 325),
                 'title' => 'this is my title',
@@ -713,7 +703,7 @@ class ContentProxyTest extends TestCase
         $tagger = $this->getTaggerMock();
         $tagger->expects($this->once())
             ->method('tag')
-            ->will($this->throwException(new \Exception()));
+            ->willThrowException(new \Exception());
 
         $ruleBasedIgnoreOriginProcessor = $this->getRuleBasedIgnoreOriginProcessorMock();
 
@@ -947,8 +937,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => '<p><img src="http://1.1.1.1/image.jpg" /></p>',
                 'title' => 'this is my title',
@@ -991,8 +980,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => $actualTitle,
@@ -1030,8 +1018,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => $actualTitle,
@@ -1068,8 +1055,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => $actualTitle,
@@ -1106,8 +1092,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => $actualTitle,
@@ -1144,8 +1129,7 @@ class ContentProxyTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
-        $graby->expects($this->any())
-            ->method('fetchContent')
+        $graby->method('fetchContent')
             ->willReturn([
                 'html' => false,
                 'title' => $actualTitle,
@@ -1425,8 +1409,7 @@ class ContentProxyTest extends TestCase
             ->getMock();
 
         if ($withDefaultMock) {
-            $mock->expects($this->any())
-                ->method('validate')
+            $mock->method('validate')
                 ->willReturn(new ConstraintViolationList());
         }
 

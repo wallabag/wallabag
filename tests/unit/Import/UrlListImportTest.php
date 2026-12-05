@@ -52,7 +52,6 @@ class UrlListImportTest extends TestCase
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -96,7 +95,6 @@ class UrlListImportTest extends TestCase
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -127,10 +125,9 @@ class UrlListImportTest extends TestCase
 
         $entryRepo->expects($this->exactly(3))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, true));
+            ->willReturnOnConsecutiveCalls(false, true, true);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 

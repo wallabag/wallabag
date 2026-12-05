@@ -150,7 +150,7 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
         $this->rulerz
             ->method('satisfies')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $result = $this->processor->process($entry);
 
@@ -194,7 +194,7 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
         $this->rulerz
             ->method('satisfies')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $result = $this->processor->process($entry);
 

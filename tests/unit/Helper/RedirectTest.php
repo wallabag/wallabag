@@ -29,8 +29,7 @@ class RedirectTest extends TestCase
     {
         $this->routerMock = $this->createMock(Router::class);
 
-        $this->routerMock->expects($this->any())
-            ->method('generate')
+        $this->routerMock->method('generate')
             ->with('unread')
             ->willReturn('/');
 

@@ -824,8 +824,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
             ->disableOriginalConstructor()
             ->onlyMethods(['updateEntry'])
             ->getMock();
-        $contentProxy->expects($this->any())
-            ->method('updateEntry')
+        $contentProxy->method('updateEntry')
             ->willThrowException(new \Exception('Test Fetch content fails'));
         $container->set(ContentProxy::class, $contentProxy);
 

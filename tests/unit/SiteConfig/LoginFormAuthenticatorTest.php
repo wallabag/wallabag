@@ -157,31 +157,28 @@ class LoginFormAuthenticatorTest extends TestCase
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])
             ->getMock();
-        $browser->expects($this->any())
-            ->method('request')
+        $browser->method('request')
             ->with(
-                $this->equalTo('POST'),
-                $this->equalTo('https://aoc.media/wp-admin/admin-ajax.php'),
-                $this->equalTo([
+                'POST',
+                'https://aoc.media/wp-admin/admin-ajax.php',
+                [
                     'nom' => 'johndoe',
                     'password' => 'unkn0wn',
                     'security' => 'c506c1b8bc',
                     'action' => 'login_user',
-                ]),
+                ],
             )
         ;
 
         $requestHtmlFunctionResponse = $this->createMock(ResponseInterface::class);
-        $requestHtmlFunctionResponse->expects($this->any())
-            ->method('getContent')
+        $requestHtmlFunctionResponse->method('getContent')
             ->willReturn(file_get_contents(__DIR__ . '/../../fixtures/aoc.media.html'))
         ;
         $requestHtmlFunctionClient = $this->createMock(HttpClientInterface::class);
-        $requestHtmlFunctionClient->expects($this->any())
-            ->method('request')
+        $requestHtmlFunctionClient->method('request')
             ->with(
-                $this->equalTo('GET'),
-                $this->equalTo('https://aoc.media/'),
+                'GET',
+                'https://aoc.media/',
             )
             ->willReturn($requestHtmlFunctionResponse)
         ;
@@ -264,33 +261,30 @@ class LoginFormAuthenticatorTest extends TestCase
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])
             ->getMock();
-        $browser->expects($this->any())
-            ->method('request')
+        $browser->method('request')
             ->with(
-                $this->equalTo('POST'),
-                $this->equalTo('https://compte.nextinpact.com/Account/Login'),
-                $this->equalTo([
+                'POST',
+                'https://compte.nextinpact.com/Account/Login',
+                [
                     'UserName' => 'johndoe',
                     'Password' => 'unkn0wn',
-                ]),
-                $this->equalTo([]),
-                $this->equalTo([
+                ],
+                [],
+                [
                     'HTTP_user-agent' => 'Wallabag (Guzzle/5)',
-                ]),
+                ],
             )
         ;
 
         $requestHtmlFunctionResponse = $this->createMock(ResponseInterface::class);
-        $requestHtmlFunctionResponse->expects($this->any())
-            ->method('getContent')
+        $requestHtmlFunctionResponse->method('getContent')
             ->willReturn(file_get_contents(__DIR__ . '/../../fixtures/nextinpact-login.html'))
         ;
         $requestHtmlFunctionClient = $this->createMock(HttpClientInterface::class);
-        $requestHtmlFunctionClient->expects($this->any())
-            ->method('request')
+        $requestHtmlFunctionClient->method('request')
             ->with(
-                $this->equalTo('GET'),
-                $this->equalTo('https://nextinpact.com/'),
+                'GET',
+                'https://nextinpact.com/',
             )
             ->willReturn($requestHtmlFunctionResponse)
         ;
