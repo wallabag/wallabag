@@ -464,9 +464,12 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $urls = json_decode($request->query->get('urls', []));
+        $urls = json_decode($request->query->get('urls', '[]'));
+        if ($urls instanceof \stdClass) {
+            $urls = (array) $urls;
+        }
 
-        if (empty($urls)) {
+        if (!\is_array($urls) || empty($urls)) {
             return $this->sendResponse([]);
         }
 
@@ -524,17 +527,20 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $urls = json_decode($request->query->get('urls', []));
+        $urls = json_decode($request->query->get('urls', '[]'));
+        if ($urls instanceof \stdClass) {
+            $urls = (array) $urls;
+        }
+
+        $results = [];
+        if (!\is_array($urls) || empty($urls)) {
+            return $this->sendResponse($results);
+        }
 
         $limit = $this->getParameter('wallabag_core.api_limit_mass_actions');
 
         if (\count($urls) > $limit) {
             throw new HttpException(400, 'API limit reached');
-        }
-
-        $results = [];
-        if (empty($urls)) {
-            return $this->sendResponse($results);
         }
 
         // handle multiple urls
@@ -1274,9 +1280,12 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $list = json_decode($request->query->get('list', []));
+        $list = json_decode($request->query->get('list', '[]'));
+        if ($list instanceof \stdClass) {
+            $list = (array) $list;
+        }
 
-        if (empty($list)) {
+        if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
         }
 
@@ -1341,9 +1350,12 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $list = json_decode($request->query->get('list', []));
+        $list = json_decode($request->query->get('list', '[]'));
+        if ($list instanceof \stdClass) {
+            $list = (array) $list;
+        }
 
-        if (empty($list)) {
+        if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
         }
 
