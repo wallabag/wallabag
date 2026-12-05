@@ -11,7 +11,7 @@ use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Wallabag\Helper\FeedReader;
 
-class FeedReaderTest extends TestCase
+final class FeedReaderTest extends TestCase
 {
     /** @dataProvider formats */
     public function testRecognizesDirectFeed(string $xml): void

@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Wallabag\Helper\EpubContentCleaner;
 use Wallabag\Helper\InstanceImageLocator;
 
-class EpubContentCleanerTest extends TestCase
+final class EpubContentCleanerTest extends TestCase
 {
     public function testCleanReturnsXhtml(): void
     {

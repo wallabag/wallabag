@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Wallabag\SiteConfig\ArraySiteConfigBuilder;
 use Wallabag\SiteConfig\SiteConfig;
 
-class ArraySiteConfigBuilderTest extends TestCase
+final class ArraySiteConfigBuilderTest extends TestCase
 {
     public function testItReturnsSiteConfigThatExists(): void
     {

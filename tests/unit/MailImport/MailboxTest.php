@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Wallabag\MailImport\Mailbox;
 use Webklex\PHPIMAP\Message;
 
-class MailboxTest extends TestCase
+final class MailboxTest extends TestCase
 {
     public function testDsn(): void
     {

@@ -10,7 +10,7 @@ use Wallabag\Entity\Tag;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\TagVoter;
 
-class TagVoterTest extends TestCase
+final class TagVoterTest extends TestCase
 {
     private $security;
 

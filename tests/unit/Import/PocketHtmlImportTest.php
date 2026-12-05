@@ -18,7 +18,7 @@ use Wallabag\Import\PocketHtmlImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class PocketHtmlImportTest extends TestCase
+final class PocketHtmlImportTest extends TestCase
 {
     protected $user;
 

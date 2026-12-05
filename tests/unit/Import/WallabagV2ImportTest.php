@@ -19,7 +19,7 @@ use Wallabag\Import\WallabagV2Import;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class WallabagV2ImportTest extends TestCase
+final class WallabagV2ImportTest extends TestCase
 {
     protected $user;
 

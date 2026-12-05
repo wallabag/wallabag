@@ -5,7 +5,7 @@ namespace Wallabag\Tests\Unit\SiteConfig;
 use PHPUnit\Framework\TestCase;
 use Wallabag\SiteConfig\SiteConfig;
 
-class SiteConfigTest extends TestCase
+final class SiteConfigTest extends TestCase
 {
     public function testInitSiteConfig(): void
     {

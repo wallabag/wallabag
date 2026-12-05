@@ -10,7 +10,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Menu\EntryShareMenuBuilder;
 
-class EntryShareMenuBuilderTest extends TestCase
+final class EntryShareMenuBuilderTest extends TestCase
 {
     /** @dataProvider availability */
     public function testSettingsPermissionsAndPublicUid(array $enabled, array $grants, bool $public, array $expected): void

@@ -13,7 +13,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Wallabag\HttpClient\Authenticator;
 use Wallabag\HttpClient\WallabagClient;
 
-class WallabagClientTest extends TestCase
+final class WallabagClientTest extends TestCase
 {
     public function testRequestBlocksPrivateNetworkTargets(): void
     {

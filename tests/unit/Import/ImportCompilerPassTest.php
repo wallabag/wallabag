@@ -7,7 +7,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Wallabag\Import\ImportChain;
 use Wallabag\Import\ImportCompilerPass;
 
-class ImportCompilerPassTest extends TestCase
+final class ImportCompilerPassTest extends TestCase
 {
     public function testProcessNoDefinition(): void
     {

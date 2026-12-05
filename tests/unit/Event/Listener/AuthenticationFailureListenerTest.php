@@ -13,7 +13,7 @@ use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Wallabag\Event\Listener\AuthenticationFailureListener;
 
-class AuthenticationFailureListenerTest extends TestCase
+final class AuthenticationFailureListenerTest extends TestCase
 {
     private $requestStack;
 

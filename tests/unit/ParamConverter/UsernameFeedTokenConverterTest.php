@@ -13,7 +13,7 @@ use Wallabag\Entity\User;
 use Wallabag\ParamConverter\UsernameFeedTokenConverter;
 use Wallabag\Repository\UserRepository;
 
-class UsernameFeedTokenConverterTest extends TestCase
+final class UsernameFeedTokenConverterTest extends TestCase
 {
     public function testSupportsWithNoRegistry(): void
     {

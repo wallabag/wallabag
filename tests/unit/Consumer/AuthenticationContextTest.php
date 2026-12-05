@@ -20,7 +20,7 @@ use Wallabag\Repository\SiteCredentialRepository;
 use Wallabag\Repository\UserRepository;
 use Wallabag\SiteConfig\GrabySiteConfigBuilder;
 
-class AuthenticationContextTest extends TestCase
+final class AuthenticationContextTest extends TestCase
 {
     public function testMessagesResolveTheirOwnersCredentialsWithoutSharingSessions(): void
     {

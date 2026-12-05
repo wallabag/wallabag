@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Wallabag\Helper\CryptoProxy;
 
-class CryptoProxyTest extends TestCase
+final class CryptoProxyTest extends TestCase
 {
     public function testCrypto(): void
     {

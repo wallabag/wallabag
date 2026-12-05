@@ -6,7 +6,7 @@ use Knp\Menu\MenuFactory;
 use PHPUnit\Framework\TestCase;
 use Wallabag\Menu\AboutTabsMenuBuilder;
 
-class AboutTabsMenuBuilderTest extends TestCase
+final class AboutTabsMenuBuilderTest extends TestCase
 {
     public function testAvailableTabs(): void
     {

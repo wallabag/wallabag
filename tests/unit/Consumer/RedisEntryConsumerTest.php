@@ -13,7 +13,7 @@ use Wallabag\Entity\User;
 use Wallabag\Import\AbstractImport;
 use Wallabag\Repository\UserRepository;
 
-class RedisEntryConsumerTest extends TestCase
+final class RedisEntryConsumerTest extends TestCase
 {
     public function testMessageOk(): void
     {

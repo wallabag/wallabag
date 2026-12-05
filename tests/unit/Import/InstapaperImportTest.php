@@ -19,7 +19,7 @@ use Wallabag\Import\InstapaperImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class InstapaperImportTest extends TestCase
+final class InstapaperImportTest extends TestCase
 {
     protected $user;
 

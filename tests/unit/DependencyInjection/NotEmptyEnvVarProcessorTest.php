@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Exception\RuntimeException;
 use Wallabag\DependencyInjection\NotEmptyEnvVarProcessor;
 
-class NotEmptyEnvVarProcessorTest extends TestCase
+final class NotEmptyEnvVarProcessorTest extends TestCase
 {
     public function testReturnsTheValue(): void
     {

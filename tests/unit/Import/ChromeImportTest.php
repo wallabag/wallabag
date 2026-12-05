@@ -18,7 +18,7 @@ use Wallabag\Import\ChromeImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class ChromeImportTest extends TestCase
+final class ChromeImportTest extends TestCase
 {
     protected $user;
 

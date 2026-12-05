@@ -18,7 +18,7 @@ use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\RuleBasedIgnoreOriginProcessor;
 use Wallabag\Helper\RuleBasedTagger;
 
-class ContentProxyTest extends TestCase
+final class ContentProxyTest extends TestCase
 {
     private $fetchingErrorMessage = 'wallabag can\'t retrieve contents for this article. Please <a href="http://doc.wallabag.org/en/user/errors_during_fetching.html#how-can-i-help-to-fix-that">troubleshoot this issue</a>.';
 

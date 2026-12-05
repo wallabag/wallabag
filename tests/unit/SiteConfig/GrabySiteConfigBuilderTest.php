@@ -13,7 +13,7 @@ use Wallabag\Entity\User;
 use Wallabag\Repository\SiteCredentialRepository;
 use Wallabag\SiteConfig\GrabySiteConfigBuilder;
 
-class GrabySiteConfigBuilderTest extends TestCase
+final class GrabySiteConfigBuilderTest extends TestCase
 {
     private $builder;
 

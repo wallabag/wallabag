@@ -9,7 +9,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Menu\MobileTopBarMenuBuilder;
 
-class MobileTopBarMenuBuilderTest extends TestCase
+final class MobileTopBarMenuBuilderTest extends TestCase
 {
     /** @dataProvider actions */
     public function testCompositionPreservesAvailableActions(array $names): void

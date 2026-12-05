@@ -18,7 +18,7 @@ use Wallabag\Import\UrlListImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class UrlListImportTest extends TestCase
+final class UrlListImportTest extends TestCase
 {
     protected $user;
 

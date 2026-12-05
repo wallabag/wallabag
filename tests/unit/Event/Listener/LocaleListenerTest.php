@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Wallabag\Event\Listener\LocaleListener;
 
-class LocaleListenerTest extends TestCase
+final class LocaleListenerTest extends TestCase
 {
     public function testWithoutSession(): void
     {

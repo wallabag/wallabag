@@ -4,7 +4,7 @@ namespace Wallabag\Tests\Unit\Twig;
 
 use PHPUnit\Framework\TestCase;
 
-class JavaScriptOnlyLinkTest extends TestCase
+final class JavaScriptOnlyLinkTest extends TestCase
 {
     private const BOOKMARKLET_TEMPLATE = 'templates/Static/_bookmarklet.html.twig';
 

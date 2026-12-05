@@ -9,7 +9,7 @@ use Symfony\Component\Security\Core\Security;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\AdminVoter;
 
-class AdminVoterTest extends TestCase
+final class AdminVoterTest extends TestCase
 {
     private $security;
 

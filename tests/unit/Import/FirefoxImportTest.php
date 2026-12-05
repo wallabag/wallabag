@@ -18,7 +18,7 @@ use Wallabag\Import\FirefoxImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class FirefoxImportTest extends TestCase
+final class FirefoxImportTest extends TestCase
 {
     protected $user;
 

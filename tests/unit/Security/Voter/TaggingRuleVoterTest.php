@@ -10,7 +10,7 @@ use Wallabag\Entity\TaggingRule;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\TaggingRuleVoter;
 
-class TaggingRuleVoterTest extends TestCase
+final class TaggingRuleVoterTest extends TestCase
 {
     private $token;
 
