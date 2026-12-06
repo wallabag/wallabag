@@ -584,7 +584,8 @@ class EntryRepository extends ServiceEntityRepository
     public function findByUserIdAndBatchHashedUrls($userId, $hashedUrls)
     {
         $qb = $this->createQueryBuilder('e')->select(['e.id', 'e.hashedUrl', 'e.hashedGivenUrl']);
-        $res = $qb->where('e.user = :user_id')->setParameter('user_id', $userId)
+
+        return $qb->where('e.user = :user_id')->setParameter('user_id', $userId)
                     ->andWhere(
                         $qb->expr()->orX(
                             $qb->expr()->in('e.hashedUrl', $hashedUrls),
@@ -593,8 +594,6 @@ class EntryRepository extends ServiceEntityRepository
                     )
                     ->getQuery()
                     ->getResult();
-
-        return $res;
     }
 
     /**
