@@ -569,11 +569,102 @@ class ExportControllerTest extends WallabagTestCase
         $cleanupEm->flush();
     }
 
+    public function testJsonExportLinkFromFilteredListKeepsFilters(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        // the unread status is checked by default when filtering from the unread list
+        $crawler = $client->request('GET', '/unread/list');
+        $form = $crawler->filter('button[id=submit-filter]')->form();
+        $crawler = $client->submit($form, [
+            'entry_filter[language]' => 'de',
+        ]);
+
+        // entry6 is in German too, but it is archived
+        $this->assertCount(1, $crawler->filter('[data-test="entry"]'));
+
+        $exportLink = $crawler->filter('#export a[href*="/export/all.json"]');
+        $this->assertCount(1, $exportLink);
+
+        $query = [];
+        parse_str((string) parse_url($exportLink->attr('href'), \PHP_URL_QUERY), $query);
+        $this->assertSame('de', $query['entry_filter']['language']);
+        $this->assertSame('1', $query['entry_filter']['isUnread']);
+
+        ob_start();
+        $client->click($exportLink->link());
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('attachment; filename="Filtered articles.json"', $client->getResponse()->headers->get('content-disposition'));
+
+        $entry = $this->getEntityManager()
+            ->getRepository(Entry::class)
+            ->findByUrlAndUserId('http://0.0.0.0/entry7', $this->getLoggedInUserId());
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertSame([$entry->getId()], array_column($content, 'id'));
+    }
+
+    public function testJsonExportOfCategoryWithFilters(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        ob_start();
+        $client->request('GET', '/export/unread.json', [
+            'entry_filter' => ['language' => 'fr'],
+        ]);
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('attachment; filename="Unread articles.json"', $client->getResponse()->headers->get('content-disposition'));
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertEqualsCanonicalizing(
+            ['http://0.0.0.0/entry2', 'http://0.0.0.0/entry5'],
+            array_column($content, 'url'),
+        );
+    }
+
+    /**
+     * @dataProvider annotatedFilterExportContexts
+     */
+    public function testJsonExportOfCategoryFilteredOnAnnotatedStatus(string $category, array $parameters, string $filename): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        ob_start();
+        $client->request('GET', '/export/' . $category . '.json', $parameters + [
+            'entry_filter' => ['isAnnotated' => '1'],
+        ]);
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('attachment; filename="' . $filename . '"', $client->getResponse()->headers->get('content-disposition'));
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertEqualsCanonicalizing(
+            ['http://0.0.0.0/entry1', 'http://0.0.0.0/entry2'],
+            array_column($content, 'url'),
+        );
+    }
+
     public static function searchExportContexts(): iterable
     {
         yield 'starred filter' => ['starred', ['starred-unread', 'starred-archive']];
         yield 'unread filter' => ['unread', ['starred-unread', 'unstarred-unread']];
         yield 'archive filter' => ['archive', ['starred-archive', 'unstarred-archive']];
+    }
+
+    public static function annotatedFilterExportContexts(): iterable
+    {
+        // the category already joins the annotations
+        yield 'annotated entries' => ['annotated', [], 'With annotations articles.json'];
+        // the search already looks into the annotations with a subquery
+        yield 'search' => ['search', ['search_entry' => ['term' => 'content']], 'Search content articles.json'];
     }
 
     private function setUpForJsonExportFromSearch(): void
