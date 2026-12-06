@@ -16,7 +16,7 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $em = $this->getEntityManager();
         $user = $em->getRepository(User::class)->findOneByUsername('admin');
         $user->setEmailTwoFactor(true);
-        $user->setBackupCodes([]);
+        $user->setBackupCodes(null);
         $em->flush();
 
         $this->logInAsUsingHttp('admin');
