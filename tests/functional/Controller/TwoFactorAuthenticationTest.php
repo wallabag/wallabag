@@ -11,6 +11,7 @@ use Wallabag\Tests\Functional\WallabagTestCase;
 final class TwoFactorAuthenticationTest extends WallabagTestCase
 {
     private const TOTP_SECRET = '26LDIHYGHNELOQEM';
+    private const RECOVERY_CODE = 'test-recovery-code';
 
     public function testEmailChallengeKeepsSessionPartialUntilCodeIsVerified(): void
     {
@@ -74,12 +75,35 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         }
     }
 
-    private function enableTotpFor(string $username): void
+    public function testRecoveryCodeIsConsumedAcrossSessions(): void
+    {
+        $this->enableTotpFor('bob', self::RECOVERY_CODE);
+        $client = $this->getTestClient();
+        $this->logInAsUsingHttp('bob');
+        $client->submit($this->getChallengeForm($client), ['_auth_code' => self::RECOVERY_CODE]);
+        $this->assertResponseRedirects();
+        $client->request('GET', '/config');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([], $this->getLoggedInUser()->getBackupCodes());
+
+        $client = $this->getNewClient();
+        $this->logInAsUsingHttp('bob');
+        $client->submit($this->getChallengeForm($client), ['_auth_code' => self::RECOVERY_CODE]);
+        $this->assertResponseRedirects('http://localhost/2fa');
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects('http://localhost/2fa');
+    }
+
+    private function enableTotpFor(string $username, ?string $recoveryCode = null): void
     {
         $em = $this->getEntityManager();
         $user = $em->getRepository(User::class)->findOneByUsername($username);
         $user->setGoogleAuthenticatorSecret(self::TOTP_SECRET);
         $user->setGoogleAuthenticator(true);
+
+        if (null !== $recoveryCode) {
+            $user->setBackupCodes([password_hash($recoveryCode, \PASSWORD_DEFAULT)]);
+        }
         $em->flush();
     }
 
