@@ -69,13 +69,13 @@ abstract class WallabagTestCase extends WebTestCase
      *
      * @param string $username User to log in
      */
-    public function logInAsUsingHttp($username): void
+    public function logInAsUsingHttp($username, string $password = 'mypassword'): void
     {
         $crawler = $this->client->request('GET', '/login');
         $form = $crawler->filter('button[type=submit]')->form();
         $data = [
             '_username' => $username,
-            '_password' => 'mypassword',
+            '_password' => $password,
         ];
 
         $this->client->submit($form, $data);
