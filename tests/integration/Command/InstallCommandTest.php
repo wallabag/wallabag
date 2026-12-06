@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Integration\Command;
 
 use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
@@ -92,7 +94,7 @@ class InstallCommandTest extends WallabagKernelTestCase
 
             $databasePath = parse_url($databaseUrl, \PHP_URL_PATH);
 
-            if (file_exists($databasePath)) {
+            if (\is_string($databasePath) && file_exists($databasePath)) {
                 unlink($databasePath);
             }
         } else {

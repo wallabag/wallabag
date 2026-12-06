@@ -7,6 +7,7 @@ return $config
     ->setRules([
         '@Symfony' => true,
         '@Symfony:risky' => true,
+        'declare_strict_types' => false,
         'array_syntax' => [
             'syntax' => 'short',
         ],

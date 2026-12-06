@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Integration\Helper;
 
 use Symfony\Component\HttpClient\Exception\TransportException;

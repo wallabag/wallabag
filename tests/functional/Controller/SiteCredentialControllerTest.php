@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Functional\Controller;
 
 use Craue\ConfigBundle\Util\Config;
@@ -15,13 +17,13 @@ class SiteCredentialControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('restricted_access', 0);
+        $client->getContainer()->get(Config::class)->set('restricted_access', '0');
 
         $client->request('GET', '/site-credentials');
 
         $this->assertSame(404, $client->getResponse()->getStatusCode());
 
-        $client->getContainer()->get(Config::class)->set('restricted_access', 1);
+        $client->getContainer()->get(Config::class)->set('restricted_access', '1');
     }
 
     public function testListSiteCredential(): void
