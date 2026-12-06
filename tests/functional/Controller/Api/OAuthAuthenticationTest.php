@@ -2,6 +2,7 @@
 
 namespace Wallabag\Tests\Functional\Controller\Api;
 
+use FOS\UserBundle\Model\UserManagerInterface;
 use Wallabag\Entity\Api\AccessToken;
 use Wallabag\Entity\Api\Client;
 use Wallabag\Entity\Api\RefreshToken;
@@ -173,6 +174,39 @@ final class OAuthAuthenticationTest extends WallabagTestCase
     {
         $this->requestUserProfile('unknown-test-token');
         $this->assertResponseStatusCodeSame(401);
+    }
+
+    public function testOAuthKeepsAccountIdentityAfterUsernameAndEmailChange(): void
+    {
+        $apiClient = $this->createApiClient(['password', 'refresh_token']);
+        $client = $this->getTestClient();
+        $client->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient));
+        $tokens = $this->issuedTokens();
+
+        $users = $this->getEntityManager()->getRepository(User::class);
+        $userManager = self::getContainer()->get(UserManagerInterface::class);
+        $user = $users->findOneByUsername('bob');
+        $userId = $user->getId();
+        $user->setUsername('renamed-bob');
+        $user->setEmail('renamed-bob@example.test');
+        $userManager->updateUser($user);
+
+        $otherUser = $users->findOneByUsername('empty');
+        $otherUser->setUsername('bob');
+        $userManager->updateUser($otherUser);
+
+        $this->requestUserProfile($tokens['access_token']);
+        $this->assertResponseIsSuccessful();
+        $profile = $this->responseJson();
+        $this->assertSame($userId, $profile['id']);
+        $this->assertSame('renamed-bob', $profile['username']);
+        $this->assertSame('renamed-bob@example.test', $profile['email']);
+
+        $client->request('POST', self::TOKEN_PATH, $this->refreshParameters($apiClient, $tokens['refresh_token']));
+        $renewedTokens = $this->issuedTokens();
+        $this->requestUserProfile($renewedTokens['access_token']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame($userId, $this->responseJson()['id']);
     }
 
     public function testTokenEndpointAllowsCorsPreflight(): void
