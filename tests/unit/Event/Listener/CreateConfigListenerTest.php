@@ -18,22 +18,18 @@ final class CreateConfigListenerTest extends TestCase
 {
     private $em;
 
-    private $listener;
-
     private $dispatcher;
 
     private $request;
 
     private $response;
 
-    private $requestStack;
-
     protected function setUp(): void
     {
         $this->em = $this->createMock(EntityManager::class);
-        $this->requestStack = $this->createMock(RequestStack::class);
+        $requestStack = $this->createMock(RequestStack::class);
 
-        $this->listener = new CreateConfigListener(
+        $listener = new CreateConfigListener(
             $this->em,
             20,
             50,
@@ -42,11 +38,11 @@ final class CreateConfigListenerTest extends TestCase
             1,
             1,
             1,
-            $this->requestStack,
+            $requestStack,
         );
 
         $this->dispatcher = new EventDispatcher();
-        $this->dispatcher->addSubscriber($this->listener);
+        $this->dispatcher->addSubscriber($listener);
 
         $this->request = Request::create('/');
         $this->response = new Response();

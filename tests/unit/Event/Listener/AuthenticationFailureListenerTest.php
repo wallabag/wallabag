@@ -19,8 +19,6 @@ final class AuthenticationFailureListenerTest extends TestCase
 
     private $logHandler;
 
-    private $listener;
-
     private $dispatcher;
 
     protected function setUp(): void
@@ -34,13 +32,13 @@ final class AuthenticationFailureListenerTest extends TestCase
         $this->logHandler = new TestHandler();
         $logger = new Logger('test', [$this->logHandler]);
 
-        $this->listener = new AuthenticationFailureListener(
+        $listener = new AuthenticationFailureListener(
             $this->requestStack,
             $logger,
         );
 
         $this->dispatcher = new EventDispatcher();
-        $this->dispatcher->addSubscriber($this->listener);
+        $this->dispatcher->addSubscriber($listener);
     }
 
     public function testOnAuthenticationFailure(): void
