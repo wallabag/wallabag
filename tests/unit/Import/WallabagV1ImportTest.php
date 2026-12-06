@@ -82,7 +82,7 @@ final class WallabagV1ImportTest extends TestCase
 
         $entryRepo->expects($this->exactly(3))
             ->method('findByUrlAndUserId')
-            ->willReturnOnConsecutiveCalls(false, false, false);
+            ->willReturn(false);
 
         $this->em
             ->method('getRepository')
