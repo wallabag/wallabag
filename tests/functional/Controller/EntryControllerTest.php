@@ -157,7 +157,7 @@ class EntryControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('store_article_headers', 1);
+        $client->getContainer()->get(Config::class)->set('store_article_headers', '1');
 
         $crawler = $client->request('GET', '/new');
 
@@ -185,7 +185,7 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertStringContainsString('Comment Hidalgo', $content->getTitle());
         $this->assertSame('fr', $content->getLanguage());
         $this->assertArrayHasKey('cache-control', $content->getHeaders());
-        $client->getContainer()->get(Config::class)->set('store_article_headers', 0);
+        $client->getContainer()->get(Config::class)->set('store_article_headers', '0');
     }
 
     /**
@@ -450,7 +450,7 @@ class EntryControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('store_article_headers', 1);
+        $client->getContainer()->get(Config::class)->set('store_article_headers', '1');
 
         $crawler = $client->request('GET', '/new');
 
@@ -1421,7 +1421,7 @@ class EntryControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('share_public', 1);
+        $client->getContainer()->get(Config::class)->set('share_public', '1');
 
         $content = new Entry($this->getLoggedInUser());
         $content->setUrl($url);
@@ -1450,7 +1450,7 @@ class EntryControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         // sharing is enabled
-        $client->getContainer()->get(Config::class)->set('share_public', 1);
+        $client->getContainer()->get(Config::class)->set('share_public', '1');
 
         $content = new Entry($this->getLoggedInUser());
         $content->setUrl($this->url);
@@ -1489,12 +1489,12 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertStringContainsString('og:image', $client->getResponse()->getContent());
 
         // sharing is now disabled
-        $client->getContainer()->get(Config::class)->set('share_public', 0);
+        $client->getContainer()->get(Config::class)->set('share_public', '0');
         $client->request('GET', '/share/' . $content->getUid());
         $this->assertSame(404, $client->getResponse()->getStatusCode());
 
         // removing the share
-        $client->getContainer()->get(Config::class)->set('share_public', 1);
+        $client->getContainer()->get(Config::class)->set('share_public', '1');
         $this->logInAs('admin');
         $crawler = $client->request('GET', '/view/' . $content->getId());
 
@@ -1506,7 +1506,7 @@ class EntryControllerTest extends WallabagTestCase
         $client->request('GET', '/share/' . $content->getUid());
         $this->assertSame(404, $client->getResponse()->getStatusCode());
 
-        $client->getContainer()->get(Config::class)->set('share_public', 0);
+        $client->getContainer()->get(Config::class)->set('share_public', '0');
     }
 
     /**
@@ -1519,7 +1519,7 @@ class EntryControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         $url = self::AN_URL_CONTAINING_AN_ARTICLE_WITH_IMAGE;
-        $client->getContainer()->get(Config::class)->set('download_images_enabled', 1);
+        $client->getContainer()->get(Config::class)->set('download_images_enabled', '1');
 
         $crawler = $client->request('GET', '/new');
 
@@ -1549,7 +1549,7 @@ class EntryControllerTest extends WallabagTestCase
         // instead of checking for the filename (which might change) check that the image is now local
         $this->assertStringContainsString(rtrim((string) $wallabagUrl, '/') . '/assets/images/', $entry->getContent());
 
-        $client->getContainer()->get(Config::class)->set('download_images_enabled', 0);
+        $client->getContainer()->get(Config::class)->set('download_images_enabled', '0');
     }
 
     /**
@@ -1562,7 +1562,7 @@ class EntryControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         $url = self::AN_URL_CONTAINING_AN_ARTICLE_WITH_IMAGE;
-        $client->getContainer()->get(Config::class)->set('download_images_enabled', 1);
+        $client->getContainer()->get(Config::class)->set('download_images_enabled', '1');
 
         $crawler = $client->request('GET', '/new');
 
@@ -1589,7 +1589,7 @@ class EntryControllerTest extends WallabagTestCase
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $client->getContainer()->get(Config::class)->set('download_images_enabled', 0);
+        $client->getContainer()->get(Config::class)->set('download_images_enabled', '0');
     }
 
     public function testRedirectToHomepage(): void
@@ -1984,7 +1984,7 @@ class EntryControllerTest extends WallabagTestCase
         $em = $client->getContainer()->get(EntityManagerInterface::class);
 
         // enable restricted access
-        $client->getContainer()->get(Config::class)->set('restricted_access', 1);
+        $client->getContainer()->get(Config::class)->set('restricted_access', '1');
 
         // create a new site_credential
         $user = $client->getContainer()->get(TokenStorageInterface::class)->getToken()->getUser();
@@ -2043,7 +2043,7 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertInstanceOf(Entry::class, $content);
         $this->assertSame('Quand Manille manœuvre', $content->getTitle());
 
-        $client->getContainer()->get(Config::class)->set('restricted_access', 0);
+        $client->getContainer()->get(Config::class)->set('restricted_access', '0');
     }
 
     public function testPostEntryWhenFetchFails(): void
