@@ -4,6 +4,7 @@ namespace Wallabag\Tests\Functional\Controller\Api;
 
 use Wallabag\Entity\Api\AccessToken;
 use Wallabag\Entity\Api\Client;
+use Wallabag\Entity\Api\RefreshToken;
 use Wallabag\Entity\User;
 use Wallabag\Tests\Functional\WallabagTestCase;
 
@@ -96,6 +97,45 @@ final class OAuthAuthenticationTest extends WallabagTestCase
         $this->assertSame('bob', $this->responseJson()['username']);
     }
 
+    public function testRefreshGrantRotatesRefreshTokenAndKeepsUserIdentity(): void
+    {
+        $apiClient = $this->createApiClient(['password', 'refresh_token']);
+        $client = $this->getTestClient();
+        $client->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient, 'admin'));
+        $firstTokens = $this->issuedTokens();
+
+        $parameters = $this->refreshParameters($apiClient, $firstTokens['refresh_token']);
+        $client->request('POST', self::TOKEN_PATH, $parameters);
+        $newTokens = $this->issuedTokens();
+        $this->assertNotSame($firstTokens['access_token'], $newTokens['access_token']);
+        $this->assertNotSame($firstTokens['refresh_token'], $newTokens['refresh_token']);
+
+        $this->requestUserProfile($newTokens['access_token']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('admin', $this->responseJson()['username']);
+
+        $client->request('POST', self::TOKEN_PATH, $parameters);
+        $this->assertTokenError('invalid_grant');
+
+        $client->request('POST', self::TOKEN_PATH, $this->refreshParameters($apiClient, $newTokens['refresh_token']));
+        $this->issuedTokens();
+    }
+
+    public function testRefreshGrantRejectsTokenFromAnotherClient(): void
+    {
+        $issuer = $this->createApiClient(['password', 'refresh_token']);
+        $otherClient = $this->createApiClient(['refresh_token']);
+        $client = $this->getTestClient();
+        $client->request('POST', self::TOKEN_PATH, $this->passwordParameters($issuer));
+        $tokens = $this->issuedTokens();
+
+        $client->request('POST', self::TOKEN_PATH, $this->refreshParameters($otherClient, $tokens['refresh_token']));
+        $this->assertTokenError('invalid_grant');
+
+        $client->request('POST', self::TOKEN_PATH, $this->refreshParameters($issuer, $tokens['refresh_token']));
+        $this->issuedTokens();
+    }
+
     public function testExpiredAccessTokenDoesNotAuthenticate(): void
     {
         $apiClient = $this->createApiClient(['password']);
@@ -110,6 +150,23 @@ final class OAuthAuthenticationTest extends WallabagTestCase
 
         $this->requestUserProfile($tokens['access_token']);
         $this->assertResponseStatusCodeSame(401);
+    }
+
+    public function testRefreshGrantRejectsExpiredToken(): void
+    {
+        $apiClient = $this->createApiClient(['password', 'refresh_token']);
+        $client = $this->getTestClient();
+        $client->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient));
+        $tokens = $this->issuedTokens();
+
+        $em = $this->getEntityManager();
+        $token = $em->getRepository(RefreshToken::class)->findOneBy(['token' => $tokens['refresh_token']]);
+        $this->assertInstanceOf(RefreshToken::class, $token);
+        $token->setExpiresAt(time() - 60);
+        $em->flush();
+
+        $client->request('POST', self::TOKEN_PATH, $this->refreshParameters($apiClient, $tokens['refresh_token']));
+        $this->assertTokenError('invalid_grant');
     }
 
     public function testUnknownBearerTokenDoesNotAuthenticate(): void
@@ -159,6 +216,19 @@ final class OAuthAuthenticationTest extends WallabagTestCase
             'client_secret' => $apiClient->getSecret(),
             'username' => $login,
             'password' => 'mypassword',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function refreshParameters(Client $apiClient, string $refreshToken): array
+    {
+        return [
+            'grant_type' => 'refresh_token',
+            'client_id' => $apiClient->getPublicId(),
+            'client_secret' => $apiClient->getSecret(),
+            'refresh_token' => $refreshToken,
         ];
     }
 
