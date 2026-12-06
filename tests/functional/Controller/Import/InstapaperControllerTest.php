@@ -30,7 +30,7 @@ class InstapaperControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', 1);
+        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', '1');
 
         $crawler = $client->request('GET', '/import/instapaper');
 
@@ -38,7 +38,7 @@ class InstapaperControllerTest extends WallabagTestCase
         $this->assertSame(1, $crawler->filter('form[name=upload_import_file] > button[type=submit]')->count());
         $this->assertSame(1, $crawler->filter('input[type=file]')->count());
 
-        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', 0);
+        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', '0');
     }
 
     public function testImportInstapaperBadFile(): void
@@ -63,7 +63,7 @@ class InstapaperControllerTest extends WallabagTestCase
         $this->checkRedis();
         $this->logInAs('admin');
         $client = $this->getTestClient();
-        $client->getContainer()->get(Config::class)->set('import_with_redis', 1);
+        $client->getContainer()->get(Config::class)->set('import_with_redis', '1');
 
         $crawler = $client->request('GET', '/import/instapaper');
 
@@ -90,7 +90,7 @@ class InstapaperControllerTest extends WallabagTestCase
 
         $this->assertNotEmpty($client->getContainer()->get(Client::class)->lpop('wallabag.import.instapaper'));
 
-        $client->getContainer()->get(Config::class)->set('import_with_redis', 0);
+        $client->getContainer()->get(Config::class)->set('import_with_redis', '0');
     }
 
     public function testImportInstapaperWithFile(): void
