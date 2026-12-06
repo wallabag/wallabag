@@ -4,6 +4,7 @@ namespace Wallabag\Tests\Functional\Controller\Api;
 
 use FOS\UserBundle\Model\UserManagerInterface;
 use Wallabag\Entity\Api\AccessToken;
+use Wallabag\Entity\Api\AuthCode;
 use Wallabag\Entity\Api\Client;
 use Wallabag\Entity\Api\RefreshToken;
 use Wallabag\Entity\User;
@@ -223,13 +224,72 @@ final class OAuthAuthenticationTest extends WallabagTestCase
         $this->assertContains('POST', preg_split('/,\s*/', (string) $methods));
     }
 
+    public function testDeletingTokenOwnerEndsAccessWithoutDeletingTheClient(): void
+    {
+        $apiClient = $this->createApiClient(['password', 'refresh_token'], 'admin');
+        $browser = $this->getTestClient();
+        $browser->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient));
+        $tokens = $this->issuedTokens();
+        $this->requestUserProfile($tokens['access_token']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('bob', $this->responseJson()['username']);
+
+        $browser->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient, 'admin'));
+        $retainedTokens = $this->issuedTokens();
+
+        $em = $this->getEntityManager();
+        $user = $em->getRepository(User::class)->findOneByUsername('bob');
+        $client = $em->getRepository(Client::class)->find($apiClient->getId());
+        $this->assertNotNull($client);
+
+        $authCode = new AuthCode();
+        $authCode->setClient($client);
+        $authCode->setUser($user);
+        $authCode->setToken('account-deletion-fixture-auth-code');
+        $authCode->setRedirectUri(self::CLIENT_ORIGIN . '/callback');
+        $authCode->setExpiresAt(time() + 3600);
+
+        $retainedAuthCode = clone $authCode;
+        $retainedAuthCode->setUser($client->getUser());
+        $retainedAuthCode->setToken('account-deletion-fixture-retained-auth-code');
+
+        $em->persist($authCode);
+        $em->persist($retainedAuthCode);
+        $em->flush();
+        $authCodeId = $authCode->getId();
+        $retainedAuthCodeId = $retainedAuthCode->getId();
+        $this->assertNotNull($authCodeId);
+        $this->assertNotNull($retainedAuthCodeId);
+
+        $em->remove($user);
+        $em->flush();
+        $em->clear();
+
+        $this->assertNull($em->getRepository(AccessToken::class)->findOneBy(['token' => $tokens['access_token']]));
+        $this->assertNull($em->getRepository(RefreshToken::class)->findOneBy(['token' => $tokens['refresh_token']]));
+        $this->assertNull($em->getRepository(AuthCode::class)->find($authCodeId));
+        $this->assertNotNull($em->getRepository(AuthCode::class)->find($retainedAuthCodeId));
+
+        $this->requestUserProfile($tokens['access_token']);
+        $this->assertResponseStatusCodeSame(401);
+        $browser->request('POST', self::TOKEN_PATH, $this->refreshParameters($apiClient, $tokens['refresh_token']));
+        $this->assertTokenError('invalid_grant');
+        $this->assertNotNull($this->getEntityManager()->getRepository(Client::class)->find($apiClient->getId()));
+
+        $this->requestUserProfile($retainedTokens['access_token']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('admin', $this->responseJson()['username']);
+        $browser->request('POST', self::TOKEN_PATH, $this->refreshParameters($apiClient, $retainedTokens['refresh_token']));
+        $this->issuedTokens();
+    }
+
     /**
      * @param list<string> $grants
      */
-    private function createApiClient(array $grants): Client
+    private function createApiClient(array $grants, string $owner = 'bob'): Client
     {
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneByUsername('bob');
+        $user = $em->getRepository(User::class)->findOneByUsername($owner);
         $apiClient = new Client($user);
         $apiClient->setName('OAuth test client');
         $apiClient->setAllowedGrantTypes($grants);

@@ -6,10 +6,14 @@ use Doctrine\Common\EventSubscriber;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\Persistence\ManagerRegistry;
+use Wallabag\Entity\Api\AccessToken;
+use Wallabag\Entity\Api\AuthCode;
+use Wallabag\Entity\Api\RefreshToken;
 use Wallabag\Entity\Entry;
+use Wallabag\Entity\User;
 
 /**
- * SQLite doesn't care about cascading remove, so we need to manually remove associated stuf for an Entry.
+ * Clean up associations when SQLite does not enforce foreign keys.
  * Foreign Key Support can be enabled by running `PRAGMA foreign_keys = ON;` at runtime (AT RUNTIME !).
  * But it needs a compilation flag that not all SQLite instance has ...
  *
@@ -37,12 +41,25 @@ class SQLiteCascadeDeleteSubscriber implements EventSubscriber
     {
         $entity = $args->getObject();
 
-        if (!$this->doctrine->getConnection()->getDatabasePlatform() instanceof SqlitePlatform
-            || !$entity instanceof Entry) {
+        if (!$this->doctrine->getConnection()->getDatabasePlatform() instanceof SqlitePlatform) {
             return;
         }
 
         $em = $this->doctrine->getManager();
+
+        if ($entity instanceof User) {
+            foreach ([AccessToken::class, RefreshToken::class, AuthCode::class] as $tokenClass) {
+                foreach ($em->getRepository($tokenClass)->findBy(['user' => $entity]) as $token) {
+                    $em->remove($token);
+                }
+            }
+
+            return;
+        }
+
+        if (!$entity instanceof Entry) {
+            return;
+        }
 
         if (null !== $entity->getTags()) {
             foreach ($entity->getTags() as $tag) {
