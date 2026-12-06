@@ -22,9 +22,6 @@ final class RedirectTest extends TestCase
     /** @var User */
     private $user;
 
-    /** @var UsernamePasswordToken */
-    private $token;
-
     protected function setUp(): void
     {
         $this->routerMock = $this->createMock(Router::class);
@@ -49,9 +46,9 @@ final class RedirectTest extends TestCase
 
         $this->user->setConfig($config);
 
-        $this->token = new UsernamePasswordToken($this->user, 'key');
+        $token = new UsernamePasswordToken($this->user, 'key');
         $tokenStorage = new TokenStorage();
-        $tokenStorage->setToken($this->token);
+        $tokenStorage->setToken($token);
 
         $this->redirect = new Redirect($this->routerMock, $tokenStorage);
     }
