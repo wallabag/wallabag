@@ -1236,6 +1236,43 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertEmpty($content);
     }
 
+    public function testPostEntriesTagsListActionWithoutListParameter()
+    {
+        $this->client->request('POST', '/api/entries/tags/lists');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testPostEntriesTagsListActionWithNonArrayListParameter()
+    {
+        $this->client->request('POST', '/api/entries/tags/lists?list="something"');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testPostEntriesTagsListActionWithObjectListParameter()
+    {
+        $list = [
+            'first' => [
+                'url' => 'http://0.0.0.0/test-entry-not-exist',
+                'tags' => 'new tag 1',
+            ],
+        ];
+
+        $this->client->request('POST', '/api/entries/tags/lists?list=' . json_encode($list));
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertFalse($content['first']['entry']);
+        $this->assertSame('http://0.0.0.0/test-entry-not-exist', $content['first']['url']);
+    }
+
     public function testDeleteEntriesTagsListAction()
     {
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
@@ -1323,6 +1360,43 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertEmpty($content);
     }
 
+    public function testDeleteEntriesTagsListActionWithoutListParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/tags/list');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testDeleteEntriesTagsListActionWithNonArrayListParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/tags/list?list="something"');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testDeleteEntriesTagsListActionWithObjectListParameter()
+    {
+        $list = [
+            'first' => [
+                'url' => 'http://0.0.0.0/test-entry-not-exist',
+                'tags' => 'foo-tag',
+            ],
+        ];
+
+        $this->client->request('DELETE', '/api/entries/tags/list?list=' . json_encode($list));
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertFalse($content['first']['entry']);
+        $this->assertSame('http://0.0.0.0/test-entry-not-exist', $content['first']['url']);
+    }
+
     public function testPostEntriesListAction()
     {
         $list = [
@@ -1352,6 +1426,49 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $content = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEmpty($content);
+    }
+
+    public function testPostEntriesListActionWithoutUrlsParameter()
+    {
+        $this->client->request('POST', '/api/entries/lists');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testPostEntriesListActionWithEmptyUrlsParameter()
+    {
+        $this->client->request('POST', '/api/entries/lists?urls=');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testPostEntriesListActionWithNonArrayUrlsParameter()
+    {
+        $this->client->request('POST', '/api/entries/lists?urls="something"');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testPostEntriesListActionWithObjectUrlsParameter()
+    {
+        $list = [
+            'first' => 'http://0.0.0.0/entry2',
+        ];
+
+        $this->client->request('POST', '/api/entries/lists?urls=' . json_encode($list));
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertIsInt($content['first']['entry']);
+        $this->assertSame('http://0.0.0.0/entry2', $content['first']['url']);
     }
 
     public function testDeleteEntriesListAction()
@@ -1388,6 +1505,40 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $content = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertEmpty($content);
+    }
+
+    public function testDeleteEntriesListActionWithoutUrlsParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/list');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testDeleteEntriesListActionWithNonArrayUrlsParameter()
+    {
+        $this->client->request('DELETE', '/api/entries/list?urls="something"');
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
+    }
+
+    public function testDeleteEntriesListActionWithObjectUrlsParameter()
+    {
+        $list = [
+            'first' => 'http://0.0.0.0/test-entry-not-exist',
+        ];
+
+        $this->client->request('DELETE', '/api/entries/list?urls=' . json_encode($list));
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertFalse($content['first']['entry']);
+        $this->assertSame('http://0.0.0.0/test-entry-not-exist', $content['first']['url']);
     }
 
     public function testLimitBulkAction()

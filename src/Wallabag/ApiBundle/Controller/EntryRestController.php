@@ -447,12 +447,12 @@ class EntryRestController extends WallabagRestController
      *         name="urls",
      *         in="query",
      *         description="Urls (as an array) to delete. A JSON array of urls [{'url': 'http://...'}, {'url': 'http://...'}]",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when urls is omitted"
      *     )
      * )
      *
@@ -464,9 +464,12 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $urls = json_decode($request->query->get('urls', []));
+        $urls = json_decode($request->query->get('urls', '[]'));
+        if ($urls instanceof \stdClass) {
+            $urls = (array) $urls;
+        }
 
-        if (empty($urls)) {
+        if (!\is_array($urls) || empty($urls)) {
             return $this->sendResponse([]);
         }
 
@@ -505,12 +508,12 @@ class EntryRestController extends WallabagRestController
      *         name="urls",
      *         in="query",
      *         description="Urls (as an array) to create. A JSON array of urls ['http://...', 'http://...']",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when urls is omitted"
      *     )
      * )
      *
@@ -524,17 +527,20 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $urls = json_decode($request->query->get('urls', []));
+        $urls = json_decode($request->query->get('urls', '[]'));
+        if ($urls instanceof \stdClass) {
+            $urls = (array) $urls;
+        }
+
+        $results = [];
+        if (!\is_array($urls) || empty($urls)) {
+            return $this->sendResponse($results);
+        }
 
         $limit = $this->getParameter('wallabag_core.api_limit_mass_actions');
 
         if (\count($urls) > $limit) {
             throw new HttpException(400, 'API limit reached');
-        }
-
-        $results = [];
-        if (empty($urls)) {
-            return $this->sendResponse($results);
         }
 
         // handle multiple urls
@@ -1257,12 +1263,12 @@ class EntryRestController extends WallabagRestController
      *         name="list",
      *         in="query",
      *         description="Urls (as an array) to handle. A JSON array of urls [{'url': 'http://...','tags': 'tag1, tag2'}, {'url': 'http://...','tags': 'tag1, tag2'}]",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when list is omitted"
      *     )
      * )
      *
@@ -1274,9 +1280,12 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $list = json_decode($request->query->get('list', []));
+        $list = json_decode($request->query->get('list', '[]'));
+        if ($list instanceof \stdClass) {
+            $list = (array) $list;
+        }
 
-        if (empty($list)) {
+        if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
         }
 
@@ -1324,12 +1333,12 @@ class EntryRestController extends WallabagRestController
      *         name="list",
      *         in="query",
      *         description="Urls (as an array) to handle. A JSON array of urls [{'url': 'http://...','tags': 'tag1, tag2'}, {'url': 'http://...','tags': 'tag1, tag2'}]",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when list is omitted"
      *     )
      * )
      *
@@ -1341,9 +1350,12 @@ class EntryRestController extends WallabagRestController
     {
         $this->validateAuthentication();
 
-        $list = json_decode($request->query->get('list', []));
+        $list = json_decode($request->query->get('list', '[]'));
+        if ($list instanceof \stdClass) {
+            $list = (array) $list;
+        }
 
-        if (empty($list)) {
+        if (!\is_array($list) || empty($list)) {
             return $this->sendResponse([]);
         }
 
