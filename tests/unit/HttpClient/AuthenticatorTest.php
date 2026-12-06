@@ -72,13 +72,12 @@ final class AuthenticatorTest extends TestCase
 
         $authenticator->expects($this->once())
             ->method('isLoggedIn')
-            ->with($this->callback(static function (SiteConfig $siteConfig): bool {
+            ->willReturnCallback(static function (SiteConfig $siteConfig): bool {
                 self::assertSame('example.com', $siteConfig->getHost());
                 self::assertSame('http://example.com/login', $siteConfig->getLoginUri());
 
-                return true;
-            }))
-            ->willReturn(false);
+                return false;
+            });
 
         $authenticator->expects($this->once())
             ->method('login')
