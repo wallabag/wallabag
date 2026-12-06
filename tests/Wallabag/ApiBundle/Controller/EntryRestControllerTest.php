@@ -1242,9 +1242,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testPostEntriesTagsListActionWithNonArrayListParameter()
@@ -1253,9 +1251,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testPostEntriesTagsListActionWithObjectListParameter()
@@ -1370,9 +1366,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testDeleteEntriesTagsListActionWithNonArrayListParameter()
@@ -1381,9 +1375,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testDeleteEntriesTagsListActionWithObjectListParameter()
@@ -1442,9 +1434,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testPostEntriesListActionWithEmptyUrlsParameter()
@@ -1453,9 +1443,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testPostEntriesListActionWithNonArrayUrlsParameter()
@@ -1464,9 +1452,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testPostEntriesListActionWithObjectUrlsParameter()
@@ -1527,9 +1513,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testDeleteEntriesListActionWithNonArrayUrlsParameter()
@@ -1538,9 +1522,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
-
-        $this->assertEmpty($content);
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent()));
     }
 
     public function testDeleteEntriesListActionWithObjectUrlsParameter()
