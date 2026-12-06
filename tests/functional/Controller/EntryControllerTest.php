@@ -1903,7 +1903,9 @@ class EntryControllerTest extends WallabagTestCase
         $contentProxy->expects($this->once())
             ->method('updateEntry')
             ->with($this->callback(static function (Entry $entry) use ($url): bool {
-                return $url === $entry->getUrl();
+                self::assertSame($url, $entry->getUrl());
+
+                return true;
             }))
             ->willReturnCallback(static function (Entry $entry): void {
                 $entry->setTitle('Quand Manille manœuvre');

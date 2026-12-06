@@ -67,7 +67,11 @@ final class UrlListImportTest extends TestCase
         $this->em
             ->expects($this->exactly(3))
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => false === $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertFalse($persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $urlListImport->import();
 
@@ -139,7 +143,11 @@ final class UrlListImportTest extends TestCase
         $this->em
             ->expects($this->once())
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue((bool) $persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $urlListImport
             ->setMarkAsRead(true)

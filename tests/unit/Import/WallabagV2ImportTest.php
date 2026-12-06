@@ -89,7 +89,11 @@ final class WallabagV2ImportTest extends TestCase
         // check that every entry persisted are archived
         $this->em
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue((bool) $persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $wallabagV2Import->setMarkAsRead(true)->import();
 
