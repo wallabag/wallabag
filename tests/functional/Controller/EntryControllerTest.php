@@ -2087,6 +2087,29 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.entry.notice.no_random_entry', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
+    public function testRandomFromAnnotatedListFilteredOnAnnotatedStatus(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        // the annotated list already joins the annotations, the annotated filter must not join them again
+        $crawler = $client->request('GET', '/annotated/list', [
+            'entry_filter' => ['isAnnotated' => 1, 'language' => 'fr'],
+        ]);
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(1, $crawler->filter($this->entryDataTestAttribute));
+
+        $client->click($crawler->filter('a[href*="/random"]')->link());
+
+        $entry = $this->getEntityManager()
+            ->getRepository(Entry::class)
+            ->findByUrlAndUserId('http://0.0.0.0/entry2', $this->getLoggedInUserId());
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertStringEndsWith('/view/' . $entry->getId(), $client->getResponse()->getTargetUrl());
+    }
+
     public function testMass(): void
     {
         $this->logInAs('admin');

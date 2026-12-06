@@ -400,7 +400,12 @@ class EntryController extends AbstractController
             default => $this->entryRepository->getBuilderForAllByUser($userId),
         };
 
-        $form = $this->applyEntryFilters($request, $qb);
+        // building the filter form queries the languages of the user, so only do it when filters are given
+        $hasFilters = $request->query->has('entry_filter');
+
+        if ($hasFilters) {
+            $this->applyEntryFilters($request, $qb);
+        }
 
         try {
             $entry = $this->entryRepository->getRandomEntry($qb);
@@ -408,7 +413,7 @@ class EntryController extends AbstractController
             $this->addFlash('notice', 'flashes.entry.notice.no_random_entry');
 
             // go back to the list, with the same filters
-            $parameters = $form->isSubmitted() ? [$form->getName() => $request->query->all($form->getName())] : [];
+            $parameters = $hasFilters ? ['entry_filter' => $request->query->all('entry_filter')] : [];
 
             return $this->redirect($this->generateUrl($type, $parameters));
         }
