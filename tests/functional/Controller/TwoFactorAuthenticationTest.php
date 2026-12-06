@@ -94,6 +94,43 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $this->assertResponseRedirects('http://localhost/2fa');
     }
 
+    /**
+     * @backupGlobals enabled
+     */
+    public function testTrustedDeviceIsScopedToTheAccount(): void
+    {
+        $_SERVER['APP_SECRET'] = $_ENV['APP_SECRET'] = 'wallabag-test-only-signing-key-for-cookies';
+        $client = $this->getNewClient();
+        $this->enableTotpFor('bob', self::RECOVERY_CODE);
+        $this->enableTotpFor('empty');
+        $this->logInAsUsingHttp('bob');
+        $client->submit($this->getChallengeForm($client), [
+            '_auth_code' => self::RECOVERY_CODE,
+            '_trusted' => true,
+        ]);
+        $this->assertResponseRedirects();
+        $cookie = $client->getCookieJar()->get($_SERVER['WALLABAG_TRUSTED_DEVICE_COOKIE_NAME']);
+        $this->assertNotNull($cookie);
+
+        $client = $this->getNewClient();
+        $this->logInAsUsingHttp('bob');
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects('http://localhost/2fa');
+
+        $client = $this->getNewClient();
+        $client->getCookieJar()->set($cookie);
+        $this->logInAsUsingHttp('bob');
+        $client->request('GET', '/config');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('bob', $this->getLoggedInUser()->getUsername());
+
+        $client = $this->getNewClient();
+        $client->getCookieJar()->set($cookie);
+        $this->logInAsUsingHttp('empty');
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects('http://localhost/2fa');
+    }
+
     private function enableTotpFor(string $username, ?string $recoveryCode = null): void
     {
         $em = $this->getEntityManager();
