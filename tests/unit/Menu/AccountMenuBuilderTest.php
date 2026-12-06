@@ -3,6 +3,7 @@
 namespace Wallabag\Tests\Unit\Menu;
 
 use Craue\ConfigBundle\Util\Config;
+use Knp\Menu\ItemInterface;
 use Knp\Menu\MenuFactory;
 use Knp\Menu\Provider\MenuProviderInterface;
 use PHPUnit\Framework\TestCase;
@@ -18,13 +19,13 @@ final class AccountMenuBuilderTest extends TestCase
     {
         $factory = new MenuFactory();
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn ($permission) => \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn ($permission): bool => \in_array($permission, $grants, true));
         $settings = $this->createMock(Config::class);
         $settings->method('get')->with('restricted_access')->willReturn($restricted ? '1' : '0');
         $admin = new AdministrationMenuBuilder($factory, $authorization);
         $theme = new ThemeMenuBuilder($factory);
         $provider = $this->createMock(MenuProviderInterface::class);
-        $provider->method('get')->willReturnCallback(static fn ($alias) => ('wallabag_theme' === $alias ? $theme : $admin)->createMenu([]));
+        $provider->method('get')->willReturnCallback(static fn ($alias): ItemInterface => ('wallabag_theme' === $alias ? $theme : $admin)->createMenu([]));
         $menu = (new AccountMenuBuilder($factory, $authorization, $settings, $provider))->createMenu([]);
 
         foreach (['config', 'import', 'site_credentials', 'users', 'settings', 'ignore_origin'] as $name) {

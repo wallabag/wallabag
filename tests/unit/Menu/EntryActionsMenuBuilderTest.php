@@ -16,7 +16,7 @@ final class EntryActionsMenuBuilderTest extends TestCase
     {
         $entry = new Entry(new User());
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn ($permission, $subject) => $subject === $entry && \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn ($permission, $subject): bool => $subject === $entry && \in_array($permission, $grants, true));
         $builder = new EntryActionsMenuBuilder(new MenuFactory(), $authorization);
         $menu = $builder->createMenu(['entry' => $entry, 'redirect' => '/search?search_entry[term]=hello&page=2']);
 

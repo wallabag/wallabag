@@ -3,6 +3,7 @@
 namespace Wallabag\Tests\Unit\Menu;
 
 use Craue\ConfigBundle\Util\Config;
+use Knp\Menu\ItemInterface;
 use Knp\Menu\MenuFactory;
 use Knp\Menu\Provider\MenuProviderInterface;
 use PHPUnit\Framework\TestCase;
@@ -21,11 +22,11 @@ final class EntryMenuBuilderTest extends TestCase
         $entry->setUrl('https://example.com/article');
         $factory = new MenuFactory();
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn ($permission) => \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn ($permission): bool => \in_array($permission, $grants, true));
         $settings = $this->createMock(Config::class);
         $settings->method('get')->with('show_printlink')->willReturn($print ? '1' : '0');
         $provider = $this->createMock(MenuProviderInterface::class);
-        $provider->method('get')->willReturnCallback(static fn () => $factory->createItem('child'));
+        $provider->method('get')->willReturnCallback(static fn (): ItemInterface => $factory->createItem('child'));
         $extension = $this->createMock(WallabagExtension::class);
         $extension->method('generateArticleReportingUrl')->willReturn('mailto:report@example.com');
         $menu = (new EntryMenuBuilder($factory, $authorization, $settings, $provider, $extension))->createMenu(['entry' => $entry, 'redirect' => '/view/1']);

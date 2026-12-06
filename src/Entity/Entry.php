@@ -860,10 +860,10 @@ class Entry
         if (\is_array($publishedBy)) {
             $publishedBy = array_values(array_filter(
                 array_map(
-                    static fn ($author) => \is_scalar($author) ? trim((string) $author) : '',
+                    static fn ($author): string => \is_scalar($author) ? trim((string) $author) : '',
                     $publishedBy,
                 ),
-                static fn ($author) => '' !== $author,
+                static fn ($author): bool => '' !== $author,
             ));
         }
 

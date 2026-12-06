@@ -13,7 +13,7 @@ final class AdministrationMenuBuilderTest extends TestCase
     public function testAvailableItems(array $grants, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn (string $permission) => \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn (string $permission): bool => \in_array($permission, $grants, true));
         $builder = new AdministrationMenuBuilder(new MenuFactory(), $authorization);
 
         $this->assertSame($expected, array_keys($builder->createMenu([])->getChildren()));

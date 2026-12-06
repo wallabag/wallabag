@@ -12,6 +12,6 @@ final class HowtoTabsMenuBuilderTest extends TestCase
     {
         $menu = (new HowtoTabsMenuBuilder(new MenuFactory()))->createMenu([]);
 
-        $this->assertSame(['#set1', '#set2'], array_values(array_map(static fn ($item) => $item->getUri(), $menu->getChildren())));
+        $this->assertSame(['#set1', '#set2'], array_values(array_map(static fn ($item): ?string => $item->getUri(), $menu->getChildren())));
     }
 }

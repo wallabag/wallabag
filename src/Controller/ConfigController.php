@@ -376,7 +376,7 @@ class ConfigController extends AbstractController
 
         $backupCodes = (new BackupCodes())->toArray();
         $backupCodesHashed = array_map(
-            static fn ($backupCode) => password_hash((string) $backupCode, \PASSWORD_DEFAULT),
+            static fn ($backupCode): string => password_hash((string) $backupCode, \PASSWORD_DEFAULT),
             $backupCodes,
         );
 
