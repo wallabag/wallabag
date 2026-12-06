@@ -22,7 +22,9 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $user->setBackupCodes(null);
         $em->flush();
 
+        $rememberMeCookieName = $_SERVER['WALLABAG_REMEMBER_ME_COOKIE_NAME'];
         $this->logInAsUsingHttp('admin');
+        $this->assertBrowserNotHasCookie($rememberMeCookieName);
         $client->request('GET', '/config');
         $this->assertResponseRedirects('http://localhost/2fa');
         $client->request('GET', '/settings');
@@ -30,6 +32,7 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
 
         $form = $this->getChallengeForm($client);
         $this->assertTrue($form->has('_trusted'));
+        $this->assertBrowserNotHasCookie($rememberMeCookieName);
         $this->assertEmailCount(1);
         $email = $this->getMailerMessage();
         $this->assertNotNull($email);
@@ -42,14 +45,38 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
 
         $client->submit($form, ['_auth_code' => 'invalid-code']);
         $this->assertResponseRedirects('http://localhost/2fa');
+        $this->assertBrowserNotHasCookie($rememberMeCookieName);
         $client->request('GET', '/config');
         $this->assertResponseRedirects('http://localhost/2fa');
 
         $client->submit($this->getChallengeForm($client), ['_auth_code' => $code]);
         $this->assertResponseRedirects();
+        $this->assertResponseHasCookie($rememberMeCookieName);
+        $rememberMeCookie = $client->getCookieJar()->get($rememberMeCookieName);
+        $this->assertNotNull($rememberMeCookie);
         $client->request('GET', '/settings');
         $this->assertResponseIsSuccessful();
         $this->assertSame('admin', $this->getLoggedInUser()->getUsername());
+
+        $client = $this->getNewClient();
+        $client->getCookieJar()->set($rememberMeCookie);
+        $client->request('GET', '/settings');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('admin', $this->getLoggedInUser()->getUsername());
+    }
+
+    public function testLogoutCancelsPendingTwoFactorChallenge(): void
+    {
+        $this->enableTotpFor('bob');
+        $client = $this->getTestClient();
+        $this->logInAsUsingHttp('bob');
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects('http://localhost/2fa');
+
+        $client->request('GET', '/logout');
+        $this->assertResponseRedirects();
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects('http://localhost/login');
     }
 
     public function testTotpChallengeRejectsExpiredCodeAndAcceptsCurrentCode(): void
