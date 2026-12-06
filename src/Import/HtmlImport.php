@@ -145,10 +145,8 @@ abstract class HtmlImport extends AbstractFileImport
 
         $this->em->flush();
 
-        if (!empty($entryToBeFlushed)) {
-            foreach ($entryToBeFlushed as $entry) {
-                $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
-            }
+        foreach ($entryToBeFlushed as $entry) {
+            $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
         }
     }
 
