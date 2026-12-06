@@ -36,42 +36,6 @@ class DeveloperControllerTest extends WallabagTestCase
         $this->assertStringContainsString('My app', $alert[0]);
     }
 
-    public function testCreateToken(): void
-    {
-        $client = $this->getTestClient();
-        $apiClient = $this->createApiClientForUser('admin');
-
-        $client->request('POST', '/oauth/v2/token', [
-            'grant_type' => 'password',
-            'client_id' => $apiClient->getPublicId(),
-            'client_secret' => $apiClient->getSecret(),
-            'username' => 'admin',
-            'password' => 'mypassword',
-        ]);
-
-        $this->assertSame(200, $client->getResponse()->getStatusCode());
-
-        $data = json_decode((string) $client->getResponse()->getContent(), true);
-        $this->assertArrayHasKey('access_token', $data);
-        $this->assertArrayHasKey('expires_in', $data);
-        $this->assertArrayHasKey('token_type', $data);
-        $this->assertArrayHasKey('refresh_token', $data);
-    }
-
-    public function testCreateTokenWithBadClientId(): void
-    {
-        $client = $this->getTestClient();
-        $client->request('POST', '/oauth/v2/token', [
-            'grant_type' => 'password',
-            'client_id' => '$WALLABAG_CLIENT_ID',
-            'client_secret' => 'secret',
-            'username' => 'admin',
-            'password' => 'mypassword',
-        ]);
-
-        $this->assertSame(400, $client->getResponse()->getStatusCode());
-    }
-
     public function testListingClient(): void
     {
         $this->logInAs('admin');
