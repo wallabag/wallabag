@@ -14,3 +14,4 @@ parameters:
         objectManagerLoader: tests/object-manager.php
 
     inferPrivatePropertyTypeFromConstructor: true
+    checkNullables: true
