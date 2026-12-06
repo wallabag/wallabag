@@ -45,11 +45,16 @@ final class FeedFetcherTest extends TestCase
     public function testRabbitMqReceivesTheHistoricalMessageAndTheItemIsRecorded(): void
     {
         $this->rabbit->expects(self::once())->method('publish')->with(self::callback(static function (string $message): bool {
-            return ['url' => self::ARTICLE_URL, 'title' => 'Example', 'userId' => 42] === json_decode($message, true);
+            self::assertSame(['url' => self::ARTICLE_URL, 'title' => 'Example', 'userId' => 42], json_decode($message, true));
+
+            return true;
         }));
-        $this->entityManager->expects(self::once())->method('persist')->with(self::callback(
-            static fn (FeedItem $item): bool => self::ARTICLE_URL === $item->getUrl() && $item->isTrashed(),
-        ));
+        $this->entityManager->expects(self::once())->method('persist')->with(self::callback(static function (FeedItem $item): bool {
+            self::assertSame(self::ARTICLE_URL, $item->getUrl());
+            self::assertTrue($item->isTrashed());
+
+            return true;
+        }));
 
         self::assertSame(1, $this->createFetcher()->fetch($this->feed));
         self::assertNotNull($this->feed->getUpdatedAt());
