@@ -23,24 +23,20 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
     private $processor;
 
-    private $validator;
-
     private $ignoreOriginInstanceRuleRepository;
-
-    private $logger;
 
     private $handler;
 
     protected function setUp(): void
     {
         $this->rulerz = $this->getRulerZMock();
-        $this->logger = $this->getLogger();
+        $logger = $this->getLogger();
         $this->ignoreOriginInstanceRuleRepository = $this->getIgnoreOriginInstanceRuleRepositoryMock();
         $this->handler = new TestHandler();
-        $this->logger->pushHandler($this->handler);
+        $logger->pushHandler($this->handler);
 
-        $this->validator = $this->createMock(ValidatorInterface::class);
-        $this->validator->method('validate')->willReturnCallback(static function ($rule) {
+        $validator = $this->createMock(ValidatorInterface::class);
+        $validator->method('validate')->willReturnCallback(static function ($rule) {
             if ('invalid rule' !== $rule->getRule()) {
                 return new ConstraintViolationList();
             }
@@ -48,7 +44,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
             return new ConstraintViolationList([new ConstraintViolation('invalid', null, [], $rule, 'rule', $rule->getRule())]);
         });
 
-        $this->processor = new RuleBasedIgnoreOriginProcessor($this->rulerz, $this->logger, $this->ignoreOriginInstanceRuleRepository, $this->validator);
+        $this->processor = new RuleBasedIgnoreOriginProcessor($this->rulerz, $logger, $this->ignoreOriginInstanceRuleRepository, $validator);
     }
 
     public function testProcessWithNoRule(): void
