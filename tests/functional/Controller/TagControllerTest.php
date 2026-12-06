@@ -176,8 +176,8 @@ class TagControllerTest extends WallabagTestCase
         }
 
         $this->assertGreaterThanOrEqual(2, \count($tags));
-        $this->assertNotFalse(array_search('foo2', $tags, true), 'Tag foo2 is assigned to the entry');
-        $this->assertNotFalse(array_search('bar2', $tags, true), 'Tag bar2 is assigned to the entry');
+        $this->assertContains('foo2', $tags, 'Tag foo2 is assigned to the entry');
+        $this->assertContains('bar2', $tags, 'Tag bar2 is assigned to the entry');
     }
 
     public function testRemoveTagFromEntry(): void
@@ -369,7 +369,7 @@ class TagControllerTest extends WallabagTestCase
             $tags[$key] = $item->getLabel();
         }
 
-        $this->assertFalse(array_search($tag->getLabel(), $tags, true), 'Previous tag is not attach to entries anymore.');
+        $this->assertNotContains($tag->getLabel(), $tags, 'Previous tag is not attach to entries anymore.');
 
         $newTag = $client->getContainer()
             ->get(EntityManagerInterface::class)
@@ -425,7 +425,7 @@ class TagControllerTest extends WallabagTestCase
             $tags[$key] = $item->getLabel();
         }
 
-        $this->assertNotFalse(array_search($tag->getLabel(), $tags, true), 'Tag is still assigned to the entry.');
+        $this->assertContains($tag->getLabel(), $tags, 'Tag is still assigned to the entry.');
 
         $newTag = $client->getContainer()
             ->get(EntityManagerInterface::class)
@@ -482,7 +482,7 @@ class TagControllerTest extends WallabagTestCase
             $tags[$key] = $item->getLabel();
         }
 
-        $this->assertFalse(array_search($newTagLabel, $tags, true));
+        $this->assertNotContains($newTagLabel, $tags);
 
         $tagFromRepo = $client->getContainer()
             ->get(EntityManagerInterface::class)
@@ -612,8 +612,8 @@ class TagControllerTest extends WallabagTestCase
         }
 
         $this->assertGreaterThanOrEqual(2, \count($tags));
-        $this->assertNotFalse(array_search('cache', $tags, true), 'Tag cache is assigned to the entry');
-        $this->assertNotFalse(array_search('caché', $tags, true), 'Tag caché is assigned to the entry');
+        $this->assertContains('cache', $tags, 'Tag cache is assigned to the entry');
+        $this->assertContains('caché', $tags, 'Tag caché is assigned to the entry');
     }
 
     public function testAssignTagsOnSearchResults(): void
