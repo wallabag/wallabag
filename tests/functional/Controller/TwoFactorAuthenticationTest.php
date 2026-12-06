@@ -2,7 +2,7 @@
 
 namespace Wallabag\Tests\Functional\Controller;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\PhpUnit\ClockMock;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Form;
 use Wallabag\Entity\User;
@@ -10,6 +10,8 @@ use Wallabag\Tests\Functional\WallabagTestCase;
 
 final class TwoFactorAuthenticationTest extends WallabagTestCase
 {
+    private const TOTP_SECRET = '26LDIHYGHNELOQEM';
+
     public function testEmailChallengeKeepsSessionPartialUntilCodeIsVerified(): void
     {
         $client = $this->getTestClient();
@@ -49,32 +51,35 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $this->assertSame('admin', $this->getLoggedInUser()->getUsername());
     }
 
-    public function testLoginWith2FactorGoogle(): void
+    public function testTotpChallengeRejectsExpiredCodeAndAcceptsCurrentCode(): void
     {
+        $this->enableTotpFor('bob');
         $client = $this->getTestClient();
 
-        $client->followRedirects();
+        ClockMock::withClockMock(1700000010);
 
-        $em = $client->getContainer()->get(EntityManagerInterface::class);
-        $user = $em
-            ->getRepository(User::class)
-            ->findOneByUsername('admin');
-        $user->setGoogleAuthenticatorSecret('26LDIHYGHNELOQEM');
+        try {
+            // Six-digit SHA-1 vectors for the fixture secret with a 30-second period.
+            $this->logInAsUsingHttp('bob');
+            $client->submit($this->getChallengeForm($client), ['_auth_code' => '963784']);
+            $this->assertResponseRedirects('http://localhost/2fa');
+
+            $client->submit($this->getChallengeForm($client), ['_auth_code' => '327964']);
+            $this->assertResponseRedirects();
+            $client->request('GET', '/config');
+            $this->assertResponseIsSuccessful();
+            $this->assertSame('bob', $this->getLoggedInUser()->getUsername());
+        } finally {
+            ClockMock::withClockMock(false);
+        }
+    }
+
+    private function enableTotpFor(string $username): void
+    {
+        $em = $this->getEntityManager();
+        $user = $em->getRepository(User::class)->findOneByUsername($username);
+        $user->setGoogleAuthenticatorSecret(self::TOTP_SECRET);
         $user->setGoogleAuthenticator(true);
-        $em->persist($user);
-        $em->flush();
-
-        $this->logInAsUsingHttp('admin');
-        $crawler = $client->request('GET', '/config');
-        $this->assertStringContainsString('trusted', $crawler->filter('body')->extract(['_text'])[0]);
-
-        // restore user
-        $user = $em
-            ->getRepository(User::class)
-            ->findOneByUsername('admin');
-        $user->setGoogleAuthenticatorSecret(null);
-        $user->setGoogleAuthenticator(false);
-        $em->persist($user);
         $em->flush();
     }
 
