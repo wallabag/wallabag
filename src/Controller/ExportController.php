@@ -93,11 +93,11 @@ class ExportController extends AbstractController
                 $qb = $entryRepository->$methodBuilder($this->getUser()->getId());
             }
 
-            $form = $this->createForm(EntryFilterType::class);
-
-            if ($request->query->has($form->getName())) {
+            // the filter form queries the languages of the user, only build it for filtered exports
+            if ($request->query->has('entry_filter')) {
                 // export the same entries as the filtered list
-                $form->submit($request->query->all($form->getName()));
+                $form = $this->createForm(EntryFilterType::class);
+                $form->submit($request->query->all('entry_filter'));
                 $filterBuilderUpdater->addFilterConditions($form, $qb);
 
                 // like the filtered list, titled "Filtered entries"

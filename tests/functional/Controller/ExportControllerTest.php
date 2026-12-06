@@ -628,11 +628,43 @@ class ExportControllerTest extends WallabagTestCase
         );
     }
 
+    /**
+     * @dataProvider annotatedFilterExportContexts
+     */
+    public function testJsonExportOfCategoryFilteredOnAnnotatedStatus(string $category, array $parameters, string $filename): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        ob_start();
+        $client->request('GET', '/export/' . $category . '.json', $parameters + [
+            'entry_filter' => ['isAnnotated' => '1'],
+        ]);
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('attachment; filename="' . $filename . '"', $client->getResponse()->headers->get('content-disposition'));
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertEqualsCanonicalizing(
+            ['http://0.0.0.0/entry1', 'http://0.0.0.0/entry2'],
+            array_column($content, 'url'),
+        );
+    }
+
     public static function searchExportContexts(): iterable
     {
         yield 'starred filter' => ['starred', ['starred-unread', 'starred-archive']];
         yield 'unread filter' => ['unread', ['starred-unread', 'unstarred-unread']];
         yield 'archive filter' => ['archive', ['starred-archive', 'unstarred-archive']];
+    }
+
+    public static function annotatedFilterExportContexts(): iterable
+    {
+        // the category already joins the annotations
+        yield 'annotated entries' => ['annotated', [], 'With annotations articles.json'];
+        // the search already looks into the annotations with a subquery
+        yield 'search' => ['search', ['search_entry' => ['term' => 'content']], 'Search content articles.json'];
     }
 
     private function setUpForJsonExportFromSearch(): void
