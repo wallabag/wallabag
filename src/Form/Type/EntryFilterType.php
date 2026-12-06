@@ -166,8 +166,12 @@ class EntryFilterType extends AbstractType
                         return false;
                     }
 
-                    $qb = $filterQuery->getQueryBuilder();
-                    $qb->innerJoin('e.annotations', 'a');
+                    \assert($filterQuery instanceof ORMQuery);
+
+                    // the query of the annotated entries already joins the annotations
+                    if (!$filterQuery->hasJoinAlias('a')) {
+                        $filterQuery->getQueryBuilder()->innerJoin('e.annotations', 'a');
+                    }
                 },
             ])
             ->add('isNotParsed', CheckboxFilterType::class, [
