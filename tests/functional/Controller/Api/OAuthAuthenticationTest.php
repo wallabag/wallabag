@@ -2,64 +2,222 @@
 
 namespace Wallabag\Tests\Functional\Controller\Api;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Wallabag\Entity\Api\AccessToken;
 use Wallabag\Entity\Api\Client;
 use Wallabag\Entity\User;
 use Wallabag\Tests\Functional\WallabagTestCase;
 
 final class OAuthAuthenticationTest extends WallabagTestCase
 {
-    public function testCreateToken(): void
-    {
-        $client = $this->getTestClient();
-        $apiClient = $this->createApiClientForUser('admin');
+    private const TOKEN_PATH = '/oauth/v2/token';
+    private const CLIENT_ORIGIN = 'https://oauth-client.example.test';
 
-        $client->request('POST', '/oauth/v2/token', [
-            'grant_type' => 'password',
-            'client_id' => $apiClient->getPublicId(),
-            'client_secret' => $apiClient->getSecret(),
-            'username' => 'admin',
-            'password' => 'mypassword',
+    public function testPasswordGrantAcceptsFormCredentials(): void
+    {
+        $apiClient = $this->createApiClient(['password', 'refresh_token']);
+        $this->getTestClient()->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient), [], [
+            'HTTP_ORIGIN' => self::CLIENT_ORIGIN,
         ]);
 
-        $this->assertSame(200, $client->getResponse()->getStatusCode());
-
-        $data = json_decode((string) $client->getResponse()->getContent(), true);
-        $this->assertArrayHasKey('access_token', $data);
-        $this->assertArrayHasKey('expires_in', $data);
-        $this->assertArrayHasKey('token_type', $data);
-        $this->assertArrayHasKey('refresh_token', $data);
+        $this->assertPasswordGrantAuthenticatesUser();
     }
 
-    public function testCreateTokenWithBadClientId(): void
+    public function testPasswordGrantAcceptsServerDecodedBasicCredentials(): void
     {
-        $client = $this->getTestClient();
-        $client->request('POST', '/oauth/v2/token', [
-            'grant_type' => 'password',
-            'client_id' => '$WALLABAG_CLIENT_ID',
-            'client_secret' => 'secret',
-            'username' => 'admin',
-            'password' => 'mypassword',
+        $apiClient = $this->createApiClient(['password', 'refresh_token']);
+        $parameters = $this->passwordParameters($apiClient);
+        unset($parameters['client_id'], $parameters['client_secret']);
+
+        $this->getTestClient()->request('POST', self::TOKEN_PATH, $parameters, [], [
+            'HTTP_ORIGIN' => self::CLIENT_ORIGIN,
+            'PHP_AUTH_USER' => $apiClient->getPublicId(),
+            'PHP_AUTH_PW' => $apiClient->getSecret(),
         ]);
 
-        $this->assertSame(400, $client->getResponse()->getStatusCode());
+        $this->assertPasswordGrantAuthenticatesUser();
     }
 
-    private function createApiClientForUser($username)
+    public function testPasswordGrantAcceptsJsonCredentials(): void
     {
-        $client = $this->getTestClient();
-        $em = $client->getContainer()->get(EntityManagerInterface::class);
-        $userManager = static::getContainer()->get('fos_user.user_manager');
+        $apiClient = $this->createApiClient(['password', 'refresh_token']);
+        $this->getTestClient()->request('POST', self::TOKEN_PATH, [], [], [
+            'HTTP_ORIGIN' => self::CLIENT_ORIGIN,
+            'CONTENT_TYPE' => 'application/json',
+        ], json_encode($this->passwordParameters($apiClient), \JSON_THROW_ON_ERROR));
 
-        $user = $userManager->findUserBy(['username' => $username]);
-        \assert($user instanceof User);
+        $this->assertPasswordGrantAuthenticatesUser();
+    }
 
+    public function testPasswordGrantAcceptsLegacyQueryCredentials(): void
+    {
+        $apiClient = $this->createApiClient(['password', 'refresh_token']);
+        $this->getTestClient()->request('GET', self::TOKEN_PATH, $this->passwordParameters($apiClient), [], [
+            'HTTP_ORIGIN' => self::CLIENT_ORIGIN,
+        ]);
+
+        $this->assertPasswordGrantAuthenticatesUser();
+    }
+
+    /**
+     * @dataProvider rejectedPasswordGrantRequests
+     *
+     * @param array<string, string> $overrides
+     * @param list<string>          $allowedGrants
+     */
+    public function testPasswordGrantRejectsInvalidRequests(array $overrides, array $allowedGrants, string $error): void
+    {
+        $apiClient = $this->createApiClient($allowedGrants);
+        $this->getTestClient()->request('POST', self::TOKEN_PATH, array_replace($this->passwordParameters($apiClient), $overrides));
+
+        $this->assertTokenError($error);
+    }
+
+    public static function rejectedPasswordGrantRequests(): iterable
+    {
+        yield 'unknown client' => [['client_id' => '0_unknown_test_client'], ['password'], 'invalid_client'];
+        yield 'invalid client secret' => [['client_secret' => 'wrong-secret'], ['password'], 'invalid_client'];
+        yield 'invalid password' => [['password' => 'wrong-password'], ['password'], 'invalid_grant'];
+        yield 'unknown account' => [['username' => 'unknown-fixture-user'], ['password'], 'invalid_grant'];
+        yield 'password grant forbidden for client' => [[], ['refresh_token'], 'unauthorized_client'];
+    }
+
+    public function testPasswordGrantAcceptsEmailForUserWithWebTwoFactor(): void
+    {
+        $apiClient = $this->createApiClient(['password']);
+        $em = $this->getEntityManager();
+        $apiClient->getUser()->setEmailTwoFactor(true);
+        $em->flush();
+
+        $this->getTestClient()->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient, 'bobby@wallabag.org'));
+        $tokens = $this->issuedTokens();
+        $this->requestUserProfile($tokens['access_token']);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('bob', $this->responseJson()['username']);
+    }
+
+    public function testExpiredAccessTokenDoesNotAuthenticate(): void
+    {
+        $apiClient = $this->createApiClient(['password']);
+        $this->getTestClient()->request('POST', self::TOKEN_PATH, $this->passwordParameters($apiClient));
+        $tokens = $this->issuedTokens();
+
+        $em = $this->getEntityManager();
+        $token = $em->getRepository(AccessToken::class)->findOneBy(['token' => $tokens['access_token']]);
+        $this->assertInstanceOf(AccessToken::class, $token);
+        $token->setExpiresAt(time() - 60);
+        $em->flush();
+
+        $this->requestUserProfile($tokens['access_token']);
+        $this->assertResponseStatusCodeSame(401);
+    }
+
+    public function testUnknownBearerTokenDoesNotAuthenticate(): void
+    {
+        $this->requestUserProfile('unknown-test-token');
+        $this->assertResponseStatusCodeSame(401);
+    }
+
+    public function testTokenEndpointAllowsCorsPreflight(): void
+    {
+        $this->getTestClient()->request('OPTIONS', self::TOKEN_PATH, [], [], [
+            'HTTP_ORIGIN' => self::CLIENT_ORIGIN,
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+            'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'authorization, content-type',
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Access-Control-Allow-Origin', self::CLIENT_ORIGIN);
+        $methods = $this->getTestClient()->getResponse()->headers->get('Access-Control-Allow-Methods');
+        $this->assertContains('POST', preg_split('/,\s*/', (string) $methods));
+    }
+
+    /**
+     * @param list<string> $grants
+     */
+    private function createApiClient(array $grants): Client
+    {
+        $em = $this->getEntityManager();
+        $user = $em->getRepository(User::class)->findOneByUsername('bob');
         $apiClient = new Client($user);
-        $apiClient->setName('My app');
-        $apiClient->setAllowedGrantTypes(['password']);
+        $apiClient->setName('OAuth test client');
+        $apiClient->setAllowedGrantTypes($grants);
         $em->persist($apiClient);
         $em->flush();
 
         return $apiClient;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function passwordParameters(Client $apiClient, string $login = 'bob'): array
+    {
+        return [
+            'grant_type' => 'password',
+            'client_id' => $apiClient->getPublicId(),
+            'client_secret' => $apiClient->getSecret(),
+            'username' => $login,
+            'password' => 'mypassword',
+        ];
+    }
+
+    private function assertPasswordGrantAuthenticatesUser(): void
+    {
+        $tokens = $this->issuedTokens();
+        $headers = $this->getTestClient()->getResponse()->headers;
+        $this->assertTrue($headers->hasCacheControlDirective('no-store'));
+        $this->assertResponseHeaderSame('Pragma', 'no-cache');
+        $this->assertResponseHeaderSame('Access-Control-Allow-Origin', self::CLIENT_ORIGIN);
+        $this->assertSame('bearer', $tokens['token_type']);
+        $this->assertSame((int) $_SERVER['WALLABAG_OAUTH_ACCESS_TOKEN_LIFETIME'], $tokens['expires_in']);
+
+        $this->requestUserProfile($tokens['access_token']);
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Access-Control-Allow-Origin', self::CLIENT_ORIGIN);
+        $this->assertSame('bob', $this->responseJson()['username']);
+    }
+
+    /**
+     * @return array{access_token: string, refresh_token: string, token_type: string, expires_in: int}
+     */
+    private function issuedTokens(): array
+    {
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertResponseFormatSame('json');
+        $tokens = $this->responseJson();
+        $this->assertIsString($tokens['access_token']);
+        $this->assertIsString($tokens['refresh_token']);
+        $this->assertIsString($tokens['token_type']);
+        $this->assertIsInt($tokens['expires_in']);
+
+        return $tokens;
+    }
+
+    private function assertTokenError(string $error): void
+    {
+        $this->assertResponseStatusCodeSame(400);
+        $data = $this->responseJson();
+        $this->assertSame($error, $data['error']);
+        $this->assertArrayNotHasKey('access_token', $data);
+    }
+
+    private function requestUserProfile(string $token): void
+    {
+        $this->getTestClient()->request('GET', '/api/user.json', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
+            'HTTP_ORIGIN' => self::CLIENT_ORIGIN,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function responseJson(): array
+    {
+        $data = json_decode((string) $this->getTestClient()->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $this->assertIsArray($data);
+
+        return $data;
     }
 }
