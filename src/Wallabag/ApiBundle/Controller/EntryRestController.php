@@ -447,12 +447,12 @@ class EntryRestController extends WallabagRestController
      *         name="urls",
      *         in="query",
      *         description="Urls (as an array) to delete. A JSON array of urls [{'url': 'http://...'}, {'url': 'http://...'}]",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when urls is omitted"
      *     )
      * )
      *
@@ -508,12 +508,12 @@ class EntryRestController extends WallabagRestController
      *         name="urls",
      *         in="query",
      *         description="Urls (as an array) to create. A JSON array of urls ['http://...', 'http://...']",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when urls is omitted"
      *     )
      * )
      *
@@ -1263,12 +1263,12 @@ class EntryRestController extends WallabagRestController
      *         name="list",
      *         in="query",
      *         description="Urls (as an array) to handle. A JSON array of urls [{'url': 'http://...','tags': 'tag1, tag2'}, {'url': 'http://...','tags': 'tag1, tag2'}]",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when list is omitted"
      *     )
      * )
      *
@@ -1333,12 +1333,12 @@ class EntryRestController extends WallabagRestController
      *         name="list",
      *         in="query",
      *         description="Urls (as an array) to handle. A JSON array of urls [{'url': 'http://...','tags': 'tag1, tag2'}, {'url': 'http://...','tags': 'tag1, tag2'}]",
-     *         required=true,
+     *         required=false,
      *         @OA\Schema(type="string")
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful, an empty array [] when list is omitted"
      *     )
      * )
      *
