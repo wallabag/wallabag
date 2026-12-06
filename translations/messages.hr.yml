@@ -218,6 +218,14 @@ config:
         fontsize_label: Veličina fonta
         lineheight_label: Prored
         maxwidth_label: Maksimalna širina
+        default_homepage:
+            label: Standardna početna stranica
+            unread: Nepročitano
+            all: Svi članci
+            archive: Arhiv
+            starred: Omiljeni
+            tags: Oznake
+        help_default_homepage: Odaberi stranicu koja će se prikazati kada otvoriš wallabag.
     form_user:
         delete:
             confirm: Sigurno? (OVO JE NEPOVRATNA RADNJA)
@@ -307,10 +315,14 @@ config:
             archive: Arhivirani
             starred: Omiljeni
             unread: Nepročitani
+            opds: OPDS katalog (e-čitači)
         feed_links: Poveznice feeda
         token_revoke: Odbaci tvoj token
         token_reset: Ponovo generiraj tvoj token
         token_create: Stvori tvoj token
+    form_mail_import:
+        description: Spremi članak slanjem poveznice na tvoju privatnu e-mail adresu.
+        copy: Kopiraj
 howto:
     mobile_apps:
         android:
@@ -370,6 +382,19 @@ footer:
     stats: Od %user_creation% pročitao/pročitala si %nb_archives% članaka. To je otprilike %per_day% na dan!
 flashes:
     entry:
+        notice:
+            entry_already_saved: Unos je već spremljen %date%
+            entry_saved: Unos je spremljen
+            entry_saved_failed: Unos je spremljen ali dohvaćanje sadržaja nije uspjelo
+            entry_updated: Unos je aktualiziran
+            entry_reloaded: Unos je ponovo učitan
+            entry_reloaded_failed: Unos je ponovo učitan ali dohvaćanje sadržaja nije uspjelo
+            entry_archived: Unos je arhiviran
+            entry_unarchived: Unos je dearhiviran
+            entry_starred: Unos je označen kao favorit
+            entry_unstarred: Unos je odznačen u favoritima
+            entry_deleted: Unos je izbrisan
+            no_random_entry: Nije pronađen članak s ovim kriterijima
     action:
         delete: Izbriši
         set_as_read: Označi kao pročitano
@@ -676,6 +701,7 @@ menu:
         ignore_origin_instance_rules: Globalna pravila za zanemarivanje izvora
         quickstart: Brzo pokretanje
         with_annotations: S napomenama
+        back_to_homepage: Natrag na početnu stranicu
     top:
         add_new_entry: Dodaj novi zapis
         filter_entries: Filtriraj zapise
