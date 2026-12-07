@@ -124,8 +124,8 @@ class WallabagV1ControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.import.notice.summary', $body[0]);
 
         $this->assertInstanceOf(Entry::class, $content);
-        $this->assertSame($content->getMimetype(), 'text/html', 'Mimetype for http://www.framablog.org is empty');
-        $this->assertSame($content->getPreviewPicture(), 'http://www.framablog.org/public/_img/framablog/wallaby_baby.jpg');
+        $this->assertSame('text/html', $content->getMimetype(), 'Mimetype for http://www.framablog.org is empty');
+        $this->assertSame('http://www.framablog.org/public/_img/framablog/wallaby_baby.jpg', $content->getPreviewPicture());
         $this->assertEmpty($content->getLanguage(), 'Language for http://www.framablog.org is empty');
 
         $tags = $content->getTagsLabel();
