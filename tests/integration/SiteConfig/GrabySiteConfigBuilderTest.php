@@ -14,7 +14,7 @@ use Wallabag\Tests\Integration\WallabagKernelTestCase;
 
 class GrabySiteConfigBuilderTest extends WallabagKernelTestCase
 {
-    public static function dataProviderCredentials()
+    public static function dataProviderCredentials(): array
     {
         return [
             [

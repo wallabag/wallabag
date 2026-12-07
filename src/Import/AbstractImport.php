@@ -93,7 +93,7 @@ abstract class AbstractImport implements LoggerAwareInterface
         return $this;
     }
 
-    public function getSummary()
+    public function getSummary(): array
     {
         return [
             'skipped' => $this->skippedEntries,

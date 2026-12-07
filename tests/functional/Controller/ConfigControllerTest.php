@@ -118,7 +118,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
     }
 
-    public static function dataForUpdateFailed()
+    public static function dataForUpdateFailed(): array
     {
         return [
             [
@@ -160,7 +160,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString($expectedMessage, $alert[0]);
     }
 
-    public static function dataForChangePasswordFailed()
+    public static function dataForChangePasswordFailed(): array
     {
         return [
             [
@@ -246,7 +246,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.config.notice.password_updated', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public static function dataForUserFailed()
+    public static function dataForUserFailed(): array
     {
         return [
             [
@@ -436,7 +436,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.config.notice.feed_updated', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public static function dataForFeedFailed()
+    public static function dataForFeedFailed(): array
     {
         return [
             [
@@ -533,7 +533,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.config.notice.tagging_rules_deleted', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public static function dataForTaggingRuleFailed()
+    public static function dataForTaggingRuleFailed(): array
     {
         return [
             [
@@ -773,7 +773,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertCount($rulesCount, $em->getRepository(IgnoreOriginUserRule::class)->findAll());
     }
 
-    public static function dataForIgnoreOriginRuleCreationFail()
+    public static function dataForIgnoreOriginRuleCreationFail(): array
     {
         return [
             [

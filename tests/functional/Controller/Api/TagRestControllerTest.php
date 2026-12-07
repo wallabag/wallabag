@@ -80,7 +80,7 @@ class TagRestControllerTest extends WallabagApiTestCase
         $this->assertSame(404, $this->client->getResponse()->getStatusCode());
     }
 
-    public static function dataForDeletingTagByLabel()
+    public static function dataForDeletingTagByLabel(): array
     {
         return [
             'by_query' => [true],
