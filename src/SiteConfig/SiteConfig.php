@@ -103,10 +103,8 @@ class SiteConfig
 
     /**
      * @param bool $requiresLogin
-     *
-     * @return SiteConfig
      */
-    public function setRequiresLogin($requiresLogin)
+    public function setRequiresLogin($requiresLogin): static
     {
         $this->requiresLogin = $requiresLogin;
 
@@ -123,10 +121,8 @@ class SiteConfig
 
     /**
      * @param string $notLoggedInXpath
-     *
-     * @return SiteConfig
      */
-    public function setNotLoggedInXpath($notLoggedInXpath)
+    public function setNotLoggedInXpath($notLoggedInXpath): static
     {
         $this->notLoggedInXpath = $notLoggedInXpath;
 
@@ -143,10 +139,8 @@ class SiteConfig
 
     /**
      * @param string $loginUri
-     *
-     * @return SiteConfig
      */
-    public function setLoginUri($loginUri)
+    public function setLoginUri($loginUri): static
     {
         $this->loginUri = $loginUri;
 
@@ -163,10 +157,8 @@ class SiteConfig
 
     /**
      * @param string $usernameField
-     *
-     * @return SiteConfig
      */
-    public function setUsernameField($usernameField)
+    public function setUsernameField($usernameField): static
     {
         $this->usernameField = $usernameField;
 
@@ -183,10 +175,8 @@ class SiteConfig
 
     /**
      * @param string $passwordField
-     *
-     * @return SiteConfig
      */
-    public function setPasswordField($passwordField)
+    public function setPasswordField($passwordField): static
     {
         $this->passwordField = $passwordField;
 
@@ -203,10 +193,8 @@ class SiteConfig
 
     /**
      * @param array $extraFields
-     *
-     * @return SiteConfig
      */
-    public function setExtraFields($extraFields)
+    public function setExtraFields($extraFields): static
     {
         $this->extraFields = $extraFields;
 
@@ -223,10 +211,8 @@ class SiteConfig
 
     /**
      * @param string $host
-     *
-     * @return SiteConfig
      */
-    public function setHost($host)
+    public function setHost($host): static
     {
         $this->host = $host;
 
@@ -238,10 +224,7 @@ class SiteConfig
         return $this->username;
     }
 
-    /**
-     * @return SiteConfig
-     */
-    public function setUsername($username)
+    public function setUsername($username): static
     {
         $this->username = $username;
 
@@ -258,10 +241,8 @@ class SiteConfig
 
     /**
      * @param string $password
-     *
-     * @return SiteConfig
      */
-    public function setPassword($password)
+    public function setPassword($password): static
     {
         $this->password = $password;
 

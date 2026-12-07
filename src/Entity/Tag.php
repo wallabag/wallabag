@@ -72,10 +72,8 @@ class Tag implements \Stringable
      * Set label.
      *
      * @param string $label
-     *
-     * @return Tag
      */
-    public function setLabel($label)
+    public function setLabel($label): static
     {
         $this->label = mb_convert_case($label, \MB_CASE_LOWER);
 

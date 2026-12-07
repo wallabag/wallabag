@@ -187,10 +187,8 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
      * Set name.
      *
      * @param string $name
-     *
-     * @return User
      */
-    public function setName($name)
+    public function setName($name): static
     {
         $this->name = $name;
 
@@ -223,10 +221,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         return $this->updatedAt;
     }
 
-    /**
-     * @return User
-     */
-    public function addEntry(Entry $entry)
+    public function addEntry(Entry $entry): static
     {
         $this->entries[] = $entry;
 
@@ -243,10 +238,8 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
 
     /**
      * Set config.
-     *
-     * @return User
      */
-    public function setConfig(?Config $config = null)
+    public function setConfig(?Config $config = null): static
     {
         $this->config = $config;
 
@@ -356,10 +349,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         }
     }
 
-    /**
-     * @return User
-     */
-    public function addClient(Client $client)
+    public function addClient(Client $client): static
     {
         if (!$this->clients->contains($client)) {
             $this->clients->add($client);

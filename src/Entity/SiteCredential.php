@@ -85,10 +85,8 @@ class SiteCredential
      * Set host.
      *
      * @param string $host
-     *
-     * @return SiteCredential
      */
-    public function setHost($host)
+    public function setHost($host): static
     {
         $this->host = $host;
 
@@ -109,10 +107,8 @@ class SiteCredential
      * Set username.
      *
      * @param string $username
-     *
-     * @return SiteCredential
      */
-    public function setUsername($username)
+    public function setUsername($username): static
     {
         $this->username = $username;
 
@@ -133,10 +129,8 @@ class SiteCredential
      * Set password.
      *
      * @param string $password
-     *
-     * @return SiteCredential
      */
-    public function setPassword($password)
+    public function setPassword($password): static
     {
         $this->password = $password;
 
@@ -157,10 +151,8 @@ class SiteCredential
      * Set createdAt.
      *
      * @param \DateTime $createdAt
-     *
-     * @return SiteCredential
      */
-    public function setCreatedAt($createdAt)
+    public function setCreatedAt($createdAt): static
     {
         $this->createdAt = $createdAt;
 

@@ -176,10 +176,8 @@ class Config
      * Set itemsPerPage.
      *
      * @param int $itemsPerPage
-     *
-     * @return Config
      */
-    public function setItemsPerPage($itemsPerPage)
+    public function setItemsPerPage($itemsPerPage): static
     {
         $this->itemsPerPage = $itemsPerPage;
 
@@ -200,10 +198,8 @@ class Config
      * Set language.
      *
      * @param string $language
-     *
-     * @return Config
      */
-    public function setLanguage($language)
+    public function setLanguage($language): static
     {
         $this->language = $language;
 
@@ -222,10 +218,8 @@ class Config
 
     /**
      * Set user.
-     *
-     * @return Config
      */
-    public function setUser(?User $user = null)
+    public function setUser(?User $user = null): static
     {
         $this->user = $user;
 
@@ -246,10 +240,8 @@ class Config
      * Set feed Token.
      *
      * @param string|null $feedToken
-     *
-     * @return Config
      */
-    public function setFeedToken($feedToken)
+    public function setFeedToken($feedToken): static
     {
         $this->feedToken = $feedToken;
 
@@ -270,10 +262,8 @@ class Config
      * Set Feed Limit.
      *
      * @param int $feedLimit
-     *
-     * @return Config
      */
-    public function setFeedLimit($feedLimit)
+    public function setFeedLimit($feedLimit): static
     {
         $this->feedLimit = $feedLimit;
 
@@ -306,10 +296,8 @@ class Config
      * Set readingSpeed.
      *
      * @param float $readingSpeed
-     *
-     * @return Config
      */
-    public function setReadingSpeed($readingSpeed)
+    public function setReadingSpeed($readingSpeed): static
     {
         $this->readingSpeed = $readingSpeed;
 
@@ -336,10 +324,8 @@ class Config
 
     /**
      * @param int $actionMarkAsRead
-     *
-     * @return Config
      */
-    public function setActionMarkAsRead($actionMarkAsRead)
+    public function setActionMarkAsRead($actionMarkAsRead): static
     {
         $this->actionMarkAsRead = $actionMarkAsRead;
 
@@ -356,10 +342,8 @@ class Config
 
     /**
      * @param int $listMode
-     *
-     * @return Config
      */
-    public function setListMode($listMode)
+    public function setListMode($listMode): static
     {
         $this->listMode = $listMode;
 
@@ -371,10 +355,7 @@ class Config
         return (bool) $this->displayThumbnails;
     }
 
-    /**
-     * @return Config
-     */
-    public function setDisplayThumbnails(bool $displayThumbnails)
+    public function setDisplayThumbnails(bool $displayThumbnails): static
     {
         $this->displayThumbnails = $displayThumbnails ? 1 : 0;
 
@@ -468,10 +449,7 @@ class Config
         return $this;
     }
 
-    /**
-     * @return Config
-     */
-    public function addTaggingRule(TaggingRule $rule)
+    public function addTaggingRule(TaggingRule $rule): static
     {
         $this->taggingRules[] = $rule;
 
@@ -486,10 +464,7 @@ class Config
         return $this->taggingRules;
     }
 
-    /**
-     * @return Config
-     */
-    public function addIgnoreOriginRule(IgnoreOriginUserRule $rule)
+    public function addIgnoreOriginRule(IgnoreOriginUserRule $rule): static
     {
         $this->ignoreOriginRules[] = $rule;
 

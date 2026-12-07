@@ -121,7 +121,7 @@ class InstallCommand extends Command
         $this->io->newLine();
     }
 
-    private function checkRequirements()
+    private function checkRequirements(): static
     {
         $this->io->section('Step 1 of 4: Checking system requirements.');
 
@@ -232,7 +232,7 @@ class InstallCommand extends Command
         };
     }
 
-    private function setupDatabase()
+    private function setupDatabase(): static
     {
         $this->io->section('Step 2 of 4: Setting up database.');
 
@@ -306,7 +306,7 @@ class InstallCommand extends Command
         return $this;
     }
 
-    private function setupAdmin()
+    private function setupAdmin(): static
     {
         $this->io->section('Step 3 of 4: Administration setup.');
 
@@ -346,7 +346,7 @@ class InstallCommand extends Command
         return $this;
     }
 
-    private function setupConfig()
+    private function setupConfig(): static
     {
         $this->io->section('Step 4 of 4: Config setup.');
 
@@ -383,7 +383,7 @@ class InstallCommand extends Command
      * @param string $command
      * @param array  $parameters Parameters to this command (usually 'force' => true)
      */
-    private function runCommand($command, $parameters = [])
+    private function runCommand($command, $parameters = []): static
     {
         $parameters = array_merge(
             ['command' => $command],
