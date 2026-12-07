@@ -249,6 +249,58 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         self::assertCount(0, $items->findPending($feed));
     }
 
+    public function testTitleGeneratedFromTheDescriptionIsOnlyAFallbackWhenSavingTheArticle(): void
+    {
+        $em = $this->getEntityManager();
+        $owner = $this->getUser('admin');
+        $feed = (new FeedUrl($owner))->setTitle('Toots')->setUrl('https://example.org/toots');
+        $em->persist($feed);
+        $em->flush();
+
+        $entries = [];
+
+        foreach (['fetched', 'failing'] as $name) {
+            $entry = $this->entry('https://example.org/toot/' . $name);
+            $entry->method('getDescription')->willReturn('<p>A ' . $name . ' toot without a title</p>');
+            $entries[] = $entry;
+        }
+        $titled = $this->entry('https://example.org/toot/titled');
+        $titled->method('getTitle')->willReturn('Feed title');
+        $entries[] = $titled;
+        $reader = $this->createMock(FeedReader::class);
+        $reader->method('read')->willReturn(['url' => $feed->getUrl(), 'entries' => $entries]);
+
+        $content = $this->createMock(ContentProxy::class);
+        $content->method('updateEntry')->willReturnCallback(static function (Entry $entry, string $url, array $content): void {
+            if (!str_ends_with($url, 'failing')) {
+                $entry->setTitle($content['title'] ?? 'Fetched title');
+            }
+        });
+        static::getContainer()->set(ContentProxy::class, $content);
+
+        self::assertSame(3, $this->createFetcher($reader)->fetch($feed));
+
+        $items = $em->getRepository(FeedItem::class);
+        $import = static::getContainer()->get(FeedsImport::class);
+        $expected = [
+            'fetched' => ['A fetched toot without a title', 'Fetched title'],
+            'failing' => ['A failing toot without a title', 'A failing toot without a title'],
+            'titled' => ['Feed title', 'Feed title'],
+        ];
+
+        foreach ($expected as $name => [$listTitle, $savedTitle]) {
+            $item = $items->findOneBy(['feed' => $feed, 'url' => 'https://example.org/toot/' . $name]);
+            self::assertSame($listTitle, $item->getTitle());
+
+            $import->importItem($owner, $item->getUrl(), $item->getTitle(), null, null, $item->isTitleGenerated());
+            $em->flush();
+
+            $saved = $em->getRepository(Entry::class)->findOneBy(['user' => $owner->getId(), 'url' => $item->getUrl()]);
+            self::assertInstanceOf(Entry::class, $saved);
+            self::assertSame($savedTitle, $saved->getTitle());
+        }
+    }
+
     private function createFetcher(FeedReader $reader): FeedFetcher
     {
         $em = $this->getEntityManager();

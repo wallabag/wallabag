@@ -55,12 +55,14 @@ class FeedFetcher
             }
 
             $date = $entry->getDateCreated();
+            $title = $entry->getTitle() ?: null;
             $new[] = new FeedItem(
                 $feed,
                 $url,
-                $this->getTitle($entry),
+                $title ?? $this->generateTitle($entry),
                 null === $date ? null : (new \DateTime())->setTimestamp($date->getTimestamp()),
                 $this->getEnclosureImage((array) $entry->getEnclosure()) ?? $this->getMediaImage($entry),
+                null === $title,
             );
             $known[$hash] = true;
         }
@@ -77,7 +79,7 @@ class FeedFetcher
 
         foreach ($new as $item) {
             if ($automatic) {
-                $this->import->importItem($feed->getUser(), $item->getUrl(), $item->getTitle(), $item->getPublishedAt(), $producer);
+                $this->import->importItem($feed->getUser(), $item->getUrl(), $item->getTitle(), $item->getPublishedAt(), $producer, $item->isTitleGenerated());
                 $item->dismiss();
             }
             $this->entityManager->persist($item);
@@ -102,12 +104,8 @@ class FeedFetcher
         return \count($new);
     }
 
-    private function getTitle(EntryInterface $entry): ?string
+    private function generateTitle(EntryInterface $entry): ?string
     {
-        if ($entry->getTitle()) {
-            return $entry->getTitle();
-        }
-
         $html = preg_replace('#<br\s*/?>|</p>#i', '$0 ', (string) $entry->getDescription());
         $text = html_entity_decode(strip_tags($html), \ENT_QUOTES | \ENT_HTML5);
 

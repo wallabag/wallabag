@@ -91,7 +91,7 @@ class FeedItemController extends AbstractController
         ])) {
             $this->addFlash('notice', 'feeds.flash.save_error');
         } else {
-            $import->importItem($feed->getUser(), $item->getUrl(), $item->getTitle(), $item->getPublishedAt());
+            $import->importItem($feed->getUser(), $item->getUrl(), $item->getTitle(), $item->getPublishedAt(), null, $item->isTitleGenerated());
             $item->dismiss();
             $this->entityManager->flush();
             $this->addFlash('notice', 'feeds.flash.saved');

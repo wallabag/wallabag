@@ -9,7 +9,7 @@ use Wallabag\Helper\FeedUrlValidator;
 
 class FeedsImport extends AbstractImport
 {
-    public function importItem(User $user, string $url, ?string $title, ?\DateTimeInterface $publishedAt = null, ?ProducerInterface $producer = null): void
+    public function importItem(User $user, string $url, ?string $title, ?\DateTimeInterface $publishedAt = null, ?ProducerInterface $producer = null, bool $isTitleGenerated = false): void
     {
         $previousUser = $this->user;
         $previousProducer = $this->producer;
@@ -19,6 +19,10 @@ class FeedsImport extends AbstractImport
             'url' => $url,
             'title' => $title,
         ];
+
+        if ($isTitleGenerated) {
+            $entry['is_title_generated'] = true;
+        }
 
         if ($publishedAt instanceof \DateTimeInterface) {
             $entry['published_at'] = $publishedAt->getTimestamp();
@@ -57,9 +61,11 @@ class FeedsImport extends AbstractImport
         $entry = new Entry($this->user);
         $entry->setUrl($url);
         $entry->setTitle($importedEntry['title'] ?? null);
-        $this->fetchContent($entry, $url, [
+        $this->fetchContent($entry, $url, empty($importedEntry['is_title_generated']) ? [
             'url' => $url,
             'title' => $entry->getTitle(),
+        ] : [
+            'url' => $url,
         ]);
         $publishedAt = $importedEntry['published_at'] ?? null;
 
