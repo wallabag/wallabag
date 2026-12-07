@@ -10,7 +10,7 @@ final class NotEmptyEnvVarProcessorTest extends TestCase
 {
     public function testReturnsTheValue(): void
     {
-        $this->assertSame('secret', (new NotEmptyEnvVarProcessor())->getEnv('not_empty', 'APP_SECRET', static fn () => 'secret'));
+        $this->assertSame('secret', (new NotEmptyEnvVarProcessor())->getEnv('not_empty', 'APP_SECRET', static fn (): string => 'secret'));
     }
 
     public function testFailsOnAnEmptyValue(): void
@@ -18,6 +18,6 @@ final class NotEmptyEnvVarProcessorTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Environment variable "APP_SECRET" must not be empty.');
 
-        (new NotEmptyEnvVarProcessor())->getEnv('not_empty', 'APP_SECRET', static fn () => '');
+        (new NotEmptyEnvVarProcessor())->getEnv('not_empty', 'APP_SECRET', static fn (): string => '');
     }
 }

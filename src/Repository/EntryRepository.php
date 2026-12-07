@@ -289,7 +289,7 @@ class EntryRepository extends ServiceEntityRepository
 
         if ('metadata' === $detail) {
             $fieldNames = $this->getClassMetadata()->getFieldNames();
-            $fields = array_filter($fieldNames, static fn ($k) => 'content' !== $k);
+            $fields = array_filter($fieldNames, static fn ($k): bool => 'content' !== $k);
             $qb->select(\sprintf('partial e.{%s}', implode(',', $fields)));
         }
 

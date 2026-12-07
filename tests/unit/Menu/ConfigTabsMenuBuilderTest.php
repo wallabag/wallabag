@@ -13,7 +13,7 @@ final class ConfigTabsMenuBuilderTest extends TestCase
     {
         $menu = (new ConfigTabsMenuBuilder(new MenuFactory(), new MailImportSettings('', '', 10)))->createMenu([]);
 
-        $this->assertSame(['#set1', '#set2', '#set3', '#set4', '#set5', '#set6', '#set7'], array_values(array_map(static fn ($item) => $item->getUri(), $menu->getChildren())));
+        $this->assertSame(['#set1', '#set2', '#set3', '#set4', '#set5', '#set6', '#set7'], array_values(array_map(static fn ($item): ?string => $item->getUri(), $menu->getChildren())));
     }
 
     public function testMailImportTab(): void

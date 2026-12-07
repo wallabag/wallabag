@@ -24,9 +24,9 @@ final class EntryShareMenuBuilderTest extends TestCase
         }
 
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn ($permission) => \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn ($permission): bool => \in_array($permission, $grants, true));
         $settings = $this->createMock(Config::class);
-        $settings->method('get')->willReturnCallback(static fn ($name) => \in_array($name, $enabled, true) ? '1' : '0');
+        $settings->method('get')->willReturnCallback(static fn ($name): string => \in_array($name, $enabled, true) ? '1' : '0');
         $menu = (new EntryShareMenuBuilder(new MenuFactory(), $authorization, $settings))->createMenu(['entry' => $entry]);
 
         $this->assertSame($expected, array_keys($menu->getChildren()));

@@ -30,7 +30,7 @@ class AuthenticatorProvider implements ExpressionFunctionProviderInterface
             static function (): void {
                 throw new \Exception('Not supported');
             },
-            fn (array $arguments, $uri) => $this->requestHtmlFunctionClient->request('GET', $uri)->getContent(),
+            fn (array $arguments, $uri): string => $this->requestHtmlFunctionClient->request('GET', $uri)->getContent(),
         );
     }
 

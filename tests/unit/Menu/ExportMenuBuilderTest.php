@@ -18,7 +18,7 @@ final class ExportMenuBuilderTest extends TestCase
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn($granted);
         $settings = $this->createMock(Config::class);
-        $settings->method('get')->willReturnCallback(static fn ($name) => \in_array($name, $enabled, true) ? '1' : '0');
+        $settings->method('get')->willReturnCallback(static fn ($name): string => \in_array($name, $enabled, true) ? '1' : '0');
         $builder = new ExportMenuBuilder(new MenuFactory(), $authorization, $settings);
 
         $this->assertSame($expected, array_keys($builder->createEntryMenu(['entry' => new Entry(new User())])->getChildren()));

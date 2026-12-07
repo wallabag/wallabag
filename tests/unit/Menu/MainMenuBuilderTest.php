@@ -21,7 +21,7 @@ final class MainMenuBuilderTest extends TestCase
     public function testOnlyGrantedSectionsAreAdded(array $grants, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn ($permission) => \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn ($permission): bool => \in_array($permission, $grants, true));
         $builder = new MainMenuBuilder(
             new MenuFactory(),
             $authorization,

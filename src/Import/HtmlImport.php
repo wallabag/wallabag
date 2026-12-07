@@ -40,7 +40,7 @@ abstract class HtmlImport extends AbstractFileImport
             return false;
         }
 
-        $entries = $hrefs->each(static fn (Crawler $node) => [
+        $entries = $hrefs->each(static fn (Crawler $node): array => [
             'url' => $node->attr('href'),
             'title' => trim($node->text()),
             'tags' => $node->attr('tags'),
