@@ -8,7 +8,7 @@ use Wallabag\Entity\Tag;
 
 class TagRestControllerTest extends WallabagApiTestCase
 {
-    private $otherUserTagLabel = 'bob';
+    private string $otherUserTagLabel = 'bob';
 
     public function testGetUserTags(): void
     {

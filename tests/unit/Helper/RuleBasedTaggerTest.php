@@ -28,7 +28,7 @@ final class RuleBasedTaggerTest extends TestCase
 
     private $entryRepository;
 
-    private $tagger;
+    private ?RuleBasedTagger $tagger = null;
 
     private TestHandler $handler;
 

@@ -15,7 +15,7 @@ final class MainVoterTest extends TestCase
 
     private $token;
 
-    private $mainVoter;
+    private ?MainVoter $mainVoter = null;
 
     protected function setUp(): void
     {

@@ -17,9 +17,9 @@ class DownloadImages
 {
     public const REGENERATE_PICTURES_QUALITY = 80;
 
-    private $mimeTypes;
+    private ?MimeTypes $mimeTypes = null;
 
-    private $wallabagUrl;
+    private ?string $wallabagUrl = null;
 
     public function __construct(
         private readonly HttpClientInterface $client,

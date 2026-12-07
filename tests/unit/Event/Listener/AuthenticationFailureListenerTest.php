@@ -15,11 +15,11 @@ use Wallabag\Event\Listener\AuthenticationFailureListener;
 
 final class AuthenticationFailureListenerTest extends TestCase
 {
-    private $requestStack;
+    private ?RequestStack $requestStack = null;
 
-    private $logHandler;
+    private ?TestHandler $logHandler = null;
 
-    private $dispatcher;
+    private ?EventDispatcher $dispatcher = null;
 
     protected function setUp(): void
     {

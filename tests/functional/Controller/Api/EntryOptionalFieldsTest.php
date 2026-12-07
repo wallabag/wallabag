@@ -11,9 +11,9 @@ use Wallabag\Helper\ContentProxy;
 
 class EntryOptionalFieldsTest extends WallabagApiTestCase
 {
-    private $createdEntryIds = [];
+    private array $createdEntryIds = [];
 
-    private $createdTagIds = [];
+    private array $createdTagIds = [];
 
     protected function tearDown(): void
     {

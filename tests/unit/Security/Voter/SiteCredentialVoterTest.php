@@ -15,7 +15,7 @@ final class SiteCredentialVoterTest extends TestCase
 
     private $token;
 
-    private $siteCredentialVoter;
+    private ?SiteCredentialVoter $siteCredentialVoter = null;
 
     protected function setUp(): void
     {

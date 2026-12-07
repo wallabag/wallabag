@@ -7,7 +7,7 @@ class ArraySiteConfigBuilder implements SiteConfigBuilder
     /**
      * Map of hostname => SiteConfig.
      */
-    private $configs = [];
+    private array $configs = [];
 
     public function __construct(array $hostConfigMap = [])
     {

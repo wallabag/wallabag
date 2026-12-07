@@ -27,7 +27,7 @@ class EntryControllerTest extends WallabagTestCase
 
     public $wrongUrl = 'wallabagIsAwesome';
 
-    private $entryDataTestAttribute = '[data-test="entry"]';
+    private string $entryDataTestAttribute = '[data-test="entry"]';
 
     /**
      * @after

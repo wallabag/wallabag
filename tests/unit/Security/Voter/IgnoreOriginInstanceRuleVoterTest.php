@@ -16,7 +16,7 @@ final class IgnoreOriginInstanceRuleVoterTest extends TestCase
 
     private $token;
 
-    private $ignoreOriginInstanceRuleVoter;
+    private ?IgnoreOriginInstanceRuleVoter $ignoreOriginInstanceRuleVoter = null;
 
     protected function setUp(): void
     {
