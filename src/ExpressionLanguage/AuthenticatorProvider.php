@@ -7,10 +7,10 @@ use Symfony\Component\ExpressionLanguage\ExpressionFunction;
 use Symfony\Component\ExpressionLanguage\ExpressionFunctionProviderInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-class AuthenticatorProvider implements ExpressionFunctionProviderInterface
+readonly class AuthenticatorProvider implements ExpressionFunctionProviderInterface
 {
     public function __construct(
-        private readonly HttpClientInterface $requestHtmlFunctionClient,
+        private HttpClientInterface $requestHtmlFunctionClient,
     ) {
     }
 

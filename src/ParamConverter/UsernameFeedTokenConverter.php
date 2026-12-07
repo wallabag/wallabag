@@ -16,13 +16,13 @@ use Wallabag\Repository\UserRepository;
  *
  * @see http://stfalcon.com/en/blog/post/symfony2-custom-paramconverter
  */
-class UsernameFeedTokenConverter implements ParamConverterInterface
+readonly class UsernameFeedTokenConverter implements ParamConverterInterface
 {
     /**
      * @param ManagerRegistry $registry Manager registry
      */
     public function __construct(
-        private readonly ?ManagerRegistry $registry = null,
+        private ?ManagerRegistry $registry = null,
     ) {
     }
 

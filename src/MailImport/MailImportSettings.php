@@ -2,12 +2,12 @@
 
 namespace Wallabag\MailImport;
 
-class MailImportSettings
+readonly class MailImportSettings
 {
     public function __construct(
-        private readonly string $address,
-        private readonly string $dsn,
-        private readonly int $maxLinks,
+        private string $address,
+        private string $dsn,
+        private int $maxLinks,
     ) {
     }
 

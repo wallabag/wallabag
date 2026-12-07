@@ -8,11 +8,11 @@ use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
 
-class EntryActionsMenuBuilder
+readonly class EntryActionsMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
     ) {
     }
 

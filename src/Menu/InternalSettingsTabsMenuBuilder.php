@@ -6,10 +6,10 @@ use Knp\Menu\Attribute\AsMenuBuilder;
 use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 
-class InternalSettingsTabsMenuBuilder
+readonly class InternalSettingsTabsMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
+        private FactoryInterface $factory,
     ) {
     }
 

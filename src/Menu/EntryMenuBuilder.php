@@ -12,15 +12,15 @@ use Wallabag\Entity\Entry;
 use Wallabag\Helper\EntriesList;
 use Wallabag\Twig\WallabagExtension;
 
-class EntryMenuBuilder
+readonly class EntryMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
-        private readonly MenuProviderInterface $menus,
-        private readonly WallabagExtension $extension,
-        private readonly EntriesList $entriesList,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
+        private MenuProviderInterface $menus,
+        private WallabagExtension $extension,
+        private EntriesList $entriesList,
     ) {
     }
 

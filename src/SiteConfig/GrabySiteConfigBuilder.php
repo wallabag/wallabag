@@ -7,16 +7,16 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Wallabag\Repository\SiteCredentialRepository;
 
-class GrabySiteConfigBuilder implements SiteConfigBuilder
+readonly class GrabySiteConfigBuilder implements SiteConfigBuilder
 {
     /**
      * GrabySiteConfigBuilder constructor.
      */
     public function __construct(
-        private readonly ConfigBuilder $grabyConfigBuilder,
-        private readonly TokenStorageInterface $token,
-        private readonly SiteCredentialRepository $credentialRepository,
-        private readonly LoggerInterface $logger,
+        private ConfigBuilder $grabyConfigBuilder,
+        private TokenStorageInterface $token,
+        private SiteCredentialRepository $credentialRepository,
+        private LoggerInterface $logger,
     ) {
     }
 

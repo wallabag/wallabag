@@ -9,12 +9,12 @@ use Knp\Menu\Provider\MenuProviderInterface;
 use Wallabag\Entity\Entry;
 use Wallabag\Helper\EntriesList;
 
-class MobileTopBarMenuBuilder
+readonly class MobileTopBarMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly MenuProviderInterface $menus,
-        private readonly EntriesList $entriesList,
+        private FactoryInterface $factory,
+        private MenuProviderInterface $menus,
+        private EntriesList $entriesList,
     ) {
     }
 
