@@ -267,10 +267,8 @@ class Entry
      * Set title.
      *
      * @param string $title
-     *
-     * @return Entry
      */
-    public function setTitle($title)
+    public function setTitle($title): static
     {
         $this->title = $title;
 
@@ -291,10 +289,8 @@ class Entry
      * Set url.
      *
      * @param string $url
-     *
-     * @return Entry
      */
-    public function setUrl($url)
+    public function setUrl($url): static
     {
         $this->url = $url;
         $this->hashedUrl = UrlHasher::hashUrl($url);
@@ -316,10 +312,8 @@ class Entry
      * Set isArchived.
      *
      * @param bool $isArchived
-     *
-     * @return Entry
      */
-    public function setArchived($isArchived)
+    public function setArchived($isArchived): static
     {
         $this->isArchived = $isArchived;
 
@@ -330,10 +324,8 @@ class Entry
      * update isArchived and archive_at fields.
      *
      * @param bool $isArchived
-     *
-     * @return Entry
      */
-    public function updateArchived($isArchived = false)
+    public function updateArchived($isArchived = false): static
     {
         $this->setArchived($isArchived);
         $this->setArchivedAt(null);
@@ -355,10 +347,8 @@ class Entry
 
     /**
      * @param \DateTimeInterface|null $archivedAt
-     *
-     * @return Entry
      */
-    public function setArchivedAt($archivedAt = null)
+    public function setArchivedAt($archivedAt = null): static
     {
         $this->archivedAt = $archivedAt;
 
@@ -383,7 +373,7 @@ class Entry
         return (int) $this->isArchived();
     }
 
-    public function toggleArchive()
+    public function toggleArchive(): static
     {
         $this->updateArchived((bool) ($this->isArchived() ^ 1));
 
@@ -394,10 +384,8 @@ class Entry
      * Set isStarred.
      *
      * @param bool $isStarred
-     *
-     * @return Entry
      */
-    public function setStarred($isStarred)
+    public function setStarred($isStarred): static
     {
         $this->isStarred = $isStarred;
 
@@ -422,7 +410,7 @@ class Entry
         return (int) $this->isStarred();
     }
 
-    public function toggleStar()
+    public function toggleStar(): static
     {
         $this->isStarred = !$this->isStarred();
 
@@ -433,10 +421,8 @@ class Entry
      * Set content.
      *
      * @param string|null $content
-     *
-     * @return Entry
      */
-    public function setContent($content)
+    public function setContent($content): static
     {
         $this->content = $content;
 
@@ -485,10 +471,8 @@ class Entry
     /**
      * Set created_at.
      * Only used when importing data from an other service.
-     *
-     * @return Entry
      */
-    public function setCreatedAt(\DateTimeInterface $createdAt)
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
         $this->createdAt = $createdAt;
 
@@ -521,10 +505,8 @@ class Entry
 
     /**
      * @param \DateTimeInterface|null $starredAt
-     *
-     * @return Entry
      */
-    public function setStarredAt($starredAt = null)
+    public function setStarredAt($starredAt = null): static
     {
         $this->starredAt = $starredAt;
 
@@ -535,10 +517,8 @@ class Entry
      * update isStarred and starred_at fields.
      *
      * @param bool $isStarred
-     *
-     * @return Entry
      */
-    public function updateStar($isStarred = false)
+    public function updateStar($isStarred = false): static
     {
         $this->setStarred($isStarred);
         $this->setStarredAt(null);
@@ -700,10 +680,8 @@ class Entry
      * Set previewPicture.
      *
      * @param string|null $previewPicture
-     *
-     * @return Entry
      */
-    public function setPreviewPicture($previewPicture)
+    public function setPreviewPicture($previewPicture): static
     {
         $this->previewPicture = $previewPicture;
 
@@ -724,10 +702,8 @@ class Entry
      * Set language.
      *
      * @param string|null $language
-     *
-     * @return Entry
      */
-    public function setLanguage($language)
+    public function setLanguage($language): static
     {
         $this->language = $language;
 
@@ -767,10 +743,8 @@ class Entry
 
     /**
      * @param string $uid
-     *
-     * @return Entry
      */
-    public function setUid($uid)
+    public function setUid($uid): static
     {
         $this->uid = $uid;
 
@@ -814,10 +788,8 @@ class Entry
 
     /**
      * @param string $httpStatus
-     *
-     * @return Entry
      */
-    public function setHttpStatus($httpStatus)
+    public function setHttpStatus($httpStatus): static
     {
         $this->httpStatus = $httpStatus;
 
@@ -832,10 +804,7 @@ class Entry
         return $this->publishedAt;
     }
 
-    /**
-     * @return Entry
-     */
-    public function setPublishedAt(?\DateTimeInterface $publishedAt)
+    public function setPublishedAt(?\DateTimeInterface $publishedAt): static
     {
         $this->publishedAt = $publishedAt;
 
@@ -852,10 +821,8 @@ class Entry
 
     /**
      * @param array|null $publishedBy
-     *
-     * @return Entry
      */
-    public function setPublishedBy($publishedBy)
+    public function setPublishedBy($publishedBy): static
     {
         if (\is_array($publishedBy)) {
             $publishedBy = array_values(array_filter(
@@ -882,10 +849,8 @@ class Entry
 
     /**
      * @param array $headers
-     *
-     * @return Entry
      */
-    public function setHeaders($headers)
+    public function setHeaders($headers): static
     {
         $this->headers = $headers;
 
@@ -896,10 +861,8 @@ class Entry
      * Set origin url.
      *
      * @param string $originUrl
-     *
-     * @return Entry
      */
-    public function setOriginUrl($originUrl)
+    public function setOriginUrl($originUrl): static
     {
         $this->originUrl = $originUrl;
 
@@ -920,10 +883,8 @@ class Entry
      * Set given url.
      *
      * @param string $givenUrl
-     *
-     * @return Entry
      */
-    public function setGivenUrl($givenUrl)
+    public function setGivenUrl($givenUrl): static
     {
         $this->givenUrl = $givenUrl;
         $this->hashedGivenUrl = UrlHasher::hashUrl($givenUrl);
@@ -949,10 +910,7 @@ class Entry
         return $this->hashedUrl;
     }
 
-    /**
-     * @return Entry
-     */
-    public function setHashedUrl($hashedUrl)
+    public function setHashedUrl($hashedUrl): static
     {
         $this->hashedUrl = $hashedUrl;
 
@@ -961,10 +919,8 @@ class Entry
 
     /**
      * Set isNotParsed.
-     *
-     * @return Entry
      */
-    public function setNotParsed(bool $isNotParsed)
+    public function setNotParsed(bool $isNotParsed): static
     {
         $this->isNotParsed = $isNotParsed;
 

@@ -86,7 +86,7 @@ abstract class AbstractImport implements LoggerAwareInterface
      *
      * @param bool $disableContentUpdate
      */
-    public function setDisableContentUpdate($disableContentUpdate)
+    public function setDisableContentUpdate($disableContentUpdate): static
     {
         $this->disableContentUpdate = $disableContentUpdate;
 

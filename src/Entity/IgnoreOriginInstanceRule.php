@@ -48,10 +48,8 @@ class IgnoreOriginInstanceRule implements IgnoreOriginRuleInterface, RuleInterfa
 
     /**
      * Set rule.
-     *
-     * @return IgnoreOriginRuleInterface
      */
-    public function setRule(string $rule)
+    public function setRule(string $rule): static
     {
         $this->rule = $rule;
 

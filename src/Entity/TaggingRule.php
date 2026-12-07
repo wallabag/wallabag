@@ -67,10 +67,8 @@ class TaggingRule implements RuleInterface
      * Set rule.
      *
      * @param string $rule
-     *
-     * @return TaggingRule
      */
-    public function setRule($rule)
+    public function setRule($rule): static
     {
         $this->rule = $rule;
 
@@ -91,10 +89,8 @@ class TaggingRule implements RuleInterface
      * Set tags.
      *
      * @param array <string> $tags
-     *
-     * @return TaggingRule
      */
-    public function setTags(array $tags)
+    public function setTags(array $tags): static
     {
         $this->tags = $tags;
 
@@ -113,10 +109,8 @@ class TaggingRule implements RuleInterface
 
     /**
      * Set config.
-     *
-     * @return TaggingRule
      */
-    public function setConfig(Config $config)
+    public function setConfig(Config $config): static
     {
         $this->config = $config;
 

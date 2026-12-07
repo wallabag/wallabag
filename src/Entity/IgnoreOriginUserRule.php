@@ -52,10 +52,8 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
 
     /**
      * Set rule.
-     *
-     * @return IgnoreOriginRuleInterface
      */
-    public function setRule(string $rule)
+    public function setRule(string $rule): static
     {
         $this->rule = $rule;
 
@@ -74,10 +72,8 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
 
     /**
      * Set config.
-     *
-     * @return IgnoreOriginUserRule
      */
-    public function setConfig(Config $config)
+    public function setConfig(Config $config): static
     {
         $this->config = $config;
 

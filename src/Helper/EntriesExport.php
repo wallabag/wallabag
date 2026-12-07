@@ -56,10 +56,8 @@ class EntriesExport
      * catalog, which authenticates via feed token under PUBLIC_ACCESS and so has
      * no security token). When unset, the user is read from the token storage,
      * preserving the behaviour for session-authenticated callers.
-     *
-     * @return EntriesExport
      */
-    public function setUser(User $user)
+    public function setUser(User $user): static
     {
         $this->user = $user;
 
@@ -70,10 +68,8 @@ class EntriesExport
      * Define entries.
      *
      * @param array|Entry $entries An array of entries or one entry
-     *
-     * @return EntriesExport
      */
-    public function setEntries($entries)
+    public function setEntries($entries): static
     {
         if (!\is_array($entries)) {
             $this->language = $entries->getLanguage();
@@ -89,10 +85,8 @@ class EntriesExport
      * Sets the category of which we want to get articles, or just one entry.
      *
      * @param string $method Method to get articles
-     *
-     * @return EntriesExport
      */
-    public function updateTitle($method)
+    public function updateTitle($method): static
     {
         $this->title = $method . ' articles';
 
@@ -109,10 +103,8 @@ class EntriesExport
      * The publishers are used, or the domain name if empty.
      *
      * @param string $method Method to get articles
-     *
-     * @return EntriesExport
      */
-    public function updateAuthor($method)
+    public function updateAuthor($method): static
     {
         if ('entry' !== $method) {
             $this->author = 'Various authors';

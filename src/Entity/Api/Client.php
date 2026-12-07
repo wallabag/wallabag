@@ -75,10 +75,8 @@ class Client extends BaseClient
      * Set name.
      *
      * @param string $name
-     *
-     * @return Client
      */
-    public function setName($name)
+    public function setName($name): static
     {
         $this->name = $name;
 

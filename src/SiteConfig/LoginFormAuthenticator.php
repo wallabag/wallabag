@@ -21,10 +21,8 @@ class LoginFormAuthenticator
 
     /**
      * Logs the configured user on the given Guzzle client.
-     *
-     * @return self
      */
-    public function login(SiteConfig $siteConfig)
+    public function login(SiteConfig $siteConfig): static
     {
         $postFields = [
             $siteConfig->getUsernameField() => $siteConfig->getUsername(),
