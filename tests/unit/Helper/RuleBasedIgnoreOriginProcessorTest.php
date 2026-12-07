@@ -25,7 +25,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
     private $ignoreOriginInstanceRuleRepository;
 
-    private $handler;
+    private TestHandler $handler;
 
     protected function setUp(): void
     {

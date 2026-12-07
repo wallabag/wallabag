@@ -13,7 +13,7 @@ final class AnnotationVoterTest extends TestCase
 {
     private $token;
 
-    private $annotationVoter;
+    private AnnotationVoter $annotationVoter;
 
     protected function setUp(): void
     {

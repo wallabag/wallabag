@@ -30,7 +30,7 @@ final class RuleBasedTaggerTest extends TestCase
 
     private $tagger;
 
-    private $handler;
+    private TestHandler $handler;
 
     protected function setUp(): void
     {

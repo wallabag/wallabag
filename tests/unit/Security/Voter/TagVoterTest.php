@@ -16,7 +16,7 @@ final class TagVoterTest extends TestCase
 
     private $token;
 
-    private $tagVoter;
+    private TagVoter $tagVoter;
 
     protected function setUp(): void
     {

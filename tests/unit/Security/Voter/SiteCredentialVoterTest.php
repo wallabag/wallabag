@@ -11,7 +11,7 @@ use Wallabag\Security\Voter\SiteCredentialVoter;
 
 final class SiteCredentialVoterTest extends TestCase
 {
-    private $user;
+    private User $user;
 
     private $token;
 
