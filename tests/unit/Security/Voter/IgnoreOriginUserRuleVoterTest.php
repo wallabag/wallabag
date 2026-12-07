@@ -14,7 +14,7 @@ final class IgnoreOriginUserRuleVoterTest extends TestCase
 {
     private $token;
 
-    private $ignoreOriginUserRuleVoter;
+    private IgnoreOriginUserRuleVoter $ignoreOriginUserRuleVoter;
 
     protected function setUp(): void
     {

@@ -15,7 +15,7 @@ use Wallabag\SiteConfig\GrabySiteConfigBuilder;
 
 final class GrabySiteConfigBuilderTest extends TestCase
 {
-    private $builder;
+    private ?GrabySiteConfigBuilder $builder = null;
 
     public function testBuildConfigExists(): void
     {

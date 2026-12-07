@@ -16,11 +16,9 @@ final class RedirectTest extends TestCase
     /** @var Router&MockObject */
     private $routerMock;
 
-    /** @var Redirect */
-    private $redirect;
+    private ?Redirect $redirect = null;
 
-    /** @var User */
-    private $user;
+    private ?User $user = null;
 
     protected function setUp(): void
     {

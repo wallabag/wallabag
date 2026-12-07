@@ -11,11 +11,11 @@ use Wallabag\Security\Voter\SiteCredentialVoter;
 
 final class SiteCredentialVoterTest extends TestCase
 {
-    private $user;
+    private User $user;
 
     private $token;
 
-    private $siteCredentialVoter;
+    private ?SiteCredentialVoter $siteCredentialVoter = null;
 
     protected function setUp(): void
     {

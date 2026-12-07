@@ -21,11 +21,11 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
 {
     private $rulerz;
 
-    private $processor;
+    private ?RuleBasedIgnoreOriginProcessor $processor = null;
 
     private $ignoreOriginInstanceRuleRepository;
 
-    private $handler;
+    private TestHandler $handler;
 
     protected function setUp(): void
     {

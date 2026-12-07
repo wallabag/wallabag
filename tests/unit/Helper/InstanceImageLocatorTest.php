@@ -11,7 +11,7 @@ final class InstanceImageLocatorTest extends TestCase
 
     private $projectDir;
 
-    private $locator;
+    private ?InstanceImageLocator $locator = null;
 
     protected function setUp(): void
     {

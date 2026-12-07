@@ -14,7 +14,7 @@ final class TaggingRuleVoterTest extends TestCase
 {
     private $token;
 
-    private $taggingRuleVoter;
+    private TaggingRuleVoter $taggingRuleVoter;
 
     protected function setUp(): void
     {

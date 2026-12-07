@@ -18,11 +18,11 @@ final class CreateConfigListenerTest extends TestCase
 {
     private $em;
 
-    private $dispatcher;
+    private ?EventDispatcher $dispatcher = null;
 
     private $request;
 
-    private $response;
+    private ?Response $response = null;
 
     protected function setUp(): void
     {

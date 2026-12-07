@@ -11,9 +11,9 @@ use Wallabag\Tests\Functional\WallabagTestCase;
 
 class ExportControllerTest extends WallabagTestCase
 {
-    private $adminEntry;
+    private ?Entry $adminEntry = null;
 
-    private $bobEntry;
+    private ?Entry $bobEntry = null;
 
     public function testLogin(): void
     {

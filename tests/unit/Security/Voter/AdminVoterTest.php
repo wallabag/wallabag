@@ -15,7 +15,7 @@ final class AdminVoterTest extends TestCase
 
     private $token;
 
-    private $adminVoter;
+    private ?AdminVoter $adminVoter = null;
 
     protected function setUp(): void
     {

@@ -4,7 +4,7 @@ namespace Wallabag\Import;
 
 class ImportChain
 {
-    private $imports;
+    private ?array $imports = null;
 
     public function __construct()
     {
