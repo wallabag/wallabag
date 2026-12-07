@@ -19,6 +19,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\Tag;
 use Wallabag\Form\Type\NewTagType;
 use Wallabag\Form\Type\RenameTagType;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Helper\PreparePagerForEntries;
 use Wallabag\Helper\Redirect;
 use Wallabag\Helper\TagsAssigner;
@@ -56,7 +57,7 @@ class TagController extends AbstractController
             ]);
             $this->addFlash('notice', $message);
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -73,7 +74,7 @@ class TagController extends AbstractController
                 'flashes.tag.notice.tag_added',
             );
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
         }
 
         return $this->render('Tag/new_form.html.twig', [

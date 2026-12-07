@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Menu\MobileTopBarMenuBuilder;
 
 final class MobileTopBarMenuBuilderTest extends TestCase
@@ -24,7 +25,7 @@ final class MobileTopBarMenuBuilderTest extends TestCase
 
         $provider = $this->createMock(MenuProviderInterface::class);
         $provider->method('get')->with('wallabag_entry_actions', $this->arrayHasKey('entry'))->willReturn($source);
-        $menu = (new MobileTopBarMenuBuilder($factory, $provider, $this->createMock(RequestStack::class)))->createMenu(['entry' => new Entry(new User()), 'redirect' => '/view/1']);
+        $menu = (new MobileTopBarMenuBuilder($factory, $provider, new EntriesList(new RequestStack())))->createMenu(['entry' => new Entry(new User()), 'redirect' => '/view/1']);
         $actions = $menu->getChild('right');
 
         $this->assertSame(array_values(array_diff($names, ['delete'])), array_keys($actions->getChildren()));
@@ -45,7 +46,7 @@ final class MobileTopBarMenuBuilderTest extends TestCase
 
     public function testMissingRedirectOption(): void
     {
-        $builder = new MobileTopBarMenuBuilder(new MenuFactory(), $this->createMock(MenuProviderInterface::class), $this->createMock(RequestStack::class));
+        $builder = new MobileTopBarMenuBuilder(new MenuFactory(), $this->createMock(MenuProviderInterface::class), new EntriesList(new RequestStack()));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');

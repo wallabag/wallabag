@@ -4,7 +4,7 @@
             <li class="chip">
                 <a class="chip-label" href="{{ path('tag_entries', {'slug': tag.slug}) }}">{{ tag.label }}</a>
                 {% if withRemove is defined and withRemove == true and is_granted('DELETE', tag) %}
-                    {% set current_path = path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) %}
+                    {% set current_path = path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge({list: app.request.query.get('list')})) %}
                     <form action="{{ path('remove_tag', {'entry': entryId, 'tag': tag.id, redirect: current_path}) }}" method="post" class="chip-action-form">
                         <input type="hidden" name="token" value="{{ csrf_token('remove-tag') }}"/>
 

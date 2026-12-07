@@ -6,16 +6,15 @@ use Knp\Menu\Attribute\AsMenuBuilder;
 use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Knp\Menu\Provider\MenuProviderInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Wallabag\Controller\EntryController;
 use Wallabag\Entity\Entry;
+use Wallabag\Helper\EntriesList;
 
 class MobileTopBarMenuBuilder
 {
     public function __construct(
         private readonly FactoryInterface $factory,
         private readonly MenuProviderInterface $menus,
-        private readonly RequestStack $requestStack,
+        private readonly EntriesList $entriesList,
     ) {
     }
 
@@ -41,7 +40,7 @@ class MobileTopBarMenuBuilder
             'linkAttributes' => ['data-target' => 'slide-out', 'class' => 'sidenav-trigger'],
             'extras' => ['kind' => 'button', 'icon' => 'menu'],
         ]);
-        $lastList = $this->requestStack->getSession()->get(EntryController::LAST_ENTRIES_LIST_SESSION_KEY);
+        $lastList = $this->entriesList->getLast();
         $left->addChild('back', [
             'label' => 'menu.left.back_to_homepage',
             'linkAttributes' => ['class' => 'waves-effect'],
