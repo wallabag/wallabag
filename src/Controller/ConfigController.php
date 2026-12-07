@@ -142,7 +142,7 @@ class ConfigController extends AbstractController
         if ($request->query->has('tagging-rule')) {
             $taggingRule = $taggingRuleRepository->find($request->query->get('tagging-rule'));
 
-            if ($this->getUser()->getId() !== $taggingRule->getConfig()->getUser()->getId()) {
+            if (null === $taggingRule || $this->getUser()->getId() !== $taggingRule->getConfig()->getUser()->getId()) {
                 return $this->redirect($action);
             }
 
@@ -228,7 +228,7 @@ class ConfigController extends AbstractController
             $ignoreOriginUserRule = $ignoreOriginUserRuleRepository
                 ->find($request->query->get('ignore-origin-user-rule'));
 
-            if ($this->getUser()->getId() !== $ignoreOriginUserRule->getConfig()->getUser()->getId()) {
+            if (null === $ignoreOriginUserRule || $this->getUser()->getId() !== $ignoreOriginUserRule->getConfig()->getUser()->getId()) {
                 return $this->redirect($action);
             }
 

@@ -2,9 +2,15 @@
 
 namespace Wallabag\Tests\Integration\Command;
 
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Wallabag\Command\ReloadEntryCommand;
 use Wallabag\Entity\Entry;
+use Wallabag\Helper\ContentProxy;
 use Wallabag\Repository\EntryRepository;
+use Wallabag\Repository\UserRepository;
 use Wallabag\Tests\Integration\WallabagKernelTestCase;
 
 class ReloadEntryCommandTest extends WallabagKernelTestCase
@@ -106,9 +112,11 @@ class ReloadEntryCommandTest extends WallabagKernelTestCase
         $entryRepository = static::getContainer()->get(EntryRepository::class);
 
         $reloadedAdminEntry = $entryRepository->find($this->adminEntry->getId());
+        \assert($reloadedAdminEntry instanceof Entry);
         $this->assertNotEmpty($reloadedAdminEntry->getContent());
 
         $reloadedBobEntry = $entryRepository->find($this->bobEntry->getId());
+        \assert($reloadedBobEntry instanceof Entry);
         $this->assertEmpty($reloadedBobEntry->getContent());
 
         $this->assertStringContainsString('Done', $tester->getDisplay());
@@ -127,9 +135,47 @@ class ReloadEntryCommandTest extends WallabagKernelTestCase
         $entryRepository = static::getContainer()->get(EntryRepository::class);
 
         $reloadedBobParsedEntry = $entryRepository->find($this->bobParsedEntry->getId());
+        \assert($reloadedBobParsedEntry instanceof Entry);
         $this->assertEmpty($reloadedBobParsedEntry->getContent());
 
         $reloadedBobNotParsedEntry = $entryRepository->find($this->bobNotParsedEntry->getId());
+        \assert($reloadedBobNotParsedEntry instanceof Entry);
+        $this->assertNotEmpty($reloadedBobNotParsedEntry->getContent());
+
+        $this->assertStringContainsString('Done', $tester->getDisplay());
+    }
+
+    public function testRunReloadEntrySkipsEntryRemovedBeforeItIsLoaded(): void
+    {
+        $container = static::getContainer();
+        $entryRepository = $container->get(EntryRepository::class);
+        $missingEntryId = -1;
+
+        $stubEntryRepository = $this->createMock(EntryRepository::class);
+        $stubEntryRepository->method('findAllEntriesIdByUserIdAndNotParsed')
+            ->willReturn([$missingEntryId, $this->bobNotParsedEntry->getId()]);
+        $stubEntryRepository->method('find')
+            ->willReturnCallback(static fn ($id) => $missingEntryId === $id ? null : $entryRepository->find($id));
+
+        $command = new ReloadEntryCommand(
+            $stubEntryRepository,
+            $container->get(UserRepository::class),
+            $container->get(EntityManagerInterface::class),
+            $container->get(ContentProxy::class),
+            $container->get(EventDispatcherInterface::class),
+        );
+
+        $tester = new CommandTester($command);
+        $exitCode = $tester->execute([
+            '--only-not-parsed' => true,
+        ], [
+            'interactive' => false,
+        ]);
+
+        $this->assertSame(Command::SUCCESS, $exitCode);
+
+        $reloadedBobNotParsedEntry = $entryRepository->find($this->bobNotParsedEntry->getId());
+        \assert($reloadedBobNotParsedEntry instanceof Entry);
         $this->assertNotEmpty($reloadedBobNotParsedEntry->getContent());
 
         $this->assertStringContainsString('Done', $tester->getDisplay());

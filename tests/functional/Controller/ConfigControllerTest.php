@@ -639,6 +639,46 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('404: Not Found', $body[0]);
     }
 
+    public function testEditingDeletedTaggingRule(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+
+        $crawler = $client->request('GET', '/config');
+        $client->submit($crawler->filter('button[id=tagging_rule_save]')->form(), [
+            'tagging_rule[rule]' => 'readingTime <= 3',
+            'tagging_rule[tags]' => 'short reading',
+        ]);
+        $crawler = $client->followRedirect();
+
+        $client->click($crawler->filter('#set5 a[href^="/tagging-rule/edit/"]')->last()->link());
+        $editUrl = $client->getResponse()->headers->get('location');
+        $crawler = $client->followRedirect();
+        $staleForm = $crawler->filter('button[id=tagging_rule_save]')->form();
+
+        $ruleId = (int) substr($editUrl, strpos($editUrl, 'tagging-rule=') + \strlen('tagging-rule='));
+        $rule = $em->getRepository(TaggingRule::class)->find($ruleId);
+        \assert($rule instanceof TaggingRule);
+        $em->remove($rule);
+        $em->flush();
+
+        $rulesCount = \count($em->getRepository(TaggingRule::class)->findAll());
+
+        $client->request('GET', $editUrl);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set5', $client->getResponse()->headers->get('location'));
+
+        $client->submit($staleForm, [
+            'tagging_rule[rule]' => 'readingTime <= 30',
+            'tagging_rule[tags]' => 'short reading',
+        ]);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set5', $client->getResponse()->headers->get('location'));
+
+        $this->assertCount($rulesCount, $em->getRepository(TaggingRule::class)->findAll());
+    }
+
     public function testIgnoreOriginRuleCreation(): void
     {
         $this->logInAs('admin');
@@ -693,6 +733,44 @@ class ConfigControllerTest extends WallabagTestCase
 
         $crawler = $client->followRedirect();
         $this->assertStringContainsString('flashes.config.notice.ignore_origin_rules_deleted', $crawler->filter('body')->extract(['_text'])[0]);
+    }
+
+    public function testEditingDeletedIgnoreOriginRule(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+
+        $crawler = $client->request('GET', '/config');
+        $client->submit($crawler->filter('button[id=ignore_origin_user_rule_save]')->form(), [
+            'ignore_origin_user_rule[rule]' => 'host = "example.com"',
+        ]);
+        $crawler = $client->followRedirect();
+
+        $client->click($crawler->filter('#set6 a[href^="/ignore-origin-user-rule/edit/"]')->last()->link());
+        $editUrl = $client->getResponse()->headers->get('location');
+        $crawler = $client->followRedirect();
+        $staleForm = $crawler->filter('button[id=ignore_origin_user_rule_save]')->form();
+
+        $ruleId = (int) substr($editUrl, strpos($editUrl, 'ignore-origin-user-rule=') + \strlen('ignore-origin-user-rule='));
+        $rule = $em->getRepository(IgnoreOriginUserRule::class)->find($ruleId);
+        \assert($rule instanceof IgnoreOriginUserRule);
+        $em->remove($rule);
+        $em->flush();
+
+        $rulesCount = \count($em->getRepository(IgnoreOriginUserRule::class)->findAll());
+
+        $client->request('GET', $editUrl);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set6', $client->getResponse()->headers->get('location'));
+
+        $client->submit($staleForm, [
+            'ignore_origin_user_rule[rule]' => 'host = "example.org"',
+        ]);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set6', $client->getResponse()->headers->get('location'));
+
+        $this->assertCount($rulesCount, $em->getRepository(IgnoreOriginUserRule::class)->findAll());
     }
 
     public static function dataForIgnoreOriginRuleCreationFail()

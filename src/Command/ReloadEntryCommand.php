@@ -93,6 +93,12 @@ class ReloadEntryCommand extends Command
         foreach ($entryIds as $entryId) {
             $entry = $this->entryRepository->find($entryId);
 
+            if (null === $entry) {
+                $progressBar->advance();
+
+                continue;
+            }
+
             $this->contentProxy->updateEntry($entry, $entry->getUrl());
             $this->entityManager->persist($entry);
             $this->entityManager->flush();
