@@ -416,10 +416,8 @@ class EntryRepository extends ServiceEntityRepository
      * Used to build the filter language list.
      *
      * @param int $userId User id
-     *
-     * @return array
      */
-    public function findDistinctLanguageByUser($userId)
+    public function findDistinctLanguageByUser($userId): array
     {
         $results = $this->createQueryBuilder('e')
             ->select('e.language')

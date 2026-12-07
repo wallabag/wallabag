@@ -30,7 +30,7 @@ class ChromeImport extends BrowserImport
         return true;
     }
 
-    protected function prepareEntry(array $entry = [])
+    protected function prepareEntry(array $entry = []): array
     {
         $data = [
             'title' => $entry['name'],

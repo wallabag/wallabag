@@ -53,10 +53,8 @@ class TagRepository extends ServiceEntityRepository
      * This'll still be fastest than the previous query.
      *
      * @param int $userId
-     *
-     * @return array
      */
-    public function findAllTags($userId)
+    public function findAllTags($userId): array
     {
         $ids = $this->getQueryBuilderByUser($userId)
             ->select('t.id')
@@ -137,7 +135,7 @@ class TagRepository extends ServiceEntityRepository
         return $query->getResult();
     }
 
-    public function findByLabelsAndUser($labels, $userId)
+    public function findByLabelsAndUser($labels, $userId): array
     {
         $qb = $this->getQueryBuilderByUser($userId)
             ->select('t.id');
@@ -171,7 +169,7 @@ class TagRepository extends ServiceEntityRepository
             ->getSingleResult();
     }
 
-    public function findForArchivedArticlesByUser($userId)
+    public function findForArchivedArticlesByUser($userId): array
     {
         $ids = $this->getQueryBuilderByUser($userId)
             ->select('t.id')

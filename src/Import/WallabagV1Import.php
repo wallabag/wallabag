@@ -37,7 +37,7 @@ class WallabagV1Import extends WallabagImport
         return 'import.wallabag_v1.description';
     }
 
-    protected function prepareEntry($entry = [])
+    protected function prepareEntry($entry = []): array
     {
         $data = [
             'title' => $entry['title'],

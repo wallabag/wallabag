@@ -85,10 +85,8 @@ class GrabySiteConfigBuilder implements SiteConfigBuilder
      * into a key/value array.
      *
      * @param array|mixed $extraFieldsStrings
-     *
-     * @return array
      */
-    protected function processExtraFields($extraFieldsStrings)
+    protected function processExtraFields($extraFieldsStrings): array
     {
         if (!\is_array($extraFieldsStrings)) {
             return [];
