@@ -551,7 +551,7 @@ class EntryRestController extends WallabagRestController
                 $this->entityManager->flush();
             }
 
-            $results[$key]['entry'] = $entry instanceof Entry ? true : false;
+            $results[$key]['entry'] = $entry instanceof Entry;
         }
 
         return $this->sendResponse($results);

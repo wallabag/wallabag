@@ -228,7 +228,7 @@ class InstallCommand extends Command
             'pdo_mysql', 'mysqli' => 'pdo_mysql',
             'pdo_pgsql', 'pgsql' => 'pdo_pgsql',
             'pdo_sqlite', 'sqlite3' => 'pdo_sqlite',
-            default => throw new \RuntimeException('Unsupported database driver: ' . (string) $driver),
+            default => throw new \RuntimeException('Unsupported database driver: ' . $driver),
         };
     }
 

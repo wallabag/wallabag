@@ -16,13 +16,11 @@ class AuthenticatorProvider implements ExpressionFunctionProviderInterface
 
     public function getFunctions(): array
     {
-        $result = [
+        return [
             $this->getRequestHtmlFunction(),
             $this->getXpathFunction(),
             $this->getPregMatchFunction(),
         ];
-
-        return $result;
     }
 
     private function getRequestHtmlFunction()
