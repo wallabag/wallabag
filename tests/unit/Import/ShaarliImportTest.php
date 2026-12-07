@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -53,8 +52,6 @@ final class ShaarliImportTest extends TestCase
         $this->em
             ->method('getRepository')
             ->willReturn($entryRepo);
-
-        $entry = $this->createStub(Entry::class);
 
         $titles = [];
         $this->contentProxy
@@ -125,8 +122,6 @@ final class ShaarliImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -158,8 +153,6 @@ final class ShaarliImportTest extends TestCase
         $this->em
             ->expects($this->never())
             ->method('getRepository');
-
-        $entry = $this->createStub(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
