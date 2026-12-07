@@ -165,7 +165,7 @@
         "symfony/translation-contracts": "^2.5.4",
         "symfony/twig-bundle": "^5.4.45",
         "symfony/validator": "^5.4.48",
-        "symfony/webpack-encore-bundle": "^1.17.2",
+        "symfony/webpack-encore-bundle": "^2.4.3",
         "tecnickcom/tcpdf": "^6.8.2",
         "twig/extra-bundle": "^3.20",
         "twig/string-extra": "^3.20",
