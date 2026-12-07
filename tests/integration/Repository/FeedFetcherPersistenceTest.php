@@ -191,9 +191,11 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         $entriesRepository = $em->getRepository(Entry::class);
         $em->clear();
         $saved = $entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . '1']);
+        \assert($saved instanceof Entry);
         self::assertSame($publishedAt->getTimestamp(), $saved->getPublishedAt()->getTimestamp());
         self::assertNotSame($publishedAt->getTimestamp(), $saved->getCreatedAt()->getTimestamp());
         $undated = $entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . '2']);
+        \assert($undated instanceof Entry);
         self::assertSame($scrapedDate->getTimestamp(), $undated->getPublishedAt()->getTimestamp());
         self::assertNull($entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . '10']));
         self::assertNotNull($entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . 'new']));

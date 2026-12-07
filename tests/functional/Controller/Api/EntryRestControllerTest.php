@@ -64,6 +64,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         // Ensure the underlying entity in the database was not modified
         $freshEntry = $entityManager->getRepository(Entry::class)->find($entryId);
+        \assert($freshEntry instanceof Entry);
         $this->assertSame($originalContent, $freshEntry->getContent());
     }
 
@@ -1180,6 +1181,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
             ->find($entry->getId());
+        \assert($entryDB instanceof Entry);
 
         $tagsInDB = [];
 
@@ -1564,6 +1566,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
         $entry = $em->getRepository(Entry::class)->find($entry->getId());
+        \assert($entry instanceof Entry);
         $this->assertCount(0, $entry->getTags());
     }
 
