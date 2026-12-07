@@ -30,7 +30,7 @@ class AnnotationControllerTest extends WallabagTestCase
      *     - API POV (when user use the api to manage annotations)
      *     - and User POV (when user use the web interface - using javascript - to manage annotations).
      */
-    public static function dataForEachAnnotations()
+    public static function dataForEachAnnotations(): array
     {
         return [
             ['/api/annotations'],

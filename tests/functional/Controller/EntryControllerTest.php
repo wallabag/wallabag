@@ -1809,7 +1809,7 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertSame($currentUrl, $nextUrl);
     }
 
-    public static function dataForLanguage()
+    public static function dataForLanguage(): array
     {
         return [
             'ru' => [

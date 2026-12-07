@@ -624,7 +624,7 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('tags')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function getSerializedTags()
+    public function getSerializedTags(): array
     {
         $data = [];
 

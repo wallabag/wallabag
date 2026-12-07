@@ -57,7 +57,7 @@ class RuleBasedTagger
      *
      * @return array<Entry> A list of modified entries
      */
-    public function tagAllForUser(User $user)
+    public function tagAllForUser(User $user): array
     {
         $rules = $this->getRulesForUser($user);
         $entriesToUpdate = [];

@@ -30,7 +30,7 @@ class ShaarliImport extends HtmlImport
         return true;
     }
 
-    protected function prepareEntry(array $entry = [])
+    protected function prepareEntry(array $entry = []): array
     {
         $data = [
             'title' => $entry['title'] ?? '',

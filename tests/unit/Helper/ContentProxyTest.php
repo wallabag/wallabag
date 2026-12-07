@@ -726,7 +726,7 @@ final class ContentProxyTest extends TestCase
         $this->assertCount(0, $entry->getTags());
     }
 
-    public static function dataForCrazyHtml()
+    public static function dataForCrazyHtml(): array
     {
         return [
             'script and comment' => [
@@ -1211,7 +1211,7 @@ final class ContentProxyTest extends TestCase
      * $expected_domain
      * $processor_result
      */
-    public static function dataForChangedUrl()
+    public static function dataForChangedUrl(): array
     {
         return [
             'normal' => [
