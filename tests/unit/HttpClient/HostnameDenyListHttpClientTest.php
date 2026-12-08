@@ -560,7 +560,9 @@ final class HostnameDenyListHttpClientTest extends TestCase
             }
         }
 
+        $this->assertArrayHasKey(spl_object_id($firstResponse), $content, 'Existing keys are: ' . implode(', ', array_keys($content)));
         $this->assertSame('one', $content[spl_object_id($firstResponse)]);
+        $this->assertArrayHasKey(spl_object_id($secondResponse), $content, 'Existing keys are: ' . implode(', ', array_keys($content)));
         $this->assertSame('two', $content[spl_object_id($secondResponse)]);
         $this->assertSame(1, $firstResponse->getInfo('redirect_count'));
         $this->assertSame(1, $secondResponse->getInfo('redirect_count'));
