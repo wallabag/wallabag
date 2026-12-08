@@ -861,6 +861,106 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertStringEndsWith('/archive/list', $client->getResponse()->headers->get('Location'));
     }
 
+    public function testBackButtonReturnsToTheListTheEntryWasOpenedFrom(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $user = $em->getRepository(User::class)->findOneByUserName('admin');
+        $user->getConfig()->setActionMarkAsRead(ConfigEntity::REDIRECT_TO_CURRENT_PAGE);
+
+        $content = new Entry($user);
+        $content->setUrl('http://1.1.1.1/entry-opened-from-archive');
+        $content->setTitle('entry opened from archive');
+        $content->updateArchived(true);
+        $content->setStarred(true);
+        $em->persist($content);
+        $em->flush();
+
+        $crawler = $client->request('GET', '/archive/list');
+        $viewUrl = $crawler->filter('a[href^="/view/' . $content->getId() . '?"]')->first()->attr('href');
+        $this->assertSame('/view/' . $content->getId() . '?list=/archive/list', $viewUrl);
+
+        $client->request('GET', '/starred/list');
+
+        $crawler = $client->request('GET', $viewUrl);
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/archive/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
+        $this->assertCount(1, $crawler->filter('nav a[href="/archive/list"] i:contains("arrow_back")'));
+
+        $client->submit($crawler->filter('form[name=tag]')->form(), ['tag[label]' => 'back-button']);
+        $this->assertSame($viewUrl, $client->getResponse()->headers->get('Location'));
+
+        $crawler = $client->request('GET', $viewUrl);
+        $client->submit($crawler->filter('.left-bar')->selectButton('entry.action.delete')->form());
+        $this->assertSame('/archive/list', $client->getResponse()->headers->get('Location'));
+    }
+
+    public function testBackButtonIgnoresAnExternalList(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $client->request('GET', '/starred/list');
+        $crawler = $client->request('GET', '/view/' . $this->getLoggedInUser()->getEntries()->first()->getId() . '?list=//example.org');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/starred/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
+    }
+
+    public function testBackButtonIgnoresANonScalarList(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entryId = $this->getLoggedInUser()->getEntries()->first()->getId();
+        $crawler = $client->request('GET', '/view/' . $entryId . '?list[]=/archive/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/edit/' . $entryId, $crawler->filter('a.title-edit')->attr('href'));
+        $this->assertSame('/new-tag/' . $entryId, $crawler->filter('form[name=tag]')->attr('action'));
+    }
+
+    public function testTagFormKeepsTheListWhenItIsRenderedAgain(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entryId = $this->getLoggedInUser()->getEntries()->first()->getId();
+        $crawler = $client->request('POST', '/new-tag/' . $entryId . '?list=/archive/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/new-tag/' . $entryId . '?list=/archive/list', $crawler->filter('form[name=tag]')->attr('action'));
+    }
+
+    public function testBackButtonFallsBackToTheTagsWhenTheListTagIsDeleted(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $tag = (new Tag())->setLabel('lonely back button tag');
+        $entry = new Entry($em->getRepository(User::class)->findOneByUserName('admin'));
+        $entry->setUrl('http://1.1.1.1/lonely-back-button-tag');
+        $entry->addTag($tag);
+        $em->persist($entry);
+        $em->flush();
+
+        $tagList = '/tag/list/' . $tag->getSlug();
+        $client->request('GET', $tagList);
+        $crawler = $client->request('GET', '/view/' . $entry->getId() . '?list=' . $tagList);
+
+        $client->submit($crawler->filter('form[action^="/remove-tag/' . $entry->getId() . '/' . $tag->getId() . '"]')->form());
+        $crawler = $client->followRedirect();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/tag/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
+
+        $crawler = $client->request('GET', '/view/' . $entry->getId());
+        $this->assertSame('/tag/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
+    }
+
     public function testViewDoesNotMountControllersFromEntryContent(): void
     {
         $this->logInAs('admin');

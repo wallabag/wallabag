@@ -27,6 +27,7 @@ use Wallabag\Form\Type\EntryFilterType;
 use Wallabag\Form\Type\NewEntryType;
 use Wallabag\Form\Type\SearchEntryType;
 use Wallabag\Helper\ContentProxy;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Helper\PreparePagerForEntries;
 use Wallabag\Helper\Redirect;
 use Wallabag\Repository\EntryRepository;
@@ -280,7 +281,7 @@ class EntryController extends AbstractController
                 'flashes.entry.notice.entry_updated',
             );
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
         }
 
         return $this->render('Entry/edit.html.twig', [
@@ -405,11 +406,11 @@ class EntryController extends AbstractController
      */
     #[Route(path: '/view/{id}', name: 'view', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted('VIEW', subject: 'entry')]
-    public function viewAction(Entry $entry)
+    public function viewAction(Request $request, Entry $entry)
     {
         return $this->render(
             'Entry/entry.html.twig',
-            ['entry' => $entry],
+            ['entry' => $entry, 'list' => EntriesList::fromRequest($request)],
         );
     }
 
@@ -433,7 +434,7 @@ class EntryController extends AbstractController
         if ($this->fetchingErrorMessage === $entry->getContent()) {
             $this->addFlash('notice', 'flashes.entry.notice.entry_reloaded_failed');
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
         }
 
         $this->entityManager->persist($entry);
@@ -442,7 +443,7 @@ class EntryController extends AbstractController
         // entry saved, dispatch event about it!
         $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
 
-        return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+        return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
     }
 
     /**
@@ -543,10 +544,11 @@ class EntryController extends AbstractController
 
         // don't redirect user to the deleted entry (check that the referer doesn't end with the same url)
         $prev = $request->query->get('redirect', '');
-        $to = (1 !== preg_match('#' . $url . '$#i', $prev) ? $prev : null);
+        $to = (1 !== preg_match('#' . $url . '$#i', (string) parse_url($prev, \PHP_URL_PATH)) ? $prev : null);
 
         if (null === $to) {
-            $to = $request->getSession()->get(self::LAST_ENTRIES_LIST_SESSION_KEY);
+            parse_str((string) parse_url($prev, \PHP_URL_QUERY), $query);
+            $to = EntriesList::sanitize($query[EntriesList::QUERY_PARAMETER] ?? null) ?? $request->getSession()->get(self::LAST_ENTRIES_LIST_SESSION_KEY);
         }
 
         $redirectUrl = $this->redirectHelper->to($to);
@@ -599,6 +601,7 @@ class EntryController extends AbstractController
 
         return $this->redirect($this->generateUrl('view', [
             'id' => $entry->getId(),
+            EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
         ]));
     }
 

@@ -8,6 +8,7 @@ use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
+use Wallabag\Helper\EntriesList;
 
 class EntryShareMenuBuilder
 {
@@ -15,6 +16,7 @@ class EntryShareMenuBuilder
         private readonly FactoryInterface $factory,
         private readonly AuthorizationCheckerInterface $authorization,
         private readonly Config $settings,
+        private readonly EntriesList $entriesList,
     ) {
     }
 
@@ -43,7 +45,7 @@ class EntryShareMenuBuilder
             if ($this->authorization->isGranted('UNSHARE', $entry) && $entry->getUid()) {
                 $menu->addChild('delete_public_link', [
                     'route' => 'delete_share',
-                    'routeParameters' => ['id' => $entry->getId()],
+                    'routeParameters' => ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => $this->entriesList->getFromQuery()],
                     'label' => 'entry.view.left_menu.delete_public_link',
                     'linkAttributes' => ['class' => 'btn-link tool icon-no-eye', 'title' => 'entry.view.left_menu.delete_public_link'],
                     'extras' => ['kind' => 'form', 'csrf_token_id' => 'delete-share'],

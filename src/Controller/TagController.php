@@ -19,6 +19,7 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\Tag;
 use Wallabag\Form\Type\NewTagType;
 use Wallabag\Form\Type\RenameTagType;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Helper\PreparePagerForEntries;
 use Wallabag\Helper\Redirect;
 use Wallabag\Helper\TagsAssigner;
@@ -56,7 +57,7 @@ class TagController extends AbstractController
             ]);
             $this->addFlash('notice', $message);
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -73,12 +74,13 @@ class TagController extends AbstractController
                 'flashes.tag.notice.tag_added',
             );
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
         }
 
         return $this->render('Tag/new_form.html.twig', [
             'form' => $form->createView(),
             'entry' => $entry,
+            'list' => EntriesList::fromRequest($request),
         ]);
     }
 
@@ -98,13 +100,19 @@ class TagController extends AbstractController
         $entry->removeTag($tag);
         $this->entityManager->flush();
 
+        $redirect = $request->query->get('redirect');
+
         // remove orphan tag in case no entries are associated to it
         if (0 === \count($tag->getEntries()) && $this->security->isGranted('DELETE', $tag)) {
+            $tagEntriesPath = $this->generateUrl('tag_entries', ['slug' => $tag->getSlug()]);
+
             $this->entityManager->remove($tag);
             $this->entityManager->flush();
+
+            $redirect = $this->forgetDeletedTagList($request, $redirect, $tagEntriesPath);
         }
 
-        $redirectUrl = $this->redirectHelper->to($request->query->get('redirect'), true);
+        $redirectUrl = $this->redirectHelper->to($redirect, true);
 
         return $this->redirect($redirectUrl);
     }
@@ -305,5 +313,35 @@ class TagController extends AbstractController
         $redirectUrl = $this->redirectHelper->to($request->query->get('redirect'), true);
 
         return $this->redirect($redirectUrl);
+    }
+
+    private function forgetDeletedTagList(Request $request, ?string $redirect, string $tagEntriesPath): ?string
+    {
+        $session = $request->getSession();
+
+        if ($this->isDeletedTagList($session->get(EntryController::LAST_ENTRIES_LIST_SESSION_KEY), $tagEntriesPath)) {
+            $session->set(EntryController::LAST_ENTRIES_LIST_SESSION_KEY, $this->generateUrl('tag'));
+        }
+
+        if (null === $redirect) {
+            return null;
+        }
+
+        parse_str((string) parse_url($redirect, \PHP_URL_QUERY), $query);
+
+        if (!$this->isDeletedTagList($query[EntriesList::QUERY_PARAMETER] ?? null, $tagEntriesPath)) {
+            return $redirect;
+        }
+
+        $query[EntriesList::QUERY_PARAMETER] = $this->generateUrl('tag');
+
+        return strtok($redirect, '?') . '?' . http_build_query($query);
+    }
+
+    private function isDeletedTagList(mixed $list, string $tagEntriesPath): bool
+    {
+        $path = parse_url((string) EntriesList::sanitize($list), \PHP_URL_PATH);
+
+        return $path === $tagEntriesPath || str_starts_with((string) $path, $tagEntriesPath . '/');
     }
 }
