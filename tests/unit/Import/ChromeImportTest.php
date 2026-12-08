@@ -171,6 +171,42 @@ final class ChromeImportTest extends TestCase
         $this->assertNotEmpty($redisMock->lpop('chrome'));
     }
 
+    public function testImportWithRedisQueuesEachBookmark(): void
+    {
+        $chromeImport = $this->getChromeImport();
+        $chromeImport->setFilepath(__DIR__ . '/../../fixtures/Import/chrome-bookmarks');
+
+        $factory = new RedisMockFactory();
+        $redisMock = $factory->getAdapter(Client::class, true);
+
+        $queue = new RedisQueue($redisMock, 'chrome_bookmarks');
+        $producer = new Producer($queue);
+
+        $chromeImport->setProducer($producer);
+
+        $res = $chromeImport->import();
+
+        $this->assertTrue($res);
+        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $chromeImport->getSummary());
+
+        $queuedUrls = [];
+
+        while ($message = $redisMock->lpop('chrome_bookmarks')) {
+            $queuedEntry = json_decode((string) $message, true);
+
+            // the consumer drops every message which does not pass this validation
+            $this->assertTrue($chromeImport->validateEntry($queuedEntry));
+
+            $queuedUrls[] = $queuedEntry['url'];
+        }
+
+        sort($queuedUrls);
+
+        $this->assertSame([
+            'https://www.20minutes.fr/sport/3256363-20220321-tournoi-vi-nations-trophee-gagne-xv-france-fini-fond-seine',
+        ], $queuedUrls);
+    }
+
     public function testImportBadFile(): void
     {
         $chromeImport = $this->getChromeImport();
