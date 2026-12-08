@@ -225,9 +225,10 @@ class TagControllerTest extends WallabagCoreTestCase
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $repository = $client->getContainer()
-            ->get(EntityManagerInterface::class)
-            ->getRepository(Entry::class);
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $this->assertFalse($em->find(Tag::class, $tag->getId())->getEntries()->isInitialized());
+
+        $repository = $em->getRepository(Entry::class);
 
         $this->assertEmpty($repository->find($entries[0]->getId())->getTags());
         $this->assertEmpty($repository->find($entries[1]->getId())->getTags());
