@@ -553,6 +553,7 @@ class EntryRepository extends ServiceEntityRepository
     public function getBuilderForTagByUser($userId, $tagId, $sort = 'createdAt')
     {
         return $this->getSortedQueryBuilderByUser($userId, $sort)
+            ->addOrderBy('e.id', 'desc')
             ->innerJoin('e.tags', 't')
             ->andWhere('t.id = :tagId')->setParameter('tagId', $tagId);
     }

@@ -2,7 +2,6 @@
 
 namespace Wallabag\CoreBundle\Controller;
 
-use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Doctrine\ORM\QueryAdapter as DoctrineORMAdapter;
 use Pagerfanta\Exception\OutOfRangeCurrentPageException;
 use Pagerfanta\Pagerfanta;
@@ -122,13 +121,13 @@ class FeedController extends AbstractController
             UrlGeneratorInterface::ABSOLUTE_URL
         );
 
-        $entriesByTag = $this->entryRepository->findAllByTagId(
+        $qb = $this->entryRepository->getBuilderForTagByUser(
             $user->getId(),
             $tag->getId(),
             $sorts[$sort]
         );
 
-        $pagerAdapter = new ArrayAdapter($entriesByTag);
+        $pagerAdapter = new DoctrineORMAdapter($qb->getQuery(), true, false);
 
         $entries = $preparePagerForEntries->prepare(
             $pagerAdapter,

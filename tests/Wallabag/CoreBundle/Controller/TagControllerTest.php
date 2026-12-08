@@ -271,6 +271,46 @@ class TagControllerTest extends WallabagCoreTestCase
         $em->flush();
     }
 
+    public function testTagEntriesWithTheSameDateAppearOnceAcrossPages()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $em = $this->getEntityManager();
+
+        $config = $this->getLoggedInUser()->getConfig();
+        $itemsPerPage = $config->getItemsPerPage();
+        $config->setItemsPerPage(1);
+
+        $tag = (new Tag())->setLabel('same date');
+        $entries = [];
+        $ids = [];
+
+        foreach ([1, 2] as $i) {
+            $entry = new Entry($this->getLoggedInUser());
+            $entry->setUrl('http://0.0.0.0/same-date-' . $i);
+            $entry->setCreatedAt(new \DateTime('2020-01-01 10:00:00'));
+            $entry->addTag($tag);
+            $em->persist($entry);
+            $entries[] = $entry;
+        }
+        $em->flush();
+
+        foreach ([1, 2] as $page) {
+            $crawler = $client->request('GET', '/tag/list/' . $tag->getSlug() . '/' . $page);
+            $ids[] = (int) $crawler->filter('[data-test="entry"]')->attr('data-entry-id');
+        }
+
+        $this->assertSame([$entries[1]->getId(), $entries[0]->getId()], $ids);
+
+        $em = $this->getEntityManager();
+        $em->find(\get_class($config), $config->getId())->setItemsPerPage($itemsPerPage);
+        foreach ($ids as $id) {
+            $em->remove($em->find(Entry::class, $id));
+        }
+        $em->remove($em->find(Tag::class, $tag->getId()));
+        $em->flush();
+    }
+
     public function testRenameTagUsingTheFormInsideTagList()
     {
         $newTagLabel = 'rename label';

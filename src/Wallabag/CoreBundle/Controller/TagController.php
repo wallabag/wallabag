@@ -4,7 +4,7 @@ namespace Wallabag\CoreBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Pagerfanta\Adapter\ArrayAdapter;
+use Pagerfanta\Doctrine\ORM\QueryAdapter as DoctrineORMAdapter;
 use Pagerfanta\Exception\OutOfRangeCurrentPageException;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -148,12 +148,12 @@ class TagController extends AbstractController
      */
     public function showEntriesForTagAction(Tag $tag, EntryRepository $entryRepository, PreparePagerForEntries $preparePagerForEntries, $page, Request $request)
     {
-        $entriesByTag = $entryRepository->findAllByTagId(
+        $qb = $entryRepository->getBuilderForTagByUser(
             $this->getUser()->getId(),
             $tag->getId()
         );
 
-        $pagerAdapter = new ArrayAdapter($entriesByTag);
+        $pagerAdapter = new DoctrineORMAdapter($qb->getQuery(), true, false);
 
         $entries = $preparePagerForEntries->prepare($pagerAdapter);
 
