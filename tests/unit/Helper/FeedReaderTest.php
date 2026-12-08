@@ -19,8 +19,8 @@ final class FeedReaderTest extends TestCase
         $url = 'https://8.8.8.8/feed';
         $client = new MockHttpClient(static function ($method, $url, $options) use ($xml): MockResponse {
             self::assertSame('GET', $method);
-            self::assertSame(20.0, $options['timeout']);
-            self::assertSame(20.0, $options['max_duration']);
+            self::assertEqualsWithDelta(20.0, $options['timeout'], \PHP_FLOAT_EPSILON);
+            self::assertEqualsWithDelta(20.0, $options['max_duration'], \PHP_FLOAT_EPSILON);
             self::assertContains('User-Agent: wallabag-test', $options['headers']);
             self::assertArrayNotHasKey('authorization', $options['normalized_headers']);
             self::assertArrayNotHasKey('cookie', $options['normalized_headers']);
@@ -49,7 +49,7 @@ final class FeedReaderTest extends TestCase
 
         self::assertSame('https://8.8.8.8:8443/blog/atom', $result['url']);
         self::assertSame($result['url'], $candidate->getRequestUrl());
-        self::assertSame(20.0, $candidate->getRequestOptions()['max_duration']);
+        self::assertEqualsWithDelta(20.0, $candidate->getRequestOptions()['max_duration'], \PHP_FLOAT_EPSILON);
         self::assertSame(3, $client->getRequestsCount());
     }
 

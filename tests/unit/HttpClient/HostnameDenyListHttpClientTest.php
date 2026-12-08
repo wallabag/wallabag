@@ -502,7 +502,7 @@ final class HostnameDenyListHttpClientTest extends TestCase
             ++$requestCount;
 
             if (1 === $requestCount) {
-                $this->assertSame(1.0, $options['max_duration']);
+                $this->assertEqualsWithDelta(1.0, $options['max_duration'], \PHP_FLOAT_EPSILON);
 
                 return new MockResponse('', [
                     'http_code' => 302,
@@ -511,7 +511,7 @@ final class HostnameDenyListHttpClientTest extends TestCase
                 ]);
             }
 
-            $this->assertSame(0.25, $options['max_duration']);
+            $this->assertEqualsWithDelta(0.25, $options['max_duration'], \PHP_FLOAT_EPSILON);
 
             return new MockResponse('done');
         });
