@@ -111,6 +111,35 @@ abstract class WallabagTestCase extends WebTestCase
         return $this->getLoggedInUser()->getId();
     }
 
+    protected function getClientWithReducedImporters()
+    {
+        static::ensureKernelShutdown();
+
+        $kernelClass = static::$class;
+        $serverDisabledImporters = $_SERVER['WALLABAG_DISABLED_IMPORTERS'] ?? null;
+        $envDisabledImporters = $_ENV['WALLABAG_DISABLED_IMPORTERS'] ?? null;
+        static::$class = ReducedImportersKernel::class;
+        $_SERVER['WALLABAG_DISABLED_IMPORTERS'] = $_ENV['WALLABAG_DISABLED_IMPORTERS'] = 'pinboard, delicious ,pocket_csv';
+
+        try {
+            return $this->getNewClient();
+        } finally {
+            static::$class = $kernelClass;
+
+            if (null === $serverDisabledImporters) {
+                unset($_SERVER['WALLABAG_DISABLED_IMPORTERS']);
+            } else {
+                $_SERVER['WALLABAG_DISABLED_IMPORTERS'] = $serverDisabledImporters;
+            }
+
+            if (null === $envDisabledImporters) {
+                unset($_ENV['WALLABAG_DISABLED_IMPORTERS']);
+            } else {
+                $_ENV['WALLABAG_DISABLED_IMPORTERS'] = $envDisabledImporters;
+            }
+        }
+    }
+
     /**
      * Check if Redis is installed.
      * If not, mark test as skip.
