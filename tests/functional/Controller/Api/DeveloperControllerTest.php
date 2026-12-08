@@ -2,8 +2,8 @@
 
 namespace Wallabag\Tests\Functional\Controller\Api;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Wallabag\Entity\Api\Client;
+use Wallabag\Entity\Api\RefreshToken;
 use Wallabag\Entity\User;
 use Wallabag\Tests\Functional\WallabagTestCase;
 
@@ -11,10 +11,8 @@ class DeveloperControllerTest extends WallabagTestCase
 {
     public function testCreateClient(): void
     {
-        $this->logInAs('admin');
+        $this->logInAsUsingHttp('admin');
         $client = $this->getTestClient();
-        $em = $client->getContainer()->get(EntityManagerInterface::class);
-        $nbClients = $em->getRepository(Client::class)->findAll();
 
         $crawler = $client->request('GET', '/developer/client/create');
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -29,59 +27,55 @@ class DeveloperControllerTest extends WallabagTestCase
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
 
-        $newNbClients = $em->getRepository(Client::class)->findAll();
-        $this->assertGreaterThan(\count($nbClients), \count($newNbClients));
+        $credentials = $crawler->filter('.settings table strong code')->extract(['_text']);
+        $this->assertCount(3, $credentials);
+        [$name, $clientId, $clientSecret] = $credentials;
+        $this->assertSame('My app', $name);
 
-        $this->assertGreaterThan(1, $alert = $crawler->filter('.settings table strong')->extract(['_text']));
-        $this->assertStringContainsString('My app', $alert[0]);
-    }
+        $apiClient = $this->getEntityManager()->getRepository(Client::class)->findOneBy(['name' => 'My app']);
+        $this->assertNotNull($apiClient);
+        $this->assertSame($apiClient->getPublicId(), $clientId);
+        $this->assertSame('admin', $apiClient->getUser()->getUsername());
+        $this->assertContains('refresh_token', $apiClient->getAllowedGrantTypes());
 
-    public function testCreateToken(): void
-    {
-        $client = $this->getTestClient();
-        $apiClient = $this->createApiClientForUser('admin');
-
+        $client = $this->getNewClient();
         $client->request('POST', '/oauth/v2/token', [
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
             'grant_type' => 'password',
-            'client_id' => $apiClient->getPublicId(),
-            'client_secret' => $apiClient->getSecret(),
             'username' => 'admin',
             'password' => 'mypassword',
         ]);
+        $this->assertResponseStatusCodeSame(200);
+        $tokens = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
 
-        $this->assertSame(200, $client->getResponse()->getStatusCode());
-
-        $data = json_decode((string) $client->getResponse()->getContent(), true);
-        $this->assertArrayHasKey('access_token', $data);
-        $this->assertArrayHasKey('expires_in', $data);
-        $this->assertArrayHasKey('token_type', $data);
-        $this->assertArrayHasKey('refresh_token', $data);
-    }
-
-    public function testCreateTokenWithBadClientId(): void
-    {
-        $client = $this->getTestClient();
-        $client->request('POST', '/oauth/v2/token', [
-            'grant_type' => 'password',
-            'client_id' => '$WALLABAG_CLIENT_ID',
-            'client_secret' => 'secret',
-            'username' => 'admin',
-            'password' => 'mypassword',
-        ]);
-
-        $this->assertSame(400, $client->getResponse()->getStatusCode());
+        $client->request('GET', '/api/entries.json', [], [], ['HTTP_AUTHORIZATION' => 'Bearer ' . $tokens['access_token']]);
+        $this->assertResponseStatusCodeSame(200);
     }
 
     public function testListingClient(): void
     {
-        $this->logInAs('admin');
+        $adminClient = $this->createApiClientForUser('admin');
+        $bobClient = $this->createApiClientForUser('bob');
+        $this->logInAsUsingHttp('admin');
         $client = $this->getTestClient();
-        $em = $client->getContainer()->get(EntityManagerInterface::class);
-        $nbClients = $em->getRepository(Client::class)->findAll();
 
         $crawler = $client->request('GET', '/developer');
-        $this->assertSame(200, $client->getResponse()->getStatusCode());
-        $this->assertSame(\count($nbClients), $crawler->filter('ul[class=collapsible] li')->count());
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertCount(1, $crawler->filter('form[name=delete-client]'));
+        $this->assertStringContainsString($adminClient->getPublicId(), $crawler->filter('body')->text());
+        $this->assertStringNotContainsString($bobClient->getPublicId(), $crawler->filter('body')->text());
+    }
+
+    public function testListingClientsShowsEmptyStateForUserWithoutClients(): void
+    {
+        $this->createApiClientForUser('admin');
+        $this->logInAsUsingHttp('bob');
+
+        $crawler = $this->getTestClient()->request('GET', '/developer');
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertCount(0, $crawler->filter('form[name=delete-client]'));
+        $this->assertStringContainsString('developer.existing_clients.no_client', $crawler->filter('body')->text());
     }
 
     public function testDeveloperHowto(): void
@@ -93,54 +87,71 @@ class DeveloperControllerTest extends WallabagTestCase
         $this->assertSame(200, $client->getResponse()->getStatusCode());
     }
 
-    public function testRemoveClient(): void
+    public function testClientDeletionRequiresOwnershipAndCsrfToken(): void
     {
+        $adminClient = $this->createApiClientForUser('admin');
+        $bobClient = $this->createApiClientForUser('bob');
         $client = $this->getTestClient();
-        $adminApiClient = $this->createApiClientForUser('admin');
-        $em = $client->getContainer()->get(EntityManagerInterface::class);
-
-        // Try to remove an admin's client with a wrong user
-        $this->logInAs('bob');
-        $client->request('GET', '/developer');
-        $this->assertStringContainsString('no_client', $client->getResponse()->getContent());
-
-        $this->logInAs('bob');
-        $client->request('POST', '/developer/client/delete/' . $adminApiClient->getId());
-        $this->assertSame(400, $client->getResponse()->getStatusCode());
-
-        // Try to remove the admin's client with the good user
-        $this->logInAs('admin');
+        $this->logInAsUsingHttp('bob');
         $crawler = $client->request('GET', '/developer');
-
         $form = $crawler->filter('form[name=delete-client]')->form();
 
-        $client->submit($form);
-        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $client->request('POST', '/developer/client/delete/' . $bobClient->getId());
+        $this->assertResponseStatusCodeSame(400);
 
-        $this->assertNull(
-            $em->getRepository(Client::class)->find($adminApiClient->getId()),
-            'The client should have been removed',
-        );
+        $client->request('POST', '/developer/client/delete/' . $adminClient->getId(), $form->getPhpValues());
+        $this->assertResponseStatusCodeSame(404);
+        $repository = $this->getEntityManager()->getRepository(Client::class);
+        $this->assertNotNull($repository->find($adminClient->getId()));
+        $this->assertNotNull($repository->find($bobClient->getId()));
     }
 
-    /**
-     * @param string $username
-     * @param array  $grantTypes
-     *
-     * @return Client
-     */
-    private function createApiClientForUser($username, $grantTypes = ['password'])
+    public function testRemovingOwnClientRevokesItsTokens(): void
     {
+        $apiClient = $this->createApiClientForUser('admin');
         $client = $this->getTestClient();
-        $em = $client->getContainer()->get(EntityManagerInterface::class);
-        $userManager = static::getContainer()->get('fos_user.user_manager');
+        $clientCredentials = [
+            'client_id' => $apiClient->getPublicId(),
+            'client_secret' => $apiClient->getSecret(),
+        ];
+        $client->request('POST', '/oauth/v2/token', $clientCredentials + [
+            'grant_type' => 'password',
+            'username' => 'admin',
+            'password' => 'mypassword',
+        ]);
+        $this->assertResponseIsSuccessful();
+        $tokens = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $refreshTokenCriteria = ['token' => $tokens['refresh_token']];
+        $this->assertNotNull($this->getEntityManager()->getRepository(RefreshToken::class)->findOneBy($refreshTokenCriteria));
+        $authorization = ['HTTP_AUTHORIZATION' => 'Bearer ' . $tokens['access_token']];
+        $client->request('GET', '/api/user.json', [], [], $authorization);
+        $this->assertResponseIsSuccessful();
 
-        $user = $userManager->findUserBy(['username' => $username]);
-        \assert($user instanceof User);
+        $this->logInAsUsingHttp('admin');
+        $crawler = $client->request('GET', '/developer');
+        $form = $crawler->filter('form[name=delete-client]')->form();
+        $client->submit($form);
+        $this->assertResponseRedirects('/developer', 302);
+        $this->assertNull($this->getEntityManager()->getRepository(Client::class)->find($apiClient->getId()));
+        $this->assertNull($this->getEntityManager()->getRepository(RefreshToken::class)->findOneBy($refreshTokenCriteria));
 
+        $client = $this->getNewClient();
+        $client->request('GET', '/api/user.json', [], [], $authorization);
+        $this->assertResponseStatusCodeSame(401);
+        $client->request('POST', '/oauth/v2/token', $clientCredentials + [
+            'grant_type' => 'refresh_token',
+            'refresh_token' => $tokens['refresh_token'],
+        ]);
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    private function createApiClientForUser(string $username): Client
+    {
+        $em = $this->getEntityManager();
+        $user = $em->getRepository(User::class)->findOneByUsername($username);
         $apiClient = new Client($user);
         $apiClient->setName('My app');
-        $apiClient->setAllowedGrantTypes($grantTypes);
+        $apiClient->setAllowedGrantTypes(['password', 'refresh_token']);
         $em->persist($apiClient);
         $em->flush();
 

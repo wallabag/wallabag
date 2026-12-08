@@ -158,7 +158,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     private $googleAuthenticator = false;
 
     /**
-     * @var array
+     * @var array|null
      */
     #[ORM\Column(type: 'json', nullable: true)]
     private $backupCodes;
@@ -389,7 +389,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
      */
     private function findBackupCode(string $code)
     {
-        foreach ($this->backupCodes as $key => $backupCode) {
+        foreach ($this->backupCodes ?? [] as $key => $backupCode) {
             // backup code are hashed using `password_hash`
             // see ConfigController->otpAppAction
             if (password_verify($code, (string) $backupCode)) {

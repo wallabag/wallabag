@@ -193,6 +193,7 @@
         "phpunit/phpunit": "^9.6.39",
         "rector/rector": "^1.2.10",
         "shipmonk/composer-dependency-analyser": "^1.8.4",
+        "spomky-labs/otphp": "^10.0.3",
         "symfony/css-selector": "^5.4.45",
         "symfony/debug-bundle": "^5.4.45",
         "symfony/maker-bundle": "^1.50",
