@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Improvements
+
+* Add weak ETags, conditional requests and lightweight HEAD requests to single-entry EPUB API exports.
+
 ## [2.7.0-alpha.2](https://github.com/wallabag/wallabag/tree/2.7.0-alpha.2)
 [Full Changelog](https://github.com/wallabag/wallabag/compare/2.7.0-alpha.1...2.7.0-alpha.2)
 

@@ -178,6 +178,43 @@ cURL example:
 curl --request DELETE "https://localhost:8000/api/entries/1.html?access_token=ZGJmNTA2MDdmYTdmNWFiZjcxOWY3MWYyYzkyZDdlNWIzOTU4NWY3NTU1MDFjOTdhMTk2MGI3YjY1ZmI2NzM5MA"
 ```
 
+## Conditional EPUB exports
+
+The single-entry EPUB API endpoint (`/api/entries/{id}/export.epub`) returns
+an `ETag` response header. It is a weak validator (prefixed with `W/`) of the
+saved article content and export metadata, not a checksum of the EPUB file.
+The generated EPUB contains timestamps, and images may change independently
+of the article, so identical tags do not guarantee identical EPUB bytes.
+
+To check the current tag without generating or downloading the EPUB:
+
+```bash
+curl -sSI -H "Authorization: Bearer $TOKEN" \
+  "$WALLABAG/api/entries/123/export.epub"
+```
+
+A `HEAD` response contains the current `ETag` and no body. The server omits
+`Content-Length` on this fast path because the file has not been generated.
+
+When downloading an EPUB, save the complete `ETag` value (including `W/`
+and quotes). For subsequent requests send it in `If-None-Match`:
+
+```bash
+curl -i -H "Authorization: Bearer $TOKEN" \
+  -H 'If-None-Match: W/"saved-tag"' \
+  "$WALLABAG/api/entries/123/export.epub"
+```
+
+Replace the example tag with the actual saved value. If the tag matches,
+the server returns `304 Not Modified` without generating the EPUB. Otherwise
+it returns `200 OK`, the current tag, the EPUB body, and its `Content-Length`
+in bytes. The same conditional behavior applies to HEAD.
+
+Responses remain private and require revalidation (`Cache-Control: private,
+no-cache`). These validators follow [RFC 9110, section 8.8.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.8.3)
+and [section 13.1.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2).
+This behavior is specific to the single-entry EPUB REST API endpoint.
+
 ## Other methods
 
 We didn't write examples for each API method.

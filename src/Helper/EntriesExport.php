@@ -8,6 +8,7 @@ use JMS\Serializer\SerializerBuilder;
 use League\HTMLToMarkdown\HtmlConverter;
 use PHPePub\Core\EPub;
 use PHPePub\Core\Structure\OPF\DublinCore;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -141,6 +142,50 @@ class EntriesExport
         throw new \InvalidArgumentException(\sprintf('The format "%s" is not yet supported.', $format));
     }
 
+    /**
+     * Validate the saved article revision, not the generated ZIP bytes. EPUB
+     * timestamps and downloaded images can differ between exports of the same
+     * article. HEAD and matching If-None-Match requests need not build the EPUB.
+     */
+    public function exportEntryEpub(Entry $entry, Request $request): Response
+    {
+        $this->setEntries($entry)->updateTitle('entry')->updateAuthor('entry');
+
+        $etag = hash('sha256', serialize([
+            'wallabag-epub-v1',
+            $this->wallabagUrl,
+            $request->getLocale(),
+            $entry->getId(),
+            $entry->getUserId(),
+            $entry->getTitle(),
+            $entry->getUrl(),
+            $entry->getContent(),
+            $entry->getLanguage(),
+            $entry->getDomainName(),
+            $entry->getPublishedBy(),
+            $entry->getPublishedAt()?->format('Y-m-d'),
+            $entry->getCreatedAt()->format('Y-m-d'),
+            $entry->getUserReadingTime(),
+            $entry->getTagsLabel(),
+            $entry->getPreviewPicture(),
+        ]));
+
+        $response = new Response('', Response::HTTP_OK, $this->getEpubHeaders());
+        $response->headers->set('Cache-Control', 'private, no-cache');
+        $response->setEtag($etag, true);
+
+        if ($response->isNotModified($request) || $request->isMethod('HEAD')) {
+            return $response;
+        }
+
+        $content = $this->produceEpub()->getContent();
+        \assert(\is_string($content));
+        $response->setContent($content);
+        $response->headers->set('Content-Length', (string) \strlen($content));
+
+        return $response;
+    }
+
     public function exportJsonData()
     {
         return $this->prepareSerializingContent('json');
@@ -267,13 +312,21 @@ class EntriesExport
         return new Response(
             $book->getBook(),
             200,
-            [
-                'Content-Description' => 'File Transfer',
-                'Content-type' => 'application/epub+zip',
-                'Content-Disposition' => 'attachment; filename="' . $this->getSanitizedFilename() . '.epub"',
-                'Content-Transfer-Encoding' => 'binary',
-            ],
+            $this->getEpubHeaders(),
         );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getEpubHeaders(): array
+    {
+        return [
+            'Content-Description' => 'File Transfer',
+            'Content-type' => 'application/epub+zip',
+            'Content-Disposition' => 'attachment; filename="' . $this->getSanitizedFilename() . '.epub"',
+            'Content-Transfer-Encoding' => 'binary',
+        ];
     }
 
     /**
