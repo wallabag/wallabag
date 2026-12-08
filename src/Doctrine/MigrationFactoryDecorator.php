@@ -8,13 +8,13 @@ use Doctrine\Migrations\Version\MigrationFactory;
 /**
  * Decorates the migration factory to pass some additional information to the migration instances.
  */
-class MigrationFactoryDecorator implements MigrationFactory
+readonly class MigrationFactoryDecorator implements MigrationFactory
 {
     public function __construct(
-        private readonly MigrationFactory $migrationFactory,
-        private readonly string $tablePrefix,
-        private readonly array $defaultIgnoreOriginInstanceRules,
-        private readonly string $fetchingErrorMessage,
+        private MigrationFactory $migrationFactory,
+        private string $tablePrefix,
+        private array $defaultIgnoreOriginInstanceRules,
+        private string $fetchingErrorMessage,
     ) {
     }
 

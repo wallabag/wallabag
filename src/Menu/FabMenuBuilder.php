@@ -8,11 +8,11 @@ use Knp\Menu\ItemInterface;
 use Knp\Menu\Provider\MenuProviderInterface;
 use Wallabag\Entity\Entry;
 
-class FabMenuBuilder
+readonly class FabMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly MenuProviderInterface $menus,
+        private FactoryInterface $factory,
+        private MenuProviderInterface $menus,
     ) {
     }
 

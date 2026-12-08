@@ -14,17 +14,17 @@ use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\FeedItemRepository;
 use Wallabag\Repository\TagRepository;
 
-class MainMenuBuilder
+readonly class MainMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly TokenStorageInterface $tokenStorage,
-        private readonly EntryRepository $entryRepository,
-        private readonly AnnotationRepository $annotationRepository,
-        private readonly TagRepository $tagRepository,
-        private readonly int $lifeTime,
-        private readonly FeedItemRepository $feedItemRepository,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private TokenStorageInterface $tokenStorage,
+        private EntryRepository $entryRepository,
+        private AnnotationRepository $annotationRepository,
+        private TagRepository $tagRepository,
+        private int $lifeTime,
+        private FeedItemRepository $feedItemRepository,
     ) {
     }
 

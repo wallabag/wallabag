@@ -10,13 +10,13 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
 use Wallabag\Helper\EntriesList;
 
-class EntryShareMenuBuilder
+readonly class EntryShareMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
-        private readonly EntriesList $entriesList,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
+        private EntriesList $entriesList,
     ) {
     }
 

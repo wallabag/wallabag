@@ -7,16 +7,16 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-class UpdateChecker
+readonly class UpdateChecker
 {
     public const RELEASES_URL = 'https://wallabag.org/releases.json';
 
     public function __construct(
-        private readonly HttpClientInterface $httpClient,
-        private readonly CacheInterface $cache,
-        private readonly LoggerInterface $logger,
-        private readonly string $currentVersion,
-        private readonly bool $enabled,
+        private HttpClientInterface $httpClient,
+        private CacheInterface $cache,
+        private LoggerInterface $logger,
+        private string $currentVersion,
+        private bool $enabled,
     ) {
     }
 

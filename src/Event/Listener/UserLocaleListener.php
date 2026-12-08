@@ -14,10 +14,10 @@ use Wallabag\Entity\User;
  *
  * @see http://symfony.com/doc/master/cookbook/session/locale_sticky_session.html
  */
-class UserLocaleListener
+readonly class UserLocaleListener
 {
     public function __construct(
-        private readonly SessionInterface $session,
+        private SessionInterface $session,
     ) {
     }
 

@@ -19,10 +19,10 @@ use Wallabag\Entity\User;
  *
  * @see https://www.sqlite.org/foreignkeys.html#fk_enable
  */
-class SQLiteCascadeDeleteSubscriber implements EventSubscriber
+readonly class SQLiteCascadeDeleteSubscriber implements EventSubscriber
 {
     public function __construct(
-        private readonly ManagerRegistry $doctrine,
+        private ManagerRegistry $doctrine,
     ) {
     }
 
