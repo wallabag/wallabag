@@ -406,11 +406,11 @@ class EntryController extends AbstractController
      */
     #[Route(path: '/view/{id}', name: 'view', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted('VIEW', subject: 'entry')]
-    public function viewAction(Entry $entry)
+    public function viewAction(Request $request, Entry $entry)
     {
         return $this->render(
             'Entry/entry.html.twig',
-            ['entry' => $entry],
+            ['entry' => $entry, 'list' => EntriesList::fromRequest($request)],
         );
     }
 

@@ -25,7 +25,7 @@
             <h1>
                 <span{% if entry.language is defined and entry.language is not null %} lang="{{ entry.getHTMLLanguage() }}"{% endif %}>{{ entry.title|striptags|default('entry.default_title'|trans)|raw }}</span>
                 {% if is_granted('EDIT', entry) %}
-                    <a class="title-edit" href="{{ path('edit', {'id': entry.id, list: app.request.query.get('list')}) }}" title="{{ 'entry.view.edit_title'|trans }}"><i class="material-icons grey-text">create</i></a>
+                    <a class="title-edit" href="{{ path('edit', {'id': entry.id, list: list}) }}" title="{{ 'entry.view.edit_title'|trans }}"><i class="material-icons grey-text">create</i></a>
                 {% endif %}
             </h1>
         </header>
@@ -79,7 +79,7 @@
 
             {% if is_granted('TAG', entry) %}
                 <div class="input-field hidden" data-controller="add-tag" data-action="leftbar:toggleAddTagForm@window->add-tag#toggle">
-                    {{ render(controller('Wallabag\\Controller\\TagController::addTagFormAction', {'id': entry.id, list: app.request.query.get('list')})) }}
+                    {{ render(controller('Wallabag\\Controller\\TagController::addTagFormAction', {'id': entry.id}, {list: list})) }}
                 </div>
             {% endif %}
 

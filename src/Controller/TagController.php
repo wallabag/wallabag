@@ -80,6 +80,7 @@ class TagController extends AbstractController
         return $this->render('Tag/new_form.html.twig', [
             'form' => $form->createView(),
             'entry' => $entry,
+            'list' => EntriesList::fromRequest($request),
         ]);
     }
 
@@ -99,13 +100,19 @@ class TagController extends AbstractController
         $entry->removeTag($tag);
         $this->entityManager->flush();
 
+        $redirect = $request->query->get('redirect');
+
         // remove orphan tag in case no entries are associated to it
         if (0 === \count($tag->getEntries()) && $this->security->isGranted('DELETE', $tag)) {
+            $tagEntriesPath = $this->generateUrl('tag_entries', ['slug' => $tag->getSlug()]);
+
             $this->entityManager->remove($tag);
             $this->entityManager->flush();
+
+            $redirect = $this->forgetDeletedTagList($request, $redirect, $tagEntriesPath);
         }
 
-        $redirectUrl = $this->redirectHelper->to($request->query->get('redirect'), true);
+        $redirectUrl = $this->redirectHelper->to($redirect, true);
 
         return $this->redirect($redirectUrl);
     }
@@ -306,5 +313,35 @@ class TagController extends AbstractController
         $redirectUrl = $this->redirectHelper->to($request->query->get('redirect'), true);
 
         return $this->redirect($redirectUrl);
+    }
+
+    private function forgetDeletedTagList(Request $request, ?string $redirect, string $tagEntriesPath): ?string
+    {
+        $session = $request->getSession();
+
+        if ($this->isDeletedTagList($session->get(EntryController::LAST_ENTRIES_LIST_SESSION_KEY), $tagEntriesPath)) {
+            $session->set(EntryController::LAST_ENTRIES_LIST_SESSION_KEY, $this->generateUrl('tag'));
+        }
+
+        if (null === $redirect) {
+            return null;
+        }
+
+        parse_str((string) parse_url($redirect, \PHP_URL_QUERY), $query);
+
+        if (!$this->isDeletedTagList($query[EntriesList::QUERY_PARAMETER] ?? null, $tagEntriesPath)) {
+            return $redirect;
+        }
+
+        $query[EntriesList::QUERY_PARAMETER] = $this->generateUrl('tag');
+
+        return strtok($redirect, '?') . '?' . http_build_query($query);
+    }
+
+    private function isDeletedTagList(mixed $list, string $tagEntriesPath): bool
+    {
+        $path = parse_url((string) EntriesList::sanitize($list), \PHP_URL_PATH);
+
+        return $path === $tagEntriesPath || str_starts_with((string) $path, $tagEntriesPath . '/');
     }
 }

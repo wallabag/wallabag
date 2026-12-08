@@ -909,6 +909,58 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertSame('/starred/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
     }
 
+    public function testBackButtonIgnoresANonScalarList(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entryId = $this->getLoggedInUser()->getEntries()->first()->getId();
+        $crawler = $client->request('GET', '/view/' . $entryId . '?list[]=/archive/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/edit/' . $entryId, $crawler->filter('a.title-edit')->attr('href'));
+        $this->assertSame('/new-tag/' . $entryId, $crawler->filter('form[name=tag]')->attr('action'));
+    }
+
+    public function testTagFormKeepsTheListWhenItIsRenderedAgain(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entryId = $this->getLoggedInUser()->getEntries()->first()->getId();
+        $crawler = $client->request('POST', '/new-tag/' . $entryId . '?list=/archive/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/new-tag/' . $entryId . '?list=/archive/list', $crawler->filter('form[name=tag]')->attr('action'));
+    }
+
+    public function testBackButtonFallsBackToTheTagsWhenTheListTagIsDeleted(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $tag = (new Tag())->setLabel('lonely back button tag');
+        $entry = new Entry($em->getRepository(User::class)->findOneByUserName('admin'));
+        $entry->setUrl('http://1.1.1.1/lonely-back-button-tag');
+        $entry->addTag($tag);
+        $em->persist($entry);
+        $em->flush();
+
+        $tagList = '/tag/list/' . $tag->getSlug();
+        $client->request('GET', $tagList);
+        $crawler = $client->request('GET', '/view/' . $entry->getId() . '?list=' . $tagList);
+
+        $client->submit($crawler->filter('form[action^="/remove-tag/' . $entry->getId() . '/' . $tag->getId() . '"]')->form());
+        $crawler = $client->followRedirect();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('/tag/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
+
+        $crawler = $client->request('GET', '/view/' . $entry->getId());
+        $this->assertSame('/tag/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
+    }
+
     public function testViewDoesNotMountControllersFromEntryContent(): void
     {
         $this->logInAs('admin');
