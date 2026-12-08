@@ -569,4 +569,32 @@ class TagControllerTest extends WallabagCoreTestCase
 
         $this->assertCount(1, $tag);
     }
+
+    public function testRemoveTagOnlyDeletesTheJoinRowsOfTheUser()
+    {
+        $this->logInAs('admin');
+        $this->getTestClient();
+        $em = $this->getEntityManager();
+
+        $tag = (new Tag())->setLabel('removed with one query');
+        $bob = $em->getRepository(User::class)->findOneByUserName('bob');
+        $entryIds = [];
+
+        foreach ([$this->getLoggedInUser(), $bob] as $key => $user) {
+            $entry = new Entry($user);
+            $entry->setUrl('http://0.0.0.0/remove-tag-' . $key);
+            $entry->addTag($tag);
+            $em->persist($entry);
+            $em->flush();
+            $entryIds[] = $entry->getId();
+        }
+        $em->clear();
+
+        $repository = $em->getRepository(Entry::class);
+        $repository->removeTag($this->getLoggedInUserId(), $em->find(Tag::class, $tag->getId()));
+
+        $this->assertArrayNotHasKey(Entry::class, $em->getUnitOfWork()->getIdentityMap());
+        $this->assertEmpty($repository->find($entryIds[0])->getTags());
+        $this->assertCount(1, $repository->find($entryIds[1])->getTags());
+    }
 }
