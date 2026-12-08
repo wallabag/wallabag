@@ -180,8 +180,13 @@ curl --request DELETE "https://localhost:8000/api/entries/1.html?access_token=ZG
 
 ## Conditional EPUB exports
 
-The single-entry EPUB API endpoint (`/api/entries/{id}/export.epub`) returns
-an `ETag` response header. It is a weak validator (prefixed with `W/`) of the
+Single-entry EPUB exports return an `ETag` response header from:
+
+- REST API: `/api/entries/{id}/export.epub`
+- Web export: `/export/{id}.epub`
+- OPDS acquisition: `/opds/{username}/{token}/entries/{id}.epub`
+
+It is a weak validator (prefixed with `W/`) of the
 saved article content and export metadata, not a checksum of the EPUB file.
 The generated EPUB contains timestamps, and images may change independently
 of the article, so identical tags do not guarantee identical EPUB bytes.
@@ -213,7 +218,10 @@ in bytes. The same conditional behavior applies to HEAD.
 Responses remain private and require revalidation (`Cache-Control: private,
 no-cache`). These validators follow [RFC 9110, section 8.8.3](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.8.3)
 and [section 13.1.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2).
-This behavior is specific to the single-entry EPUB REST API endpoint.
+The examples use the REST API; web exports require an authenticated session
+and OPDS acquisition requires a valid feed token and entry ownership. The
+behavior is limited to single-entry EPUB exports, not collection exports or
+other formats.
 
 ## Other methods
 
