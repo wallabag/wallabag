@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Validator\Constraints\Url;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Wallabag\CoreBundle\Entity\Entry;
 use Wallabag\CoreBundle\Entity\Tag;
 use Wallabag\CoreBundle\Event\EntryDeletedEvent;
@@ -702,6 +704,10 @@ class EntryRestController extends WallabagRestController
      *     @OA\Response(
      *         response="200",
      *         description="Returned when successful"
+     *     ),
+     *     @OA\Response(
+     *         response="400",
+     *         description="Returned when the url parameter is missing or invalid"
      *     )
      * )
      *
@@ -709,11 +715,19 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    public function postEntriesAction(Request $request, EntryRepository $entryRepository, ContentProxy $contentProxy, LoggerInterface $logger, TagsAssigner $tagsAssigner, EventDispatcherInterface $eventDispatcher)
+    public function postEntriesAction(Request $request, EntryRepository $entryRepository, ContentProxy $contentProxy, LoggerInterface $logger, TagsAssigner $tagsAssigner, EventDispatcherInterface $eventDispatcher, ValidatorInterface $validator)
     {
         $this->validateAuthentication();
 
         $url = $request->request->get('url');
+
+        if (!\is_string($url) || '' === trim($url)) {
+            throw new BadRequestHttpException('The "url" parameter is required.');
+        }
+
+        if (\count($validator->validate($url, new Url(['protocols' => ['http', 'https']]))) > 0) {
+            throw new BadRequestHttpException('The "url" parameter is not a valid URL.');
+        }
 
         $entry = $entryRepository->findByUrlAndUserId(
             $url,
