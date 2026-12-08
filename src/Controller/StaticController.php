@@ -3,6 +3,7 @@
 namespace Wallabag\Controller;
 
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
 class StaticController extends AbstractController
@@ -41,10 +42,13 @@ class StaticController extends AbstractController
 
     #[Route(path: '/quickstart', name: 'quickstart', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function quickstartAction()
+    public function quickstartAction(Request $request)
     {
         return $this->render(
             'Static/quickstart.html.twig',
+            [
+                'importers' => $request->attributes->get('quickstart_importers', []),
+            ],
         );
     }
 }
