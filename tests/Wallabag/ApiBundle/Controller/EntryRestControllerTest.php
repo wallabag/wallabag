@@ -547,6 +547,29 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertTrue($content['is_public'], 'A public link has been generated for that entry');
     }
 
+    public function dataForPostEntryWithInvalidUrl()
+    {
+        return [
+            'missing url' => [[]],
+            'empty url' => [['url' => '']],
+            'blank url' => [['url' => '   ']],
+            'url as a list' => [['url' => ['https://www.wallabag.org']]],
+            'text that is not a url' => [['url' => 'not a URL']],
+            'unsupported scheme' => [['url' => 'ftp://example.com/file']],
+            'url without scheme' => [['url' => 'example.com/article']],
+        ];
+    }
+
+    /**
+     * @dataProvider dataForPostEntryWithInvalidUrl
+     */
+    public function testPostEntryWithInvalidUrl(array $parameters)
+    {
+        $this->client->request('POST', '/api/entries.json', $parameters);
+
+        $this->assertSame(400, $this->client->getResponse()->getStatusCode());
+    }
+
     public function testPostSameEntry()
     {
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
