@@ -246,10 +246,8 @@ class EntryRepository extends ServiceEntityRepository
      * Retrieve the number of untagged entries for a user.
      *
      * @param int $userId
-     *
-     * @return int
      */
-    public function countUntaggedEntriesByUser($userId)
+    public function countUntaggedEntriesByUser($userId): int
     {
         return (int) $this->getRawBuilderForUntaggedByUser($userId)
             ->select('count(e.id)')
@@ -598,10 +596,8 @@ class EntryRepository extends ServiceEntityRepository
      * Count all entries for a user.
      *
      * @param int $userId
-     *
-     * @return int
      */
-    public function countAllEntriesByUser($userId)
+    public function countAllEntriesByUser($userId): int
     {
         $qb = $this->createQueryBuilder('e')
             ->select('count(e)')
