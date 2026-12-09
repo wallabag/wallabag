@@ -87,7 +87,7 @@ class EntryController extends AbstractController
             if (isset($values['tags'])) {
                 $labels = array_filter(
                     explode(',', (string) $values['tags']),
-                    static function ($v) {
+                    static function ($v): bool {
                         $v = trim($v);
 
                         return '' !== $v;

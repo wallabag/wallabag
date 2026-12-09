@@ -98,7 +98,7 @@ final class InstapaperImportTest extends TestCase
         $this->tagsAssigner
             ->expects($this->exactly(3))
             ->method('assignTagsToEntry')
-            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags) {
+            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags): array {
                 $assignedTags[] = $tags;
 
                 return [];

@@ -30,7 +30,7 @@ TWIG;
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects($this->once())
             ->method('send')
-            ->with($this->callback(function ($email) {
+            ->with($this->callback(function ($email): bool {
                 $this->assertSame('subject', $email->getSubject());
                 $this->assertSame('text body http://0.0.0.0/support', $email->getTextBody());
                 $this->assertSame('html body 666666', $email->getHtmlBody());
