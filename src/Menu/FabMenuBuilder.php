@@ -16,6 +16,9 @@ readonly class FabMenuBuilder
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_fab')]
     public function createMenu(array $options): ItemInterface
     {
