@@ -372,7 +372,7 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('is_archived')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function is_Archived()
+    public function is_Archived(): int
     {
         return (int) $this->isArchived();
     }
@@ -409,7 +409,7 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('is_starred')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function is_Starred()
+    public function is_Starred(): int
     {
         return (int) $this->isStarred();
     }
