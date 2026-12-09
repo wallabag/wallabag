@@ -159,7 +159,7 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
         $entry = new Entry($em->getReference(User::class, $this->getUserId()));
         $entry->setUrl('https://example.org/new-article?case=' . uniqid());
-        $this->mockExtraction('POST', static function (Entry $fetchedEntry) {
+        $this->mockExtraction('POST', static function (Entry $fetchedEntry): void {
             $fetchedEntry->setTitle('Fetched title');
             $fetchedEntry->setContent('Fetched content');
             $fetchedEntry->setReadingTime(5);
