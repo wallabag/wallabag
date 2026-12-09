@@ -37,7 +37,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         $logger->pushHandler($this->handler);
 
         $validator = $this->createMock(ValidatorInterface::class);
-        $validator->method('validate')->willReturnCallback(static function ($rule) {
+        $validator->method('validate')->willReturnCallback(static function ($rule): ConstraintViolationList {
             if ('invalid rule' !== $rule->getRule()) {
                 return new ConstraintViolationList();
             }

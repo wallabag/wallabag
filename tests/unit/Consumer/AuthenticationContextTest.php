@@ -36,7 +36,7 @@ final class AuthenticationContextTest extends TestCase
         $browser->getCookieJar()->set(new Cookie('session', 'old-user', null, '/', 'example.org'));
         $credentials = $this->createMock(SiteCredentialRepository::class);
         $credentials->expects(self::exactly(3))->method('findOneByHostsAndUser')
-            ->willReturnCallback(static function ($hosts, $id) {
+            ->willReturnCallback(static function ($hosts, $id): array {
                 return ['username' => 'subscriber-' . $id, 'password' => 'test-only'];
             });
         $config = $this->createMock(ConfigBuilder::class);
@@ -49,7 +49,7 @@ final class AuthenticationContextTest extends TestCase
         $import->method('validateEntry')->willReturn(true);
         // The session is kept for the next message of the same user only.
         $expectedCookies = [0, 1, 0];
-        $import->method('parseEntry')->willReturnCallback(static function ($entry) use ($builder, $users, $browser, &$expectedCookies) {
+        $import->method('parseEntry')->willReturnCallback(static function ($entry) use ($builder, $users, $browser, &$expectedCookies): Entry {
             self::assertCount(array_shift($expectedCookies), $browser->getCookieJar()->all());
             $site = $builder->buildForHost('example.org');
             self::assertNotFalse($site);
@@ -104,7 +104,7 @@ final class AuthenticationContextTest extends TestCase
         $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
-        $import->method('validateEntry')->willReturnCallback(static function () use ($user, $storage) {
+        $import->method('validateEntry')->willReturnCallback(static function () use ($user, $storage): bool {
             self::assertSame($user, $storage->getToken()->getUser());
 
             return false;
@@ -128,7 +128,7 @@ final class AuthenticationContextTest extends TestCase
         $repository->method('find')->willReturn($user);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
         $import->method('validateEntry')->willReturn(true);
-        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage) {
+        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage): Entry {
             self::assertSame($user, $storage->getToken()->getUser());
 
             return new Entry($user);

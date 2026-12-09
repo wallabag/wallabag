@@ -60,7 +60,7 @@ readonly class AuthenticatorProvider implements ExpressionFunctionProviderInterf
             static function (): void {
                 throw new \Exception('Not supported');
             },
-            static function (array $arguments, $xpathQuery, $html) {
+            static function (array $arguments, $xpathQuery, $html): string {
                 try {
                     $crawler = new Crawler((string) $html);
 
