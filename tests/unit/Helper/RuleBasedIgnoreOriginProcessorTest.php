@@ -212,7 +212,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         return $user;
     }
 
-    private function getIgnoreOriginUserRule($rule)
+    private function getIgnoreOriginUserRule(string $rule)
     {
         $ignoreOriginUserRule = new IgnoreOriginUserRule();
         $ignoreOriginUserRule->setRule($rule);
@@ -220,7 +220,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         return $ignoreOriginUserRule;
     }
 
-    private function getIgnoreOriginInstanceRule($rule)
+    private function getIgnoreOriginInstanceRule(string $rule)
     {
         $ignoreOriginInstanceRule = new IgnoreOriginInstanceRule();
         $ignoreOriginInstanceRule->setRule($rule);

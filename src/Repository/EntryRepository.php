@@ -780,11 +780,10 @@ class EntryRepository extends ServiceEntityRepository
      *
      * @param int    $userId
      * @param string $sortBy
-     * @param string $direction
      *
      * @return QueryBuilder
      */
-    private function getSortedQueryBuilderByUser($userId, $sortBy = 'createdAt', $direction = 'desc')
+    private function getSortedQueryBuilderByUser($userId, $sortBy = 'createdAt', string $direction = 'desc')
     {
         return $this->sortQueryBuilder($this->getQueryBuilderByUser($userId), $sortBy, $direction);
     }
