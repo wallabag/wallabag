@@ -119,7 +119,7 @@ class RuleBasedTagger
      *
      * @return list<TaggingRule>
      */
-    private function getRulesForUser(User $user)
+    private function getRulesForUser(User $user): array
     {
         $rules = [];
 

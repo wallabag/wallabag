@@ -113,10 +113,8 @@ class ConfigType extends AbstractType
 
     /**
      * Creates an array with font name as key / value.
-     *
-     * @return array
      */
-    private function initFonts()
+    private function initFonts(): array
     {
         $fonts = [];
 

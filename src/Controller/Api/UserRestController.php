@@ -199,10 +199,8 @@ class UserRestController extends WallabagRestController
      * Translate errors message.
      *
      * @param array $errors
-     *
-     * @return array
      */
-    private function translateErrors($errors)
+    private function translateErrors($errors): array
     {
         $translatedErrors = [];
 
