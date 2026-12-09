@@ -57,8 +57,6 @@ final class InstapaperImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->exactly(4))
             ->method('updateEntry');
@@ -174,8 +172,6 @@ final class InstapaperImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -207,8 +203,6 @@ final class InstapaperImportTest extends TestCase
         $this->em
             ->expects($this->never())
             ->method('getRepository');
-
-        $entry = $this->createStub(Entry::class);
 
         $this->contentProxy
             ->expects($this->never())
