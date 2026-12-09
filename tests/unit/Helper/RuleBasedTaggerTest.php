@@ -291,7 +291,7 @@ final class RuleBasedTaggerTest extends TestCase
         return $user;
     }
 
-    private function getTaggingRule($rule, array $tags)
+    private function getTaggingRule(string $rule, array $tags)
     {
         $taggingRule = new TaggingRule();
         $taggingRule->setRule($rule);

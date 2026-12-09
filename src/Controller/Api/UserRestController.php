@@ -182,7 +182,7 @@ class UserRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    private function sendUser(User $user, $group = 'user_api', $status = JsonResponse::HTTP_OK)
+    private function sendUser(User $user, string $group = 'user_api', $status = JsonResponse::HTTP_OK)
     {
         $json = $this->serializer->serialize(
             $user,

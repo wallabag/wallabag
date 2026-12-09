@@ -383,10 +383,9 @@ class InstallCommand extends Command
     /**
      * Run a command.
      *
-     * @param string $command
-     * @param array  $parameters Parameters to this command (usually 'force' => true)
+     * @param array $parameters Parameters to this command (usually 'force' => true)
      */
-    private function runCommand($command, $parameters = []): static
+    private function runCommand(string $command, $parameters = []): static
     {
         $parameters = array_merge(
             ['command' => $command],

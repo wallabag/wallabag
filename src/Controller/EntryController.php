@@ -648,7 +648,7 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    private function showEntries($type, Request $request, $page)
+    private function showEntries(string $type, Request $request, $page)
     {
         $searchTerm = (isset($request->query->all('search_entry')['term']) ? trim((string) $request->query->all('search_entry')['term']) : '');
         $currentRoute = $request->query->get('currentRoute') ?? '';
@@ -732,7 +732,7 @@ class EntryController extends AbstractController
      *
      * @param string $prefixMessage Should be the translation key: entry_saved or entry_reloaded
      */
-    private function updateEntry(Entry $entry, $prefixMessage = 'entry_saved'): void
+    private function updateEntry(Entry $entry, string $prefixMessage = 'entry_saved'): void
     {
         $message = 'flashes.entry.notice.' . $prefixMessage;
 
