@@ -1401,7 +1401,7 @@ final class ContentProxyTest extends TestCase
         return new NullLogger();
     }
 
-    private function getValidator($withDefaultMock = true)
+    private function getValidator(bool $withDefaultMock = true)
     {
         $mock = $this->getMockBuilder(RecursiveValidator::class)
             ->onlyMethods(['validate'])
