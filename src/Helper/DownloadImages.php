@@ -108,7 +108,7 @@ class DownloadImages
      *
      * @return string|false Relative url to access the image from the web
      */
-    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null)
+    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null): false|string
     {
         if (null === $imagePath) {
             return false;
