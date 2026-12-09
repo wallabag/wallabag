@@ -26,10 +26,8 @@ class TagRepository extends ServiceEntityRepository
      *
      * @param int $userId
      * @param int $cacheLifeTime Duration of the cache for this query
-     *
-     * @return int
      */
-    public function countAllTags($userId, $cacheLifeTime = null)
+    public function countAllTags($userId, $cacheLifeTime = null): int
     {
         $query = $this->createQueryBuilder('t')
             ->select('t.slug')
@@ -94,7 +92,7 @@ class TagRepository extends ServiceEntityRepository
      *
      * @return string[]
      */
-    public function findAllLabelsByUser($userId)
+    public function findAllLabelsByUser($userId): array
     {
         $tags = $this->getQueryBuilderByUser($userId)
             ->select('t.label')
