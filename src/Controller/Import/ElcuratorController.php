@@ -31,7 +31,7 @@ class ElcuratorController extends WallabagController
         return parent::indexAction($request, $translator);
     }
 
-    protected function getImportService()
+    protected function getImportService(): ElcuratorImport
     {
         if ($this->craueConfig->get('import_with_rabbitmq')) {
             $this->elcuratorImport->setProducer($this->rabbitMqProducer);
