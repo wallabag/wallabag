@@ -53,10 +53,8 @@ class LoginFormAuthenticator
      * Checks from the HTML of a page if authentication is requested by a grabbed page.
      *
      * @param string $html
-     *
-     * @return bool
      */
-    public function isLoginRequired(SiteConfig $siteConfig, $html)
+    public function isLoginRequired(SiteConfig $siteConfig, $html): bool
     {
         // need to check for the login dom element ($options['not_logged_in_xpath']) in the HTML
         try {
