@@ -32,6 +32,9 @@ class WallabagExtension extends AbstractExtension implements GlobalsInterface
         return [];
     }
 
+    /**
+     * @return TwigFilter[]
+     */
     public function getFilters(): array
     {
         return [
@@ -42,6 +45,9 @@ class WallabagExtension extends AbstractExtension implements GlobalsInterface
         ];
     }
 
+    /**
+     * @return TwigFunction[]
+     */
     public function getFunctions(): array
     {
         return [
