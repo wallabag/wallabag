@@ -85,7 +85,7 @@ readonly class UsernameFeedTokenConverter implements ParamConverterInterface
         // Try to find user by its username and config feed_token
         $user = $userRepository->findOneByUsernameAndFeedtoken($username, $feedToken);
 
-        if (null === $user || !($user instanceof User)) {
+        if (!$user instanceof User) {
             throw new NotFoundHttpException(\sprintf('%s not found.', $configuration->getClass()));
         }
 

@@ -313,7 +313,7 @@ class EntryRepository extends ServiceEntityRepository
             $qb->andWhere('e.updatedAt > :since')->setParameter('since', new \DateTime(date('Y-m-d H:i:s', $since)));
         }
 
-        if (\is_string($tags) && '' !== $tags) {
+        if ('' !== $tags) {
             foreach (explode(',', $tags) as $i => $tag) {
                 $entryAlias = 'e' . $i;
                 $tagAlias = 't' . $i;
@@ -338,7 +338,7 @@ class EntryRepository extends ServiceEntityRepository
             $qb->andWhere('e.httpStatus = :httpStatus')->setParameter('httpStatus', $httpStatus);
         }
 
-        if (\is_string($domainName) && '' !== $domainName) {
+        if ('' !== $domainName) {
             $qb->andWhere('e.domainName = :domainName')->setParameter('domainName', $domainName);
         }
 
