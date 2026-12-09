@@ -17,10 +17,8 @@ readonly class PreparePagerForEntries
 
     /**
      * @param User $user If user isn't logged in, we can force it (like for feed)
-     *
-     * @return Pagerfanta
      */
-    public function prepare(AdapterInterface $adapter, ?User $user = null)
+    public function prepare(AdapterInterface $adapter, ?User $user = null): Pagerfanta
     {
         if (null === $user) {
             $user = $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
