@@ -764,13 +764,11 @@ class Entry
     /**
      * Used in the entries filter so it's more explicit for the end user than the uid.
      * Also used in the API.
-     *
-     * @return bool
      */
     #[VirtualProperty]
     #[SerializedName('is_public')]
     #[Groups(['entries_for_user'])]
-    public function isPublic()
+    public function isPublic(): bool
     {
         return null !== $this->uid;
     }

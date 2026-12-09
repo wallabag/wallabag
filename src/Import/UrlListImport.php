@@ -35,7 +35,7 @@ class UrlListImport extends AbstractFileImport
         return $this;
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         if (empty($importedEntry['url']) || !\is_string($importedEntry['url'])) {
             return false;

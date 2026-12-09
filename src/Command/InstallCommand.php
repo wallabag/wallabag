@@ -420,10 +420,8 @@ class InstallCommand extends Command
 
     /**
      * Check if the database already exists.
-     *
-     * @return bool
      */
-    private function isDatabasePresent()
+    private function isDatabasePresent(): bool
     {
         $connection = $this->entityManager->getConnection();
         $params = $connection->getParams();

@@ -14,7 +14,7 @@ namespace Wallabag\Operator\PHP;
  */
 class Matches
 {
-    public function __invoke($subject, $pattern)
+    public function __invoke($subject, $pattern): bool
     {
         if (null === $subject) {
             return false;
