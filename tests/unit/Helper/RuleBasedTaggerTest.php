@@ -291,6 +291,9 @@ final class RuleBasedTaggerTest extends TestCase
         return $user;
     }
 
+    /**
+     * @param string[] $tags
+     */
     private function getTaggingRule(string $rule, array $tags)
     {
         $taggingRule = new TaggingRule();

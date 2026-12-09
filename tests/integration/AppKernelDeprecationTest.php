@@ -204,6 +204,9 @@ class AppKernelDeprecationTest extends KernelTestCase
         return $this->getProjectRoot() . '/var/legacy-parameters-deprecation-test.sqlite';
     }
 
+    /**
+     * @param string[] $names
+     */
     private function unsetEnvironmentVariables(array $names): array
     {
         $original = [];
