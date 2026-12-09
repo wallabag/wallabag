@@ -36,10 +36,8 @@ class LoginFormAuthenticator
 
     /**
      * Checks if we are logged into the site, but without calling the server (e.g. do we have a Cookie).
-     *
-     * @return bool
      */
-    public function isLoggedIn(SiteConfig $siteConfig)
+    public function isLoggedIn(SiteConfig $siteConfig): bool
     {
         foreach ($this->browser->getCookieJar()->all() as $cookie) {
             // check required cookies
