@@ -39,6 +39,9 @@ class InstallCommand extends Command
 
     private bool $adminUserCreated = false;
 
+    /**
+     * @var string[]
+     */
     private array $functionExists = [
         'curl_exec',
         'curl_multi_init',
