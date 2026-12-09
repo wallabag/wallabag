@@ -1,3 +1,5 @@
+'The CSRF token is invalid. Please try to resubmit the form.': Your request could not be verified for security reasons. Please try again.
+
 validator:
     captcha_invalid: The security code is invalid or has expired. Please try again.
     password_must_match: The passwords must match.
