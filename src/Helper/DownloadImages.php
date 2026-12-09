@@ -45,7 +45,7 @@ class DownloadImages
      *
      * @return string[]
      */
-    public static function extractImagesUrlsFromHtml($html)
+    public static function extractImagesUrlsFromHtml($html): array
     {
         $crawler = new Crawler($html);
         $imagesCrawler = $crawler->filterXpath('//img');
