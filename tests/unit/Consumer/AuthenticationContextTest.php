@@ -78,7 +78,7 @@ final class AuthenticationContextTest extends TestCase
         $repository->method('find')->willReturn($user);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
         $import->method('validateEntry')->willReturn(true);
-        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage) {
+        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage): never {
             self::assertSame($user, $storage->getToken()->getUser());
             throw new \RuntimeException('simulated extraction failure');
         });
