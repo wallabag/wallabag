@@ -792,11 +792,10 @@ class EntryRepository extends ServiceEntityRepository
      * Return the given QueryBuilder with an orderBy() call.
      *
      * @param string $sortBy
-     * @param string $direction
      *
      * @return QueryBuilder
      */
-    private function sortQueryBuilder(QueryBuilder $qb, $sortBy = 'createdAt', $direction = 'desc')
+    private function sortQueryBuilder(QueryBuilder $qb, $sortBy = 'createdAt', string $direction = 'desc')
     {
         return $qb->orderBy(\sprintf('e.%s', $sortBy), $direction);
     }
