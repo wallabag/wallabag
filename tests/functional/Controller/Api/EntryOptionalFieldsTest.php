@@ -178,8 +178,10 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         ]);
         $response = json_decode($this->client->getResponse()->getContent(), true);
         $saved = $this->reloadSnapshot($response['id']);
+        $this->assertArrayHasKey('title', $saved, 'Existing keys are: ' . implode(', ', array_keys($saved)));
         $this->assertSame('new-article', $saved['title']);
         $this->assertNull($saved['content']);
+        $this->assertArrayHasKey('reading_time', $saved, 'Existing keys are: ' . implode(', ', array_keys($saved)));
         $this->assertSame(0, $saved['reading_time']);
         $this->assertNull($saved['language']);
         $this->assertNull($saved['preview_picture']);
