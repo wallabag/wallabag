@@ -227,7 +227,7 @@ final class PocketHtmlImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getPocketHtmlImport(bool $unsetUser = false, int $dispatched = 0)
+    private function getPocketHtmlImport(bool $unsetUser = false, int $dispatched = 0): PocketHtmlImport
     {
         $this->user = new User();
 

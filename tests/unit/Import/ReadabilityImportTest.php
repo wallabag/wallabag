@@ -192,7 +192,7 @@ final class ReadabilityImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getReadabilityImport(bool $unsetUser = false, int $dispatched = 0)
+    private function getReadabilityImport(bool $unsetUser = false, int $dispatched = 0): ReadabilityImport
     {
         $this->user = new User();
 

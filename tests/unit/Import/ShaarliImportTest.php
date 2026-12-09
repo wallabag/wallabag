@@ -202,7 +202,7 @@ final class ShaarliImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getShaarliImport(bool $unsetUser = false, int $dispatched = 0)
+    private function getShaarliImport(bool $unsetUser = false, int $dispatched = 0): ShaarliImport
     {
         $this->user = new User();
 

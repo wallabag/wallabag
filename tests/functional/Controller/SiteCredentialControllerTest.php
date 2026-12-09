@@ -139,7 +139,7 @@ class SiteCredentialControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.site_credential.notice.deleted', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    private function createSiteCredential(KernelBrowser $client)
+    private function createSiteCredential(KernelBrowser $client): SiteCredential
     {
         $credential = new SiteCredential($this->getLoggedInUser());
         $credential->setHost('google.io');
