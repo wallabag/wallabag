@@ -34,10 +34,8 @@ abstract class AbstractConsumer
      * Handle a message and save it.
      *
      * @param string $body Message from the queue (in json)
-     *
-     * @return bool
      */
-    protected function handleMessage($body)
+    protected function handleMessage($body): bool
     {
         $storedEntry = json_decode($body, true);
 
