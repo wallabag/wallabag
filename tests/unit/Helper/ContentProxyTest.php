@@ -1346,10 +1346,8 @@ final class ContentProxyTest extends TestCase
 
     /**
      * https://stackoverflow.com/a/18506801.
-     *
-     * @return string
      */
-    private function strToHex($string)
+    private function strToHex($string): string
     {
         $hex = '';
 
