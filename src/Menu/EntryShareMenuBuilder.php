@@ -20,6 +20,9 @@ readonly class EntryShareMenuBuilder
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry_share')]
     public function createMenu(array $options): ItemInterface
     {

@@ -18,6 +18,9 @@ readonly class MobileTopBarMenuBuilder
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_mobile_topbar')]
     public function createMenu(array $options): ItemInterface
     {

@@ -18,6 +18,9 @@ readonly class ExportMenuBuilder
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry_exports')]
     public function createEntryMenu(array $options): ItemInterface
     {
@@ -36,6 +39,9 @@ readonly class ExportMenuBuilder
         return $menu;
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_list_exports')]
     public function createListMenu(array $options): ItemInterface
     {
