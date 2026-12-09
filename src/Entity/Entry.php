@@ -603,10 +603,7 @@ class Entry
         $this->domainName = $domainName;
     }
 
-    /**
-     * @return Collection
-     */
-    public function getTags()
+    public function getTags(): Collection
     {
         return $this->tags;
     }

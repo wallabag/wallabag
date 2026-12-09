@@ -31,7 +31,7 @@ class FirefoxController extends BrowserController
         return parent::indexAction($request, $translator);
     }
 
-    protected function getImportService()
+    protected function getImportService(): FirefoxImport
     {
         if ($this->craueConfig->get('import_with_rabbitmq')) {
             $this->firefoxImport->setProducer($this->rabbitMqProducer);
