@@ -94,10 +94,8 @@ class LoginFormAuthenticator
     /**
      * Returns extra fields from the configuration.
      * Evaluates any field value that is an expression language string.
-     *
-     * @return array
      */
-    private function getExtraFields(SiteConfig $siteConfig)
+    private function getExtraFields(SiteConfig $siteConfig): array
     {
         $extraFields = [];
 
