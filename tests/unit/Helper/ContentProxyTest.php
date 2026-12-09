@@ -743,7 +743,7 @@ final class ContentProxyTest extends TestCase
     /**
      * @dataProvider dataForCrazyHtml
      */
-    public function testWithCrazyHtmlContent($html, $escapedString): void
+    public function testWithCrazyHtmlContent(string $html, string $escapedString): void
     {
         $tagger = $this->getTaggerMock();
         $tagger->expects($this->once())
@@ -1310,7 +1310,7 @@ final class ContentProxyTest extends TestCase
     /**
      * @dataProvider dataForChangedUrl
      */
-    public function testWithChangedUrl($entry_url, $origin_url, $content_url, $expected_entry_url, $expected_origin_url, $expected_domain, $processor_result): void
+    public function testWithChangedUrl(string $entry_url, ?string $origin_url, string $content_url, string $expected_entry_url, ?string $expected_origin_url, string $expected_domain, bool $processor_result): void
     {
         $tagger = $this->getTaggerMock();
         $tagger->expects($this->once())
