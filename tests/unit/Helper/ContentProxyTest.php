@@ -1396,7 +1396,7 @@ final class ContentProxyTest extends TestCase
             ->getMock();
     }
 
-    private function getLogger()
+    private function getLogger(): NullLogger
     {
         return new NullLogger();
     }

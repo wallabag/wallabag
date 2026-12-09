@@ -233,7 +233,7 @@ final class WallabagV2ImportTest extends TestCase
         $this->assertSame(['skipped' => 4, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
     }
 
-    private function getWallabagV2Import(bool $unsetUser = false, int $dispatched = 0)
+    private function getWallabagV2Import(bool $unsetUser = false, int $dispatched = 0): WallabagV2Import
     {
         $this->user = new User();
 

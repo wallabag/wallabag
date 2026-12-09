@@ -276,7 +276,7 @@ final class RuleBasedTaggerTest extends TestCase
         }
     }
 
-    private function getUser(array $taggingRules = [])
+    private function getUser(array $taggingRules = []): User
     {
         $user = new User();
         $config = new Config($user);
@@ -294,7 +294,7 @@ final class RuleBasedTaggerTest extends TestCase
     /**
      * @param string[] $tags
      */
-    private function getTaggingRule(string $rule, array $tags)
+    private function getTaggingRule(string $rule, array $tags): TaggingRule
     {
         $taggingRule = new TaggingRule();
         $taggingRule->setRule($rule);
@@ -318,7 +318,7 @@ final class RuleBasedTaggerTest extends TestCase
         return $this->createMock(EntryRepository::class);
     }
 
-    private function getLogger()
+    private function getLogger(): Logger
     {
         return new Logger('foo');
     }

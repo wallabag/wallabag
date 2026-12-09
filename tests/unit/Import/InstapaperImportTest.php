@@ -252,7 +252,7 @@ final class InstapaperImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getInstapaperImport(bool $unsetUser = false, int $dispatched = 0)
+    private function getInstapaperImport(bool $unsetUser = false, int $dispatched = 0): InstapaperImport
     {
         $this->user = new User();
 
