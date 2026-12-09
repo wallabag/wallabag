@@ -76,7 +76,7 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $this->assertSame($expectedValue, $response[$responseField]);
     }
 
-    public static function provideClearedFields()
+    public static function provideClearedFields(): \Generator
     {
         foreach (['PATCH', 'POST'] as $method) {
             foreach (['title', 'content', 'language', 'preview_picture', 'published_at', 'authors', 'tags', 'origin_url', 'archive', 'starred', 'public'] as $field) {
@@ -148,7 +148,7 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $this->assertSame($expected, $this->reloadSnapshot($entry->getId()));
     }
 
-    public static function provideMethods()
+    public static function provideMethods(): \Generator
     {
         yield 'PATCH' => ['PATCH'];
         yield 'POST' => ['POST'];
