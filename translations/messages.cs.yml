@@ -701,7 +701,6 @@ howto:
     bookmarklet:
         description: 'Přetáhněte tento odkaz na svůj panel záložek:'
     mobile_apps:
-        windows: na Microsoft Store
         ios: na App Store
         android:
             via_google_play: prostřednictvím Google Play

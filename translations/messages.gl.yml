@@ -28,7 +28,6 @@ howto:
     bookmarklet:
         description: 'Arrastra e solta esta ligazón na túa barra de marcadores:'
     mobile_apps:
-        windows: na Microsoft Store
         ios: na App Store
         android:
             via_f_droid: vía F-Droid

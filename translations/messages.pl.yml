@@ -392,7 +392,6 @@ howto:
             via_f_droid: w F-Droid
             via_google_play: w Google Play
         ios: w App Store
-        windows: w Microsoft Store
     bookmarklet:
         description: 'Przeciągnij i upuść ten link na swój pasek zakładek:'
     shortcuts:

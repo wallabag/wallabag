@@ -160,7 +160,6 @@ howto:
             via_f_droid: 'prin F-Droid'
             via_google_play: 'prin Google Play'
         ios: 'prin App Store'
-        windows: 'prin Microsoft Store'
     bookmarklet:
         description: 'Drag &amp; drop acest link în bara de bookmark-uri:'
 tag:

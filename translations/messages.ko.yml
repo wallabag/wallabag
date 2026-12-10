@@ -312,7 +312,6 @@ howto:
         android:
             via_google_play: 구글 플레이를 통해
             via_f_droid: F-Droid를 통해
-        windows: 마이크로소프트 스토어에서
         ios: 앱스토어에서
     browser_addons:
         opera: 오페라 애드온

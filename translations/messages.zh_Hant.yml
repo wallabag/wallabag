@@ -364,7 +364,6 @@ howto:
             via_google_play: 經由 Google Play
             via_f_droid: 經由 F-Droid
         ios: 於 App Store
-        windows: 於 Microsoft Store
     page_title: 指南
     tab_menu:
         add_link: 添加連結

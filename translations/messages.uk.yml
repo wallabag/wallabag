@@ -376,7 +376,6 @@ howto:
             via_f_droid: у F-Droid
             via_google_play: у Google Play
         ios: в App Store
-        windows: у Microsoft Store
     bookmarklet:
         description: 'Перетягніть посилання на панель закладок:'
     shortcuts:
