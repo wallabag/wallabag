@@ -143,6 +143,46 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertStringContainsString('application/csv', $client->getResponse()->headers->get('Content-Type'));
     }
 
+    public function testExportEntryEpubValidation(): void
+    {
+        $entry = $this->client->getContainer()
+            ->get(EntityManagerInterface::class)
+            ->getRepository(Entry::class)
+            ->findOneBy(['user' => $this->getUserId(), 'isArchived' => false]);
+
+        if (!$entry) {
+            $this->markTestSkipped('No content found in db.');
+        }
+
+        $url = '/api/entries/' . $entry->getId() . '/export.epub';
+        $this->client->request('HEAD', $url);
+        $response = $this->client->getResponse();
+        $this->assertSame(200, $response->getStatusCode());
+        $etag = $response->getEtag();
+        $this->assertNotNull($etag);
+        $this->assertMatchesRegularExpression('/^W\/"[a-f0-9]{64}"$/', $etag);
+        $this->assertSame('', $response->getContent());
+        $this->assertSame('application/epub+zip', $response->headers->get('Content-Type'));
+        $this->assertTrue($response->headers->hasCacheControlDirective('private'));
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-cache'));
+        $this->assertFalse($response->headers->has('Content-Length'));
+
+        $client = $this->createAuthorizedClient();
+        $client->request('GET', $url, [], [], ['HTTP_IF_NONE_MATCH' => $etag]);
+        $response = $client->getResponse();
+        $this->assertSame(304, $response->getStatusCode());
+        $this->assertSame($etag, $response->getEtag());
+        $this->assertSame('', $response->getContent());
+
+        $client = $this->createAuthorizedClient();
+        $client->request('GET', $url, [], [], ['HTTP_IF_NONE_MATCH' => '"different"']);
+        $response = $client->getResponse();
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($etag, $response->getEtag());
+        $this->assertSame((string) \strlen($response->getContent()), $response->headers->get('Content-Length'));
+        $this->assertStringStartsWith('PK', $response->getContent());
+    }
+
     public function testGetOneEntryWrongUser(): void
     {
         $entry = $this->client->getContainer()

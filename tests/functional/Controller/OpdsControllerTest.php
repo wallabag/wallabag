@@ -131,11 +131,34 @@ class OpdsControllerTest extends WallabagTestCase
         $entry = $em->getRepository(Entry::class)->findOneBy(['user' => $admin]);
         $this->assertNotNull($entry, 'fixtures provide at least one entry for admin');
 
-        $client->request('GET', '/opds/admin/SUPERTOKEN/entries/' . $entry->getId() . '.epub');
+        $url = '/opds/admin/SUPERTOKEN/entries/' . $entry->getId() . '.epub';
 
-        $this->assertSame(200, $client->getResponse()->getStatusCode());
-        $this->assertSame('application/epub+zip', $client->getResponse()->headers->get('content-type'));
-        $this->assertNotEmpty($client->getResponse()->getContent());
+        $client->request('HEAD', $url);
+        $response = $client->getResponse();
+        $this->assertSame(200, $response->getStatusCode());
+        $etag = $response->getEtag();
+        $this->assertNotNull($etag);
+        $this->assertMatchesRegularExpression('/^W\/"[a-f0-9]{64}"$/', $etag);
+        $this->assertSame('', $response->getContent());
+        $this->assertFalse($response->headers->has('Content-Length'));
+        $this->assertTrue($response->headers->hasCacheControlDirective('private'));
+
+        $client->request('GET', $url, [], [], ['HTTP_IF_NONE_MATCH' => $etag]);
+        $response = $client->getResponse();
+        $this->assertSame(304, $response->getStatusCode());
+        $this->assertSame($etag, $response->getEtag());
+        $this->assertSame('', $response->getContent());
+
+        $client->request('GET', $url, [], [], ['HTTP_IF_NONE_MATCH' => '"different"']);
+        $response = $client->getResponse();
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($etag, $response->getEtag());
+        $this->assertSame('application/epub+zip', $response->headers->get('content-type'));
+        $this->assertSame((string) \strlen($response->getContent()), $response->headers->get('Content-Length'));
+        $this->assertStringStartsWith('PK', $response->getContent());
+
+        $client->request('HEAD', str_replace('SUPERTOKEN', 'WRONGTOKEN', $url), [], [], ['HTTP_IF_NONE_MATCH' => '*']);
+        $this->assertSame(404, $client->getResponse()->getStatusCode());
     }
 
     public static function dataForBadToken(): array
@@ -175,8 +198,12 @@ class OpdsControllerTest extends WallabagTestCase
             ->setMaxResults(1)->getQuery()->getOneOrNullResult();
         $this->assertNotNull($otherEntry, 'fixtures provide an entry owned by another user');
 
-        $client->request('GET', '/opds/admin/SUPERTOKEN/entries/' . $otherEntry->getId() . '.epub');
+        $url = '/opds/admin/SUPERTOKEN/entries/' . $otherEntry->getId() . '.epub';
+        $client->request('GET', $url);
 
+        $this->assertSame(404, $client->getResponse()->getStatusCode());
+
+        $client->request('HEAD', $url, [], [], ['HTTP_IF_NONE_MATCH' => '*']);
         $this->assertSame(404, $client->getResponse()->getStatusCode());
     }
 

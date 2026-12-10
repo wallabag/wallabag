@@ -159,7 +159,7 @@ class OpdsController extends AbstractController
     #[Route(path: '/opds/{username}/{token}/entries/{id}.epub', name: 'opds_entry_export', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
-    public function entryExportAction(User $user, int $id)
+    public function entryExportAction(Request $request, User $user, int $id)
     {
         $entry = $this->entryRepository->find($id);
 
@@ -169,9 +169,6 @@ class OpdsController extends AbstractController
 
         return $this->entriesExport
             ->setUser($user)
-            ->setEntries($entry)
-            ->updateTitle('entry')
-            ->updateAuthor('entry')
-            ->exportAs('epub');
+            ->exportEntryEpub($entry, $request);
     }
 }
