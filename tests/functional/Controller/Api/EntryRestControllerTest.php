@@ -35,6 +35,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertSame($entry->getUserEmail(), $content['user_email']);
         $this->assertSame($entry->getUserId(), $content['user_id']);
         $this->assertNotNull($content['content']);
+        $this->assertSame($entry->isNotParsed(), $content['is_not_parsed']);
 
         $this->assertSame('application/json', $this->client->getResponse()->headers->get('Content-Type'));
     }
@@ -60,12 +61,30 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $content = json_decode($this->client->getResponse()->getContent(), true);
 
         $this->assertNull($content['content']);
+        $this->assertSame($entry->isNotParsed(), $content['is_not_parsed']);
         $this->assertSame('application/json', $this->client->getResponse()->headers->get('Content-Type'));
 
         // Ensure the underlying entity in the database was not modified
         $freshEntry = $entityManager->getRepository(Entry::class)->find($entryId);
         \assert($freshEntry instanceof Entry);
         $this->assertSame($originalContent, $freshEntry->getContent());
+    }
+
+    public function testGetFailedEntryMetadata(): void
+    {
+        $entry = $this->client->getContainer()
+            ->get(EntityManagerInterface::class)
+            ->getRepository(Entry::class)
+            ->findOneBy(['user' => $this->getUserId(), 'isNotParsed' => true]);
+
+        \assert($entry instanceof Entry);
+
+        $this->client->request('GET', '/api/entries/' . $entry->getId() . '.json?detail=metadata');
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertTrue($content['is_not_parsed']);
+        $this->assertNull($content['content']);
     }
 
     public function testGetOneEntryWrongDetail(): void
@@ -519,7 +538,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetNotParsedEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['notParsed' => 1]);
+        $this->client->request('GET', '/api/entries', ['notParsed' => 1, 'detail' => 'metadata']);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -546,7 +565,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetParsedEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['notParsed' => 0]);
+        $this->client->request('GET', '/api/entries', ['notParsed' => 0, 'detail' => 'metadata']);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -554,6 +573,11 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertGreaterThanOrEqual(1, \count($content));
         $this->assertNotEmpty($content['_embedded']['items']);
+        foreach ($content['_embedded']['items'] as $item) {
+            $this->assertTrue($item['is_not_parsed']);
+            $this->assertNull($item['content']);
+        }
+
         $this->assertGreaterThanOrEqual(1, $content['total']);
         $this->assertSame(1, $content['page']);
         $this->assertGreaterThanOrEqual(1, $content['pages']);
@@ -581,6 +605,11 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->assertGreaterThanOrEqual(1, \count($content));
         $this->assertNotEmpty($content['_embedded']['items']);
+        foreach ($content['_embedded']['items'] as $item) {
+            $this->assertFalse($item['is_not_parsed']);
+            $this->assertNull($item['content']);
+        }
+
         $this->assertGreaterThanOrEqual(1, $content['total']);
         $this->assertSame(1, $content['page']);
         $this->assertGreaterThanOrEqual(1, $content['pages']);

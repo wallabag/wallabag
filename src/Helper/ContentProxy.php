@@ -290,6 +290,8 @@ class ContentProxy
             if (!empty($content['description'])) {
                 $content['html'] .= self::FETCHING_ERROR_DESCRIPTION_PREFIX . $content['description'];
             }
+        } else {
+            $entry->setNotParsed(false);
         }
 
         $entry->setContent($content['html']);
