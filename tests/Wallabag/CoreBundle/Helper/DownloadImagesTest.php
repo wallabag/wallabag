@@ -349,6 +349,123 @@ class DownloadImagesTest extends TestCase
         $this->assertSame([], glob(sys_get_temp_dir() . '/wallabag_test_fetch/*/*/*/*'));
     }
 
+    public function testFetchImageResolvesRelativeUrlsFromTheBaseUrl()
+    {
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'image/png'], file_get_contents(__DIR__ . '/../fixtures/unnamed.png')));
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+        $image = $download->fetchImage('/images/cover.png', self::PUBLIC_HTTP_BASE . '/article');
+
+        $this->assertSame('jpg', $image['extension']);
+        $this->assertSame(self::PUBLIC_HTTP_BASE . '/images/cover.png', (string) $httpMockClient->getLastRequest()->getUri());
+    }
+
+    public function testFetchImagePutsTransparentImagesOnAWhiteBackground()
+    {
+        $png = imagecreatetruecolor(1, 1);
+        imagealphablending($png, false);
+        imagesavealpha($png, true);
+        imagefill($png, 0, 0, imagecolorallocatealpha($png, 0, 0, 0, 127));
+        ob_start();
+        imagepng($png);
+        $content = (string) ob_get_clean();
+
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'image/png'], $content));
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+        $image = $download->fetchImage(self::PUBLIC_HTTP_BASE . '/transparent.png');
+
+        $this->assertSame('image/jpeg', $image['mimetype']);
+        $jpeg = imagecreatefromstring($image['content']);
+        $this->assertSame(['red' => 255, 'green' => 255, 'blue' => 255, 'alpha' => 0], imagecolorsforindex($jpeg, imagecolorat($jpeg, 0, 0)));
+    }
+
+    public function testFetchImageSkipsMalformedUrls()
+    {
+        $httpMockClient = new HttpMockClient();
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+
+        $this->assertNull($download->resolveImageUrl('//:80/image.png', self::PUBLIC_HTTP_BASE . '/article'));
+        $this->assertNull($download->fetchImage('//:80/image.png', self::PUBLIC_HTTP_BASE . '/article'));
+        $this->assertSame([], $httpMockClient->getRequests());
+    }
+
+    public function testFetchImageSkipsImagesAnnouncedAsTooBig()
+    {
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'image/png', 'content-length' => (string) (DownloadImages::MAX_FETCHED_IMAGE_SIZE + 1)], file_get_contents(__DIR__ . '/../fixtures/unnamed.png')));
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+
+        $this->assertNull($download->fetchImage(self::PUBLIC_HTTP_BASE . '/big.png'));
+    }
+
+    public function testFetchImageSkipsImagesTooBigWithoutContentLength()
+    {
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'image/png'], file_get_contents(__DIR__ . '/../fixtures/unnamed.png') . str_repeat("\0", DownloadImages::MAX_FETCHED_IMAGE_SIZE)));
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+
+        $this->assertNull($download->fetchImage(self::PUBLIC_HTTP_BASE . '/big.png'));
+    }
+
+    public function testFetchImageSkipsImagesWithTooManyPixels()
+    {
+        $header = pack('NNCCCCC', 5000, 5000, 8, 2, 0, 0, 0);
+        $png = "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . $header . pack('N', crc32('IHDR' . $header));
+
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'image/png'], $png));
+
+        $logHandler = new TestHandler();
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [$logHandler]));
+
+        $this->assertNull($download->fetchImage(self::PUBLIC_HTTP_BASE . '/huge.png'));
+        $this->assertTrue($logHandler->hasErrorThatContains('Image has too many pixels'));
+    }
+
+    public function testFetchImageDetectsImagesServedAsOctetStream()
+    {
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'application/octet-stream'], file_get_contents(__DIR__ . '/../fixtures/unnamed.png')));
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+        $image = $download->fetchImage(self::PUBLIC_HTTP_BASE . '/cover');
+
+        $this->assertSame('image/jpeg', $image['mimetype']);
+        $this->assertNotFalse(imagecreatefromstring($image['content']));
+    }
+
+    public function testFetchImageConvertsAvifImagesWhenGdSupportsThem()
+    {
+        if (!\defined('IMG_AVIF') || 0 === (imagetypes() & \constant('IMG_AVIF'))) {
+            $this->markTestSkipped('GD is built without AVIF support.');
+        }
+
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'image/avif'], file_get_contents(__DIR__ . '/../fixtures/image.avif')));
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+        $image = $download->fetchImage(self::PUBLIC_HTTP_BASE . '/cover.avif');
+
+        $this->assertSame('image/jpeg', $image['mimetype']);
+        $this->assertNotFalse(imagecreatefromstring($image['content']));
+    }
+
+    public function testFetchImageSkipsAnythingThatIsNotAnImage()
+    {
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->addResponse(new Response(200, ['content-type' => 'text/html'], '<html></html>'));
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
+
+        $this->assertNull($download->fetchImage(self::PUBLIC_HTTP_BASE . '/page'));
+    }
+
     private function assetUrlFor(string $absolutePath, string $extension): string
     {
         return self::ENTRY_ASSET_PREFIX . hash('crc32', $absolutePath) . '.' . $extension;
