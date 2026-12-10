@@ -267,7 +267,6 @@ howto:
             via_f_droid: ''
             via_google_play: ''
         ios: 'na App Store'
-        windows: 'na Microsoft Store'
     bookmarklet:
         description: 'Arraste e solve este link na sua barra de favoritos:'
 quickstart:

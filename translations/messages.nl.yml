@@ -581,7 +581,6 @@ howto:
         description: 'Sleep deze link naar je bladwijzerbalk:'
     mobile_apps:
         ios: met de App Store
-        windows: met de Microsoft Store
         android:
             via_google_play: met Google Play
             via_f_droid: met F-Droid

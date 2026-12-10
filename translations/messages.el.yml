@@ -330,7 +330,6 @@ howto:
     bookmarklet:
         description: 'Σύρετε και ρίξτε αυτόν τον σύνδεσμο στην μπάρα σελιδοδεικτών σας:'
     mobile_apps:
-        windows: στο Microsoft Store
         ios: στο App Store
         android:
             via_google_play: μέσω Google Play

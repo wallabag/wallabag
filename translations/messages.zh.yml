@@ -391,7 +391,6 @@ howto:
             via_f_droid: '通过 F-Droid'
             via_google_play: '通过 Google Play'
         ios: '位于 App Store'
-        windows: '位于 Microsoft Store'
     bookmarklet:
         description: '拖放这个链接到你的书签栏上：'
     shortcuts:

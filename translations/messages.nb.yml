@@ -589,7 +589,6 @@ howto:
     page_description: 'Det er flere måter å lagre en artikkel på:'
     page_title: Kunnskapsbase
     mobile_apps:
-        windows: i Microsoft-butikken
         ios: i App-Store-butikken
         android:
             via_google_play: via Google Play
