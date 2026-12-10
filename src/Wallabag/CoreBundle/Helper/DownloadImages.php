@@ -23,6 +23,8 @@ use Symfony\Component\Mime\MimeTypes;
 class DownloadImages
 {
     public const REGENERATE_PICTURES_QUALITY = 80;
+    public const MAX_FETCHED_IMAGE_SIZE = 10485760;
+    public const MAX_FETCHED_IMAGE_PIXELS = 16777216;
 
     private $client;
     private $baseFolder;
@@ -232,31 +234,113 @@ class DownloadImages
     }
 
     /**
+     * Return the absolute URL of an image, or null when it can not be resolved.
+     */
+    public function resolveImageUrl(?string $imageUrl, ?string $baseUrl = null): ?string
+    {
+        if (null === $imageUrl || '' === trim($imageUrl)) {
+            return null;
+        }
+
+        if (null === $baseUrl) {
+            return $imageUrl;
+        }
+
+        try {
+            $absoluteUrl = $this->getAbsoluteLink($baseUrl, $imageUrl);
+        } catch (\InvalidArgumentException $e) {
+            $this->logger->error('DownloadImages: Can not make an absolute link', ['base' => $baseUrl, 'url' => $imageUrl, 'exception' => $e]);
+
+            return null;
+        }
+
+        return false === $absoluteUrl ? null : $absoluteUrl;
+    }
+
+    /**
      * Download a remote image and re-create it in memory, without storing it.
      *
      * @return array{content: string, extension: string, mimetype: string}|null
      */
-    public function fetchImage(?string $imageUrl): ?array
+    public function fetchImage(?string $imageUrl, ?string $baseUrl = null): ?array
     {
-        if (null === $imageUrl) {
+        $absoluteUrl = $this->resolveImageUrl($imageUrl, $baseUrl);
+
+        if (null === $absoluteUrl) {
             return null;
         }
 
         try {
-            $im = imagecreatefromstring((string) $this->client->get($imageUrl)->getBody());
+            $response = $this->client->get($absoluteUrl);
         } catch (\Exception $e) {
             $this->logger->error('DownloadImages: Can not retrieve image, skipping.', ['exception' => $e]);
 
             return null;
         }
 
+        $body = $this->readImageBody($response);
+
+        if (null === $body) {
+            $this->logger->error('DownloadImages: Image is too big, skipping.', ['url' => $absoluteUrl]);
+
+            return null;
+        }
+
+        $extension = $this->isSupportedAvif($body) ? 'avif' : $this->getExtensionFromResponse($response, $absoluteUrl, $body);
+
+        if (false === $extension) {
+            return null;
+        }
+
+        if ('svg' === $extension) {
+            try {
+                $sanitizer = new Sanitizer();
+                $sanitizer->minify(true);
+                $sanitizer->removeRemoteReferences(true);
+                $cleanSvg = $sanitizer->sanitize($body);
+            } catch (\Exception $e) {
+                return null;
+            }
+
+            if (false === $cleanSvg || false === strpos($cleanSvg, '<svg ')) {
+                return null;
+            }
+
+            return ['content' => $cleanSvg, 'extension' => 'svg', 'mimetype' => 'image/svg+xml'];
+        }
+
+        try {
+            $size = getimagesizefromstring($body);
+        } catch (\Exception $e) {
+            $size = false;
+        }
+
+        if (false === $size || $size[0] * $size[1] > self::MAX_FETCHED_IMAGE_PIXELS) {
+            $this->logger->error('DownloadImages: Image has too many pixels, skipping.', ['url' => $absoluteUrl]);
+
+            return null;
+        }
+
+        try {
+            $im = imagecreatefromstring($body);
+        } catch (\Exception $e) {
+            $im = false;
+        }
+
         if (false === $im) {
             return null;
         }
 
-        ob_start();
-        imagejpeg($im, null, self::REGENERATE_PICTURES_QUALITY);
+        $width = imagesx($im);
+        $height = imagesy($im);
+        $jpeg = imagecreatetruecolor($width, $height);
+        imagefill($jpeg, 0, 0, imagecolorallocate($jpeg, 255, 255, 255));
+        imagecopy($jpeg, $im, 0, 0, 0, 0, $width, $height);
         imagedestroy($im);
+
+        ob_start();
+        imagejpeg($jpeg, null, self::REGENERATE_PICTURES_QUALITY);
+        imagedestroy($jpeg);
 
         return ['content' => (string) ob_get_clean(), 'extension' => 'jpg', 'mimetype' => 'image/jpeg'];
     }
@@ -380,6 +464,35 @@ class DownloadImages
         return (string) UriResolver::resolve($base, new Uri($url));
     }
 
+    private function readImageBody(ResponseInterface $response): ?string
+    {
+        $contentLength = $response->getHeaderLine('Content-Length');
+
+        if (is_numeric($contentLength) && (int) $contentLength > self::MAX_FETCHED_IMAGE_SIZE) {
+            return null;
+        }
+
+        $stream = $response->getBody();
+        $body = '';
+
+        while (!$stream->eof()) {
+            $body .= $stream->read(65536);
+
+            if (\strlen($body) > self::MAX_FETCHED_IMAGE_SIZE) {
+                $stream->close();
+
+                return null;
+            }
+        }
+
+        return $body;
+    }
+
+    private function isSupportedAvif(string $body): bool
+    {
+        return \defined('IMG_AVIF') && 0 !== (imagetypes() & \constant('IMG_AVIF')) && 'ftypavif' === substr($body, 4, 8);
+    }
+
     /**
      * Retrieve and validate the extension from the response of the url of the image.
      *
@@ -388,20 +501,20 @@ class DownloadImages
      *
      * @return string|false Extension name or false if validation failed
      */
-    private function getExtensionFromResponse(ResponseInterface $res, $imagePath)
+    private function getExtensionFromResponse(ResponseInterface $res, $imagePath, ?string $body = null)
     {
         $ext = current($this->mimeTypes->getExtensions(current($res->getHeader('content-type'))));
         $this->logger->debug('DownloadImages: Checking extension', ['ext' => $ext, 'header' => $res->getHeader('content-type')]);
 
         // ok header doesn't have the extension, try a different way
-        if (empty($ext)) {
+        if (empty($ext) || 'bin' === $ext) {
             $types = [
                 'jpeg' => "\xFF\xD8\xFF",
                 'gif' => 'GIF',
                 'png' => "\x89\x50\x4e\x47\x0d\x0a",
                 'webp' => "\x52\x49\x46\x46",
             ];
-            $bytes = substr((string) $res->getBody(), 0, 8);
+            $bytes = substr($body ?? (string) $res->getBody(), 0, 8);
 
             foreach ($types as $type => $header) {
                 if (0 === strpos($bytes, $header)) {
