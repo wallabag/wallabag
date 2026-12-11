@@ -31,7 +31,7 @@ class ShaarliController extends HtmlController
         return parent::indexAction($request, $translator);
     }
 
-    protected function getImportService()
+    protected function getImportService(): ShaarliImport
     {
         if ($this->craueConfig->get('import_with_rabbitmq')) {
             $this->shaarliImport->setProducer($this->rabbitMqProducer);

@@ -70,7 +70,7 @@ class ImportCompilerPass implements CompilerPassInterface
 
         return array_values(array_filter(
             array_map(static fn ($alias) => trim((string) $alias), (array) $value),
-            static fn (string $alias) => '' !== $alias,
+            static fn (string $alias): bool => '' !== $alias,
         ));
     }
 }

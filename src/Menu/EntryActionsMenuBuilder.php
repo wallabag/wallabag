@@ -16,6 +16,9 @@ readonly class EntryActionsMenuBuilder
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry_actions')]
     public function createMenu(array $options): ItemInterface
     {

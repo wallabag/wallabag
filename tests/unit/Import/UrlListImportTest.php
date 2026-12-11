@@ -286,7 +286,7 @@ final class UrlListImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getUrlListImport($unsetUser = false, $dispatched = 0)
+    private function getUrlListImport(bool $unsetUser = false, int $dispatched = 0): UrlListImport
     {
         $this->user = new User();
 

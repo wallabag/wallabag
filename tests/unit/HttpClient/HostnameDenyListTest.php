@@ -104,7 +104,7 @@ final class HostnameDenyListTest extends TestCase
     /**
      * @dataProvider invalidHostnameProvider
      */
-    public function testRejectsMalformedConfiguration($hostname): void
+    public function testRejectsMalformedConfiguration(int|string $hostname): void
     {
         $this->expectException(\InvalidArgumentException::class);
 

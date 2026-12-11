@@ -101,7 +101,7 @@ class Client extends BaseClient
     #[VirtualProperty]
     #[SerializedName('client_id')]
     #[Groups(['user_api_with_client'])]
-    public function getClientId()
+    public function getClientId(): string
     {
         return $this->getId() . '_' . $this->getRandomId();
     }

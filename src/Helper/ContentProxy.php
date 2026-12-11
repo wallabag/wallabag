@@ -270,8 +270,8 @@ class ContentProxy
      * Stock entry with fetched or imported content.
      * Will fall back to OpenGraph data if available.
      *
-     * @param Entry $entry   Entry to stock
-     * @param array $content Array with at least title, url & html
+     * @param Entry                $entry   Entry to stock
+     * @param array<string, mixed> $content Array with at least title, url & html
      */
     private function stockEntry(Entry $entry, array $content): void
     {

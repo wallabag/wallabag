@@ -45,7 +45,7 @@ class DownloadImages
      *
      * @return string[]
      */
-    public static function extractImagesUrlsFromHtml($html)
+    public static function extractImagesUrlsFromHtml($html): array
     {
         $crawler = new Crawler($html);
         $imagesCrawler = $crawler->filterXpath('//img');
@@ -108,7 +108,7 @@ class DownloadImages
      *
      * @return string|false Relative url to access the image from the web
      */
-    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null)
+    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null): false|string
     {
         if (null === $imagePath) {
             return false;

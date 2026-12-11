@@ -10,7 +10,7 @@ final class StringToListTransformerTest extends TestCase
     /**
      * @dataProvider transformProvider
      */
-    public function testTransformWithValidData($inputData, $expectedResult): void
+    public function testTransformWithValidData(?array $inputData, string $expectedResult): void
     {
         $transformer = new StringToListTransformer();
 
@@ -30,7 +30,7 @@ final class StringToListTransformerTest extends TestCase
     /**
      * @dataProvider reverseTransformProvider
      */
-    public function testReverseTransformWithValidData($inputData, $expectedResult): void
+    public function testReverseTransformWithValidData(?string $inputData, ?array $expectedResult): void
     {
         $transformer = new StringToListTransformer();
 

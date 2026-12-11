@@ -61,7 +61,7 @@ class SiteCredential
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'siteCredentials')]
-    private $user;
+    private User $user;
 
     /*
      * @param User     $user
@@ -179,10 +179,7 @@ class SiteCredential
         return $this->updatedAt;
     }
 
-    /**
-     * @return User
-     */
-    public function getUser()
+    public function getUser(): User
     {
         return $this->user;
     }

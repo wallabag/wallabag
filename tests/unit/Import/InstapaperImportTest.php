@@ -98,7 +98,7 @@ final class InstapaperImportTest extends TestCase
         $this->tagsAssigner
             ->expects($this->exactly(3))
             ->method('assignTagsToEntry')
-            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags) {
+            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags): array {
                 $assignedTags[] = $tags;
 
                 return [];
@@ -252,7 +252,7 @@ final class InstapaperImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getInstapaperImport($unsetUser = false, $dispatched = 0)
+    private function getInstapaperImport(bool $unsetUser = false, int $dispatched = 0): InstapaperImport
     {
         $this->user = new User();
 

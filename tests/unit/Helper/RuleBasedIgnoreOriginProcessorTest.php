@@ -37,7 +37,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         $logger->pushHandler($this->handler);
 
         $validator = $this->createMock(ValidatorInterface::class);
-        $validator->method('validate')->willReturnCallback(static function ($rule) {
+        $validator->method('validate')->willReturnCallback(static function ($rule): ConstraintViolationList {
             if ('invalid rule' !== $rule->getRule()) {
                 return new ConstraintViolationList();
             }
@@ -198,7 +198,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         $this->assertTrue($result);
     }
 
-    private function getUser(array $ignoreOriginRules = [])
+    private function getUser(array $ignoreOriginRules = []): User
     {
         $user = new User();
         $config = new Config($user);
@@ -212,7 +212,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         return $user;
     }
 
-    private function getIgnoreOriginUserRule($rule)
+    private function getIgnoreOriginUserRule(string $rule): IgnoreOriginUserRule
     {
         $ignoreOriginUserRule = new IgnoreOriginUserRule();
         $ignoreOriginUserRule->setRule($rule);
@@ -220,7 +220,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         return $ignoreOriginUserRule;
     }
 
-    private function getIgnoreOriginInstanceRule($rule)
+    private function getIgnoreOriginInstanceRule(string $rule): IgnoreOriginInstanceRule
     {
         $ignoreOriginInstanceRule = new IgnoreOriginInstanceRule();
         $ignoreOriginInstanceRule->setRule($rule);
@@ -238,7 +238,7 @@ final class RuleBasedIgnoreOriginProcessorTest extends TestCase
         return $this->createMock(IgnoreOriginInstanceRuleRepository::class);
     }
 
-    private function getLogger()
+    private function getLogger(): Logger
     {
         return new Logger('foo');
     }

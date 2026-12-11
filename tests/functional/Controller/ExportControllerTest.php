@@ -513,6 +513,7 @@ class ExportControllerTest extends WallabagTestCase
 
     /**
      * @dataProvider searchExportContexts
+     * @param string[] $expectedKeys
      */
     public function testJsonExportLinkFromSearchPreservesContext(string $currentRoute, array $expectedKeys): void
     {

@@ -43,7 +43,7 @@ final class RuleBasedTaggerTest extends TestCase
         $logger->pushHandler($this->handler);
 
         $validator = $this->createMock(ValidatorInterface::class);
-        $validator->method('validate')->willReturnCallback(static function ($rule) {
+        $validator->method('validate')->willReturnCallback(static function ($rule): ConstraintViolationList {
             if ('invalid rule' !== $rule->getRule()) {
                 return new ConstraintViolationList();
             }
@@ -276,7 +276,7 @@ final class RuleBasedTaggerTest extends TestCase
         }
     }
 
-    private function getUser(array $taggingRules = [])
+    private function getUser(array $taggingRules = []): User
     {
         $user = new User();
         $config = new Config($user);
@@ -291,7 +291,10 @@ final class RuleBasedTaggerTest extends TestCase
         return $user;
     }
 
-    private function getTaggingRule($rule, array $tags)
+    /**
+     * @param string[] $tags
+     */
+    private function getTaggingRule(string $rule, array $tags): TaggingRule
     {
         $taggingRule = new TaggingRule();
         $taggingRule->setRule($rule);
@@ -315,7 +318,7 @@ final class RuleBasedTaggerTest extends TestCase
         return $this->createMock(EntryRepository::class);
     }
 
-    private function getLogger()
+    private function getLogger(): Logger
     {
         return new Logger('foo');
     }

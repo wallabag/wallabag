@@ -32,7 +32,7 @@ final class DownloadImagesTest extends TestCase
     /**
      * @dataProvider dataForSuccessImage
      */
-    public function testProcessHtml($html, $url): void
+    public function testProcessHtml(string $html, string $url): void
     {
         $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']])]);
 
@@ -104,7 +104,7 @@ final class DownloadImagesTest extends TestCase
     /**
      * @dataProvider singleImage
      */
-    public function testProcessSingleImage($header, $extension): void
+    public function testProcessSingleImage(string $header, string $extension): void
     {
         $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: ' . $header]])]);
 

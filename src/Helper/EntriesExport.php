@@ -484,11 +484,9 @@ class EntriesExport
     /**
      * Return a Serializer object for producing processes that need it (JSON & XML).
      *
-     * @param string $format
-     *
      * @return string
      */
-    private function prepareSerializingContent($format)
+    private function prepareSerializingContent(string $format)
     {
         $serializer = SerializerBuilder::create()->build();
 
@@ -506,7 +504,7 @@ class EntriesExport
      *
      * @return string
      */
-    private function getExportInformation($type)
+    private function getExportInformation(string $type)
     {
         $info = $this->translator->trans('export.footer_template', [
             '%method%' => $type,

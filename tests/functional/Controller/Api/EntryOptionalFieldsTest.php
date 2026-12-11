@@ -76,7 +76,7 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $this->assertSame($expectedValue, $response[$responseField]);
     }
 
-    public static function provideClearedFields()
+    public static function provideClearedFields(): \Generator
     {
         foreach (['PATCH', 'POST'] as $method) {
             foreach (['title', 'content', 'language', 'preview_picture', 'published_at', 'authors', 'tags', 'origin_url', 'archive', 'starred', 'public'] as $field) {
@@ -148,7 +148,7 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $this->assertSame($expected, $this->reloadSnapshot($entry->getId()));
     }
 
-    public static function provideMethods()
+    public static function provideMethods(): \Generator
     {
         yield 'PATCH' => ['PATCH'];
         yield 'POST' => ['POST'];
@@ -159,7 +159,7 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
         $entry = new Entry($em->getReference(User::class, $this->getUserId()));
         $entry->setUrl('https://example.org/new-article?case=' . uniqid());
-        $this->mockExtraction('POST', static function (Entry $fetchedEntry) {
+        $this->mockExtraction('POST', static function (Entry $fetchedEntry): void {
             $fetchedEntry->setTitle('Fetched title');
             $fetchedEntry->setContent('Fetched content');
             $fetchedEntry->setReadingTime(5);

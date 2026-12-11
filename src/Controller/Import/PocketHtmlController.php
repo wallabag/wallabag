@@ -31,7 +31,7 @@ class PocketHtmlController extends HtmlController
         return parent::indexAction($request, $translator);
     }
 
-    protected function getImportService()
+    protected function getImportService(): PocketHtmlImport
     {
         if ($this->craueConfig->get('import_with_rabbitmq')) {
             $this->pocketHtmlImport->setProducer($this->rabbitMqProducer);
