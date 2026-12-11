@@ -31,6 +31,7 @@ class ContentProxy
         protected LoggerInterface $logger,
         protected $fetchingErrorMessage,
         protected $storeArticleHeaders = false,
+        protected ?WebArchive $webArchive = null,
     ) {
         $this->mimeTypes = new MimeTypes();
     }
@@ -64,8 +65,16 @@ class ContentProxy
         }
 
         if (false === $disableContentUpdate) {
+            $canUseWebArchive = empty($content['html']) && (null === $entry->getContent() || str_starts_with($entry->getContent(), $this->fetchingErrorMessage));
+
             try {
-                $fetchedContent = array_filter($graby->fetchContent($url), static function ($value, $key) {
+                $fetchedContent = $graby->fetchContent($url);
+
+                if ($canUseWebArchive && \in_array($fetchedContent['status'] ?? null, [404, 410], true)) {
+                    $fetchedContent = $this->fetchFromWebArchive($graby, $url, $fetchedContent);
+                }
+
+                $fetchedContent = array_filter($fetchedContent, static function ($value, $key) {
                     if ('html' === $key) {
                         return true;
                     }
@@ -213,6 +222,26 @@ class ContentProxy
         $entry->setTitle($path);
     }
 
+    private function fetchFromWebArchive(Graby $graby, string $url, array $fetchedContent): array
+    {
+        $snapshotUrl = $this->webArchive?->findSnapshot($url);
+
+        if (null === $snapshotUrl) {
+            return $fetchedContent;
+        }
+
+        $archivedContent = $graby->fetchContent($snapshotUrl);
+
+        if (200 !== ($archivedContent['status'] ?? null) || empty($archivedContent['html']) || $this->fetchingErrorMessage === $archivedContent['html']) {
+            return $fetchedContent;
+        }
+
+        return array_merge($archivedContent, [
+            'url' => $url,
+            'status' => $fetchedContent['status'],
+        ]);
+    }
+
     /**
      * Try to sanitize the title of the fetched content from wrong character encodings and invalid UTF-8 character.
      *
@@ -290,6 +319,8 @@ class ContentProxy
             if (!empty($content['description'])) {
                 $content['html'] .= self::FETCHING_ERROR_DESCRIPTION_PREFIX . $content['description'];
             }
+        } else {
+            $entry->setNotParsed(false);
         }
 
         $entry->setContent($content['html']);

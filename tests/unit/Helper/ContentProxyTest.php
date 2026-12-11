@@ -17,6 +17,7 @@ use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\RuleBasedIgnoreOriginProcessor;
 use Wallabag\Helper\RuleBasedTagger;
+use Wallabag\Helper\WebArchive;
 
 final class ContentProxyTest extends TestCase
 {
@@ -1342,6 +1343,62 @@ final class ContentProxyTest extends TestCase
         $this->assertSame($expected_entry_url, $entry->getUrl());
         $this->assertSame($expected_domain, $entry->getDomainName());
         $this->assertSame($expected_origin_url, $entry->getOriginUrl());
+    }
+
+    /**
+     * @dataProvider entriesWithoutContent
+     */
+    public function testNotFoundArticleIsFetchedFromTheWebArchive(bool $previouslyFailed): void
+    {
+        $entry = new Entry(new User());
+
+        if ($previouslyFailed) {
+            $entry->setContent($this->fetchingErrorMessage);
+            $entry->setNotParsed(true);
+        }
+
+        $this->getWebArchiveProxy()->updateEntry($entry, 'https://example.com/gone');
+
+        $this->assertSame('https://example.com/gone', $entry->getUrl());
+        $this->assertSame('<p>Archived</p>', $entry->getContent());
+        $this->assertSame('404', (string) $entry->getHttpStatus());
+        $this->assertFalse($entry->isNotParsed());
+    }
+
+    public static function entriesWithoutContent(): iterable
+    {
+        yield 'new entry' => [false];
+        yield 'failed entry' => [true];
+    }
+
+    public function testSavedContentIsNotReplacedByTheWebArchive(): void
+    {
+        $entry = new Entry(new User());
+        $entry->setUrl('https://example.com/gone');
+        $entry->setContent('<p>Saved</p>');
+        $entry->setNotParsed(true);
+
+        $this->getWebArchiveProxy()->updateEntry($entry, 'https://example.com/gone');
+
+        $this->assertSame($this->fetchingErrorMessage, $entry->getContent());
+    }
+
+    private function getWebArchiveProxy(): ContentProxy
+    {
+        $graby = $this->getMockBuilder(Graby::class)
+            ->onlyMethods(['fetchContent'])
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $graby->method('fetchContent')
+            ->willReturnCallback(fn (string $url): array => str_starts_with($url, 'https://web.archive.org/')
+                ? ['status' => 200, 'html' => '<p>Archived</p>', 'url' => $url]
+                : ['status' => 404, 'html' => $this->fetchingErrorMessage, 'url' => $url]);
+
+        $webArchive = $this->createMock(WebArchive::class);
+        $webArchive->method('findSnapshot')->willReturn('https://web.archive.org/web/2020/https://example.com/gone');
+
+        return new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage, false, $webArchive);
     }
 
     /**
