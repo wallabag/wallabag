@@ -61,10 +61,10 @@ class EntryFilterType extends AbstractType
                     $min = (int) ($lower * $user->getConfig()->getReadingSpeed() / Utils::DEFAULT_WORDS_PER_MINUTE);
                     $max = (int) ($upper * $user->getConfig()->getReadingSpeed() / Utils::DEFAULT_WORDS_PER_MINUTE);
 
-                    if (null === $lower && null !== $upper) {
+                    if (null === $lower) {
                         // only lower value is defined: query all entries with reading LOWER THAN this value
                         $expression = $filterQuery->getExpr()->lte($field, $max);
-                    } elseif (null !== $lower && null === $upper) {
+                    } elseif (null === $upper) {
                         // only upper value is defined: query all entries with reading GREATER THAN this value
                         $expression = $filterQuery->getExpr()->gte($field, $min);
                     } else {

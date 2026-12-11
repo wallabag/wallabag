@@ -120,7 +120,7 @@ class PocketCsvControllerTest extends WallabagTestCase
             ->findBy(['user' => $this->getLoggedInUserId()]);
 
         $expectedEntries = [
-            'http://youmightnotneedjquery.com/,1600322788',
+            'http://youmightnotneedjquery.com/',
             'https://jp-lambert.me/est-ce-que-jai-besoin-d-un-scrum-master-604f5a471c73',
             'https://www.monde-diplomatique.fr/2020/09/HALIMI/62165',
             'https://www.reddit.com/r/DataHoarder/comments/ioupbk/archivebox_question_how_do_i_import_links_from_a/',
@@ -140,6 +140,7 @@ class PocketCsvControllerTest extends WallabagTestCase
         }, $expectedEntries);
 
         $this->assertCount(\count($expectedEntries), $matchedEntries, 'Should have 7 entries imported from pocket.csv');
+        $this->assertNotContains(null, $matchedEntries, 'Should have 7 entries imported from pocket.csv');
     }
 
     public function testImportWallabagWithEmptyFile(): void

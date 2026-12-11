@@ -8,10 +8,37 @@ parameters:
         - tests
 
     symfony:
-        container_xml_path: %rootDir%/../../../var/cache/dev/AppKernelDevDebugContainer.xml
+        containerXmlPath: %rootDir%/../../../var/cache/dev/AppKernelDevDebugContainer.xml
 
     doctrine:
         objectManagerLoader: tests/object-manager.php
 
     inferPrivatePropertyTypeFromConstructor: true
     checkNullables: true
+
+    ignoreErrors:
+        # service name comes from the command argument
+        -
+            identifier: method.alreadyNarrowedType
+            path: src/Command/Import/RedisWorkerCommand.php
+
+        # Laminas getLink() returns null when the entry has no link
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/Helper/FeedFetcher.php
+
+        # the request body stream can be closed before the closure runs
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/HttpClient/HostnameDenyListHttpClient.php
+            count: 2
+
+        # keep the original entry count check
+        -
+            identifier: method.alreadyNarrowedType
+            path: tests/functional/Controller/Import/PocketCsvControllerTest.php
+
+        # isStopJob() always returns false, keep the check that the worker never stops
+        -
+            identifier: method.alreadyNarrowedType
+            path: tests/unit/Consumer/RedisEntryConsumerTest.php

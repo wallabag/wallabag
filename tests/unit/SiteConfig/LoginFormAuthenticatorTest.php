@@ -44,7 +44,7 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 
     public function testLoginDoesNotRequestBlockedHost(): void
@@ -133,7 +133,7 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 
     // testing preg_match
@@ -188,7 +188,7 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 
     public function testLoginWithBadSiteConfigNotLoggedInData(): void
@@ -294,6 +294,6 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 }

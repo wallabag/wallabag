@@ -36,14 +36,12 @@ TWIG;
                 $this->assertSame('html body 666666', $email->getHtmlBody());
 
                 $this->assertCount(1, $email->getTo());
-                /** @var Address[] $addresses */
                 $addresses = $email->getTo();
                 $this->assertInstanceOf(Address::class, $addresses[0]);
                 $this->assertSame('', $addresses[0]->getName());
                 $this->assertSame('test@wallabag.io', $addresses[0]->getAddress());
 
                 $this->assertCount(1, $email->getFrom());
-                /** @var Address[] $addresses */
                 $addresses = $email->getFrom();
                 $this->assertInstanceOf(Address::class, $addresses[0]);
                 $this->assertSame('wallabag test', $addresses[0]->getName());
