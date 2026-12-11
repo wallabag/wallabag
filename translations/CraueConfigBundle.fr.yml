@@ -28,6 +28,7 @@ matomo_site_id: ID de votre site dans Matomo
 matomo_enabled: Activer Matomo
 share_public: Autoriser les URL publiques pour les articles
 download_images_enabled: Télécharger les images en local
+webarchive_enabled: "Récupérer la copie de la Wayback Machine quand un article est introuvable (envoie l'adresse à archive.org)"
 restricted_access: Activer l'authentification pour les sites avec paywall
 api_user_registration: Activer la création de compte depuis l'API
 store_article_headers: Activer le stockage des en-têtes HTTP de chaque article

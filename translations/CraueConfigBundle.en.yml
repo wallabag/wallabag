@@ -29,6 +29,7 @@ matomo_site_id: ID of your website in Matomo
 matomo_enabled: Enable Matomo
 share_public: Allow public URLs for entries
 download_images_enabled: Download images locally
+webarchive_enabled: "Fetch the Wayback Machine copy when an article is not found (sends its address to archive.org)"
 restricted_access: Enable authentication for paywalled websites
 api_user_registration: Turn on user registration via the API
 store_article_headers: Enable if wallabag stores HTTP headers for each article
