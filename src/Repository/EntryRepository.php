@@ -194,8 +194,9 @@ class EntryRepository extends ServiceEntityRepository
 
         // We lower() all parts here because PostgreSQL 'LIKE' verb is case-sensitive
         // Annotations are checked with a subquery: joining them would repeat each entry once per annotation
+        // Its alias isn't "a", which the annotated entries filter uses to join the annotations
         $qb
-            ->andWhere('lower(e.content) LIKE lower(:term) OR lower(e.title) LIKE lower(:term) OR lower(e.url) LIKE lower(:term) OR e.id IN (SELECT IDENTITY(a.entry) FROM ' . Annotation::class . ' a WHERE a.user = :userId AND lower(a.text) LIKE lower(:term))')
+            ->andWhere('lower(e.content) LIKE lower(:term) OR lower(e.title) LIKE lower(:term) OR lower(e.url) LIKE lower(:term) OR e.id IN (SELECT IDENTITY(a2.entry) FROM ' . Annotation::class . ' a2 WHERE a2.user = :userId AND lower(a2.text) LIKE lower(:term))')
             ->setParameter('term', '%' . $term . '%');
 
         return $qb;
