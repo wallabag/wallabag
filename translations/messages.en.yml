@@ -445,6 +445,7 @@ quickstart:
         paragraph_1: We'll accompany you on your visit to wallabag and show you some features that might interest you.
         paragraph_2: Follow us!
     configure:
+        apps: 'Install the browser extension or mobile app'
         title: Configure the application
         description: In order to have an application which suits you, have a look into the configuration of wallabag.
         language: Change language and interface
@@ -464,6 +465,7 @@ quickstart:
         new_article: Save your first article
         unread_articles: And classify it!
     migrate:
+        import: 'Or import your articles'
         title: Migrate from an existing service
         description: Are you using another service? We'll help you to retrieve your data on wallabag.
         pocket: Migrate from Pocket
@@ -471,6 +473,9 @@ quickstart:
         wallabag_v2: Migrate from wallabag v2
         readability: Migrate from Readability
         instapaper: Migrate from Instapaper
+    next_steps:
+        title: 'Going further'
+        documentation: 'Documentation (in English)'
     developer:
         title: Developers
         description: 'We also thought of the developers: Docker, API, translations, etc.'

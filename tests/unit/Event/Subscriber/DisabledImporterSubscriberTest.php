@@ -32,18 +32,6 @@ class DisabledImporterSubscriberTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testQuickstartGetsTheAvailabilityOfItsImporters(): void
-    {
-        $event = $this->createEvent('quickstart');
-
-        (new DisabledImporterSubscriber(['readability']))->onKernelController($event);
-
-        $this->assertSame(
-            ['pocket_csv' => true, 'readability' => false, 'instapaper' => true],
-            $event->getRequest()->attributes->get('quickstart_importers'),
-        );
-    }
-
     private function createSubscriber(): DisabledImporterSubscriber
     {
         return new DisabledImporterSubscriber([' pinboard']);

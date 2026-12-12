@@ -33,20 +33,7 @@ class DisabledImporterSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $request = $event->getRequest();
-        $route = $request->attributes->get('_route');
-
-        if ('quickstart' === $route) {
-            $importers = [];
-
-            foreach (['pocket_csv', 'readability', 'instapaper'] as $alias) {
-                $importers[$alias] = !\in_array('import_' . $alias, $this->disabledRoutes, true);
-            }
-
-            $request->attributes->set('quickstart_importers', $importers);
-
-            return;
-        }
+        $route = $event->getRequest()->attributes->get('_route');
 
         if (\in_array($route, $this->disabledRoutes, true)) {
             throw new NotFoundHttpException('This importer is disabled.');

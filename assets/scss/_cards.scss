@@ -274,9 +274,98 @@ a.original:not(.waves-effect) {
   height: auto;
 }
 
-.quickstart .card .card-action a,
-.quickstart .card .card-action a:hover {
-  color: #fff !important;
+.quickstart h2 {
+  margin-top: 16px;
+  font-size: 2.92rem;
+}
+
+.quickstart .quickstart-more a,
+.quickstart .quickstart-import a,
+.quickstart .quickstart-hint-small a {
+  color: #00838f !important;
+}
+
+.dark-theme .quickstart .quickstart-more a,
+.dark-theme .quickstart .quickstart-import a,
+.dark-theme .quickstart .quickstart-hint-small a {
+  color: #4dd0e1 !important;
+}
+
+.quickstart-hint {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-right: 85px;
+
+  svg {
+    color: #00838f;
+  }
+
+  p {
+    align-self: flex-end;
+    margin: 0;
+    font-size: 1.6rem;
+  }
+}
+
+.dark-theme .quickstart-hint svg {
+  color: #4dd0e1;
+}
+
+.quickstart-hint-small {
+  font-size: 1.3rem;
+  text-align: center;
+
+  svg {
+    display: block;
+    overflow: visible;
+    color: #00838f;
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.dark-theme .quickstart-hint-small svg {
+  color: #4dd0e1;
+}
+
+.quickstart .quickstart-import {
+  text-align: right;
+  margin: 4px 175px 0 0;
+}
+
+@media only screen and (max-width: 992px) {
+  .quickstart .quickstart-import {
+    text-align: center;
+    margin-right: 0;
+  }
+}
+
+.quickstart-logo {
+  width: 180px;
+  max-width: 60%;
+  margin-top: 24px;
+}
+
+.dark-theme .quickstart-logo {
+  filter: invert(100%);
+}
+
+.quickstart .quickstart-more {
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 24px;
+  }
+
+  a {
+    display: inline-block;
+    padding: 6px 0;
+  }
 }
 
 .settings .tabs-container {
