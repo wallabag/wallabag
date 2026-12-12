@@ -716,41 +716,24 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Returns a random entry, filtering by status.
+     * Returns a random entry among the ones matching the given query builder.
      *
-     * @param int    $userId
-     * @param string $type   Can be unread, archive, starred, etc
+     * @param QueryBuilder $qb A query builder on entries aliased "e", like the ones returned by the getBuilderFor*ByUser methods
      *
      * @throws NoResultException
      *
      * @return Entry
      */
-    public function getRandomEntry($userId, $type = '')
+    public function getRandomEntry(QueryBuilder $qb)
     {
-        $qb = $this->getQueryBuilderByUser($userId)
-            ->select('e.id');
-
-        switch ($type) {
-            case 'unread':
-                $qb->andWhere('e.isArchived = false');
-                break;
-            case 'archive':
-                $qb->andWhere('e.isArchived = true');
-                break;
-            case 'starred':
-                $qb->andWhere('e.isStarred = true');
-                break;
-            case 'untagged':
-                $qb->leftJoin('e.tags', 't');
-                $qb->andWhere('t.id is null');
-                break;
-            case 'annotated':
-                $qb->leftJoin('e.annotations', 'a');
-                $qb->andWhere('a.id is not null');
-                break;
-        }
-
-        $ids = $qb->getQuery()->getArrayResult();
+        // joins (on annotations for example) can return the same entry more than once:
+        // keep each entry once so they all have the same chance to be picked.
+        // The order is useless here, and PostgreSQL does not allow DISTINCT with an order on a column not selected
+        $ids = (clone $qb)
+            ->select('DISTINCT e.id')
+            ->resetDQLPart('orderBy')
+            ->getQuery()
+            ->getArrayResult();
 
         if (empty($ids)) {
             throw new NoResultException();
