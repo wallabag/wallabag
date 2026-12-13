@@ -1281,11 +1281,12 @@ class EntryRestController extends WallabagRestController
                 $tags = explode(',', $tags);
 
                 foreach ($tags as $label) {
-                    $label = trim($label);
+                    // tags are saved in lowercase
+                    $label = trim(mb_convert_case($label, \MB_CASE_LOWER));
 
                     $tag = $tagRepository->findOneByLabel($label);
 
-                    if (false !== $tag) {
+                    if (null !== $tag) {
                         $entry->removeTag($tag);
                     }
                 }

@@ -1570,6 +1570,33 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertCount(0, $entry->getTags());
     }
 
+    public function testDeleteEntriesTagsListActionIgnoresUnknownTagsAndCase(): void
+    {
+        $em = $this->client->getContainer()->get(EntityManagerInterface::class);
+        $entry = new Entry($this->user);
+        $entry->setUrl('http://0.0.0.0/test-entry');
+        $entry->addTag((new Tag())->setLabel('foo-tag'));
+        $entry->addTag((new Tag())->setLabel('bar-tag'));
+        $em->persist($entry);
+        $em->flush();
+
+        $this->client = $this->createAuthorizedClient();
+
+        $list = [
+            [
+                'url' => 'http://0.0.0.0/test-entry',
+                'tags' => 'unknown-tag, Foo-Tag',
+            ],
+        ];
+
+        $this->client->request('DELETE', '/api/entries/tags/list?list=' . json_encode($list));
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $entry = $em->getRepository(Entry::class)->find($entry->getId());
+        \assert($entry instanceof Entry);
+        $this->assertSame(['bar-tag'], array_values($entry->getTagsLabel()));
+    }
+
     public function testDeleteEntriesTagsListActionNoList(): void
     {
         $this->client->request('DELETE', '/api/entries/tags/list?list=' . json_encode([]));
