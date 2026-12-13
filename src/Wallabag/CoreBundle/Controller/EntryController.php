@@ -696,7 +696,10 @@ class EntryController extends AbstractController
             $entries->setCurrentPage($page);
         } catch (OutOfRangeCurrentPageException $e) {
             if ($page > 1) {
-                return $this->redirect($this->generateUrl($type, ['page' => $entries->getNbPages()]), 302);
+                return $this->redirect($this->generateUrl(
+                    $request->attributes->get('_route'),
+                    ['page' => $entries->getNbPages()] + $request->attributes->get('_route_params') + $request->query->all()
+                ), 302);
             }
         }
 

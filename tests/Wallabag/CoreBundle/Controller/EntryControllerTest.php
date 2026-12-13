@@ -1955,4 +1955,45 @@ class EntryControllerTest extends WallabagCoreTestCase
         $this->assertSame(200, $client->getResponse()->getStatusCode());
         $this->assertCount(4, $crawler->filter('ol.entries > li'));
     }
+
+    public function testPageAfterTheLastOneKeepsTheFilters()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $client->request('GET', '/all/list/900?entry_filter[isStarred]=1');
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/all/list?entry_filter%5BisStarred%5D=1', $client->getResponse()->headers->get('location'));
+
+        $client->request('GET', '/search/900?search_entry[term]=title&currentRoute=all');
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/search?search_entry%5Bterm%5D=title&currentRoute=all', $client->getResponse()->headers->get('location'));
+    }
+
+    public function testPageAfterTheLastOneOfSameDomainEntries()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entry = $this->getEntityManager()
+            ->getRepository(Entry::class)
+            ->findByUrlAndUserId('http://0.0.0.0/entry1', $this->getLoggedInUserId());
+
+        $client->request('GET', '/domain/' . $entry->getId() . '/900');
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/domain/' . $entry->getId(), $client->getResponse()->headers->get('location'));
+    }
+
+    public function testFilterOnAnnotatedStatusInAnnotatedList()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $nbEntries = $client->request('GET', '/annotated/list')->filter($this->entryDataTestAttribute)->count();
+        $this->assertGreaterThan(0, $nbEntries);
+
+        $crawler = $client->request('GET', '/annotated/list?entry_filter[isAnnotated]=1');
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount($nbEntries, $crawler->filter($this->entryDataTestAttribute));
+    }
 }
