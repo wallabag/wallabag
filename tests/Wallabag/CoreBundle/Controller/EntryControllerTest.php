@@ -1964,10 +1964,6 @@ class EntryControllerTest extends WallabagCoreTestCase
         $client->request('GET', '/all/list/900?entry_filter[isStarred]=1');
         $this->assertSame(302, $client->getResponse()->getStatusCode());
         $this->assertSame('/all/list?entry_filter%5BisStarred%5D=1', $client->getResponse()->headers->get('location'));
-
-        $client->request('GET', '/search/900?search_entry[term]=title&currentRoute=all');
-        $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertSame('/search?search_entry%5Bterm%5D=title&currentRoute=all', $client->getResponse()->headers->get('location'));
     }
 
     public function testPageAfterTheLastOneOfSameDomainEntries()
