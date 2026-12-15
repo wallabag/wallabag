@@ -61,6 +61,34 @@ cURL example:
 curl --get "https://localhost:8000/api/entries.html?access_token=ZGJmNTA2MDdmYTdmNWFiZjcxOWY3MWYyYzkyZDdlNWIzOTU4NWY3NTU1MDFjOTdhMTk2MGI3YjY1ZmI2NzM5MA"
 ```
 
+## Checking article extraction status
+
+Entry responses include the boolean `is_not_parsed` field. A value of `true`
+means wallabag could not extract the article and stored its fetching-error
+message, possibly with a fallback description. A value of `false` means the
+entry is not marked as a parsing failure. A successful refetch clears the flag.
+
+Use `detail=metadata` to retrieve the status without returning the article
+content:
+
+```bash
+curl -sS -H "Authorization: Bearer $TOKEN" \
+  "$WALLABAG/api/entries/123.json?detail=metadata"
+```
+
+The response includes `"is_not_parsed": true` (or `false`) and
+`"content": null`.
+
+To list failed entries, use the existing `notParsed` filter with metadata:
+
+```bash
+curl -sS -H "Authorization: Bearer $TOKEN" \
+  "$WALLABAG/api/entries.json?notParsed=1&detail=metadata"
+```
+
+Use `notParsed=0` for entries not marked as failures, or omit the filter for
+all entries. The list response is paginated.
+
 ## Adding your first entry
 
 Documentation for this method: https://app.wallabag.it/api/doc#post--api-entries.{_format}

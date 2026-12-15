@@ -274,6 +274,13 @@ class EntryRestController extends WallabagRestController
      *         )
      *     ),
      *     @OA\Parameter(
+     *         name="notParsed",
+     *         in="query",
+     *         description="Filter by extraction failure: 1 for failed entries, 0 for entries not marked as failed.",
+     *         required=false,
+     *         @OA\Schema(type="integer", enum={0, 1})
+     *     ),
+     *     @OA\Parameter(
      *         name="domain_name",
      *         in="query",
      *         description="filter entries with the given domain name",
@@ -308,7 +315,7 @@ class EntryRestController extends WallabagRestController
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned entries include the boolean is_not_parsed extraction status, including when detail=metadata."
      *     )
      * )
      *
@@ -414,7 +421,7 @@ class EntryRestController extends WallabagRestController
      *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned entry includes the boolean is_not_parsed extraction status, including when detail=metadata."
      *     )
      * )
      *

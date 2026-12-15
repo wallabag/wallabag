@@ -243,7 +243,7 @@ final class ContentProxyTest extends TestCase
         $this->assertTrue($entry->isNotParsed());
     }
 
-    public function testWithContent(): void
+    public function testSuccessfulFetchClearsPreviousParsingFailure(): void
     {
         $tagger = $this->getTaggerMock();
         $tagger->expects($this->once())
@@ -273,7 +273,7 @@ final class ContentProxyTest extends TestCase
             ]);
 
         $proxy = new ContentProxy($graby, $tagger, $ruleBasedIgnoreOriginProcessor, $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
-        $entry = new Entry(new User());
+        $entry = (new Entry(new User()))->setNotParsed(true);
         $proxy->updateEntry($entry, 'http://0.0.0.0');
 
         $this->assertSame('http://1.1.1.1', $entry->getUrl());

@@ -226,7 +226,7 @@ class Entry
      * @var bool
      */
     #[ORM\Column(name: 'is_not_parsed', type: 'boolean', options: ['default' => false])]
-    #[Exclude]
+    #[SerializedName('is_not_parsed')]
     #[Groups(['entries_for_user', 'export_all'])]
     private $isNotParsed = false;
 

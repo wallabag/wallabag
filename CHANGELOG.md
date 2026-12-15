@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Improvements
+
+* Expose the boolean `is_not_parsed` field in entry API responses, including metadata-only requests.
+
+### Fixes
+
+* Clear the parsing-failure flag when a previously failed entry is fetched successfully.
+
 ## [2.7.0-alpha.2](https://github.com/wallabag/wallabag/tree/2.7.0-alpha.2)
 [Full Changelog](https://github.com/wallabag/wallabag/compare/2.7.0-alpha.1...2.7.0-alpha.2)
 
