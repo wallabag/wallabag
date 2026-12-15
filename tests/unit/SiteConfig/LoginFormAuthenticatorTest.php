@@ -44,7 +44,18 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
+        $this->assertSame(1, $browserClient->getRequestsCount());
+        $this->assertSame('POST', $browserResponse->getRequestMethod());
+        $this->assertSame('http://example.com/login', $browserResponse->getRequestUrl());
+
+        parse_str($browserResponse->getRequestOptions()['body'], $submittedFields);
+        $this->assertSame([
+            'username' => 'johndoe',
+            'password' => 'unkn0wn',
+            'action' => 'login',
+            'foo' => 'bar',
+        ], $submittedFields);
     }
 
     public function testLoginDoesNotRequestBlockedHost(): void
@@ -133,7 +144,19 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
+        $this->assertSame(1, $browserClient->getRequestsCount());
+        $this->assertSame('POST', $browserResponse->getRequestMethod());
+        $this->assertSame('http://example.com/login', $browserResponse->getRequestUrl());
+
+        parse_str($browserResponse->getRequestOptions()['body'], $submittedFields);
+        $this->assertSame([
+            'username' => 'johndoe',
+            'password' => 'unkn0wn',
+            'action' => 'login',
+            'foo' => 'bar',
+            'security' => '',
+        ], $submittedFields);
     }
 
     // testing preg_match
@@ -157,7 +180,8 @@ final class LoginFormAuthenticatorTest extends TestCase
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])
             ->getMock();
-        $browser->method('request')
+        $browser->expects($this->once())
+            ->method('request')
             ->with(
                 'POST',
                 'https://aoc.media/wp-admin/admin-ajax.php',
@@ -188,7 +212,7 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 
     public function testLoginWithBadSiteConfigNotLoggedInData(): void
@@ -261,7 +285,8 @@ final class LoginFormAuthenticatorTest extends TestCase
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])
             ->getMock();
-        $browser->method('request')
+        $browser->expects($this->once())
+            ->method('request')
             ->with(
                 'POST',
                 'https://compte.nextinpact.com/Account/Login',
@@ -294,6 +319,6 @@ final class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 }

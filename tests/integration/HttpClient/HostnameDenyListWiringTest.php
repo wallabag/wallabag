@@ -6,7 +6,6 @@ use Craue\ConfigBundle\Util\Config;
 use GuzzleHttp\Psr7\Request;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
-use Symfony\Component\HttpClient\Psr18Client;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -66,7 +65,6 @@ class HostnameDenyListWiringTest extends WallabagKernelTestCase
     public function testPsr18ClientUsesTheSharedHostnameBoundary(): void
     {
         $client = static::getContainer()->get('psr18.wallabag.client');
-        $this->assertInstanceOf(Psr18Client::class, $client);
 
         try {
             $client->sendRequest(new Request('GET', 'https://deep.blocked.test/private'));

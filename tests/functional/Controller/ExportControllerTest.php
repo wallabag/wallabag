@@ -398,13 +398,13 @@ class ExportControllerTest extends WallabagTestCase
         $content = new \SimpleXMLElement($client->getResponse()->getContent());
         $this->assertGreaterThan(0, $content->count());
         $this->assertCount(\count($contentInDB), $content);
-        $this->assertNotEmpty('id', (string) $content->entry[0]->id);
-        $this->assertNotEmpty('title', (string) $content->entry[0]->title);
-        $this->assertNotEmpty('url', (string) $content->entry[0]->url);
-        $this->assertNotEmpty('content', (string) $content->entry[0]->content);
-        $this->assertNotEmpty('domain_name', (string) $content->entry[0]->domain_name);
-        $this->assertNotEmpty('created_at', (string) $content->entry[0]->created_at);
-        $this->assertNotEmpty('updated_at', (string) $content->entry[0]->updated_at);
+        $this->assertNotEmpty((string) $content->entry[0]->id, 'id');
+        $this->assertNotEmpty((string) $content->entry[0]->title, 'title');
+        $this->assertNotEmpty((string) $content->entry[0]->url, 'url');
+        $this->assertNotEmpty((string) $content->entry[0]->content, 'content');
+        $this->assertNotEmpty((string) $content->entry[0]->domain_name, 'domain_name');
+        $this->assertNotEmpty((string) $content->entry[0]->created_at, 'created_at');
+        $this->assertNotEmpty((string) $content->entry[0]->updated_at, 'updated_at');
     }
 
     public function testMdExport(): void

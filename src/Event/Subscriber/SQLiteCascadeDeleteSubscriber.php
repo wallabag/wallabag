@@ -61,16 +61,12 @@ readonly class SQLiteCascadeDeleteSubscriber implements EventSubscriber
             return;
         }
 
-        if (null !== $entity->getTags()) {
-            foreach ($entity->getTags() as $tag) {
-                $entity->removeTag($tag);
-            }
+        foreach ($entity->getTags() as $tag) {
+            $entity->removeTag($tag);
         }
 
-        if (null !== $entity->getAnnotations()) {
-            foreach ($entity->getAnnotations() as $annotation) {
-                $em->remove($annotation);
-            }
+        foreach ($entity->getAnnotations() as $annotation) {
+            $em->remove($annotation);
         }
 
         $em->flush();

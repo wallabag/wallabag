@@ -785,6 +785,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertContains('bob', $content['published_by']);
         $this->assertContains('helen', $content['published_by']);
         $this->assertTrue($content['is_public'], 'A public link has been generated for that entry');
+
+        // decoded as object, to tell an empty JSON array from an empty JSON object
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent())->annotations);
     }
 
     public function testPostSameEntry(): void
@@ -1568,6 +1571,33 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $em->getRepository(Entry::class)->find($entry->getId());
         \assert($entry instanceof Entry);
         $this->assertCount(0, $entry->getTags());
+    }
+
+    public function testDeleteEntriesTagsListActionWithUnknownTag(): void
+    {
+        $em = $this->client->getContainer()->get(EntityManagerInterface::class);
+        $entry = new Entry($this->user);
+        $entry->setUrl('http://0.0.0.0/test-entry-unknown-tag');
+        $entry->addTag((new Tag())->setLabel('foo-tag'));
+        $entry->addTag((new Tag())->setLabel('bar-tag'));
+        $em->persist($entry);
+        $em->flush();
+
+        $this->client = $this->createAuthorizedClient();
+
+        $list = [
+            [
+                'url' => 'http://0.0.0.0/test-entry-unknown-tag',
+                'tags' => 'unknown-tag, foo-tag',
+            ],
+        ];
+
+        $this->client->request('DELETE', '/api/entries/tags/list?list=' . json_encode($list));
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $entry = $em->getRepository(Entry::class)->find($entry->getId());
+        \assert($entry instanceof Entry);
+        $this->assertSame(['bar-tag'], array_values($entry->getTags()->map(static fn (Tag $tag) => $tag->getLabel())->toArray()));
     }
 
     public function testDeleteEntriesTagsListActionNoList(): void
