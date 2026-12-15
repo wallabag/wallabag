@@ -11,7 +11,8 @@ final class SiteConfigTest extends TestCase
     {
         $config = new SiteConfig([]);
 
-        $this->assertInstanceOf(SiteConfig::class, $config);
+        $this->assertSame([], $config->getExtraFields());
+        $this->assertSame([], $config->getHttpHeaders());
     }
 
     public function testUnknownProperty(): void
@@ -42,6 +43,9 @@ final class SiteConfigTest extends TestCase
             ],
         ]);
 
-        $this->assertInstanceOf(SiteConfig::class, $config);
+        $this->assertSame('example.com', $config->getHost());
+        $this->assertTrue($config->requiresLogin());
+        $this->assertSame(['action' => 'login', 'foo' => 'bar'], $config->getExtraFields());
+        $this->assertSame(['user-agent' => 'Wallabag (Guzzle/5)'], $config->getHttpHeaders());
     }
 }

@@ -31,7 +31,11 @@ class FeedItemRepository extends ServiceEntityRepository
         return array_column($results, 'urlHash');
     }
 
-    /** @return list<FeedItem> */
+    /**
+     * @phpstan-impure
+     *
+     * @return list<FeedItem>
+     */
     public function findPending(FeedUrl $feed): array
     {
         return $this->findBy(['feed' => $feed, 'isTrashed' => false], [

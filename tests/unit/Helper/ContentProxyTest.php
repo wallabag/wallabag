@@ -609,7 +609,7 @@ final class ContentProxyTest extends TestCase
         $this->assertContains('Jeremy', $entry->getPublishedBy());
         $this->assertContains('Nico', $entry->getPublishedBy());
         $this->assertContains('Thomas', $entry->getPublishedBy());
-        $this->assertNotNull($entry->getHeaders(), 'Headers are stored, so value is not null');
+        $this->assertSame(['cache-control' => 'no-cache', 'content-type' => 'text/html'], $entry->getHeaders());
         $this->assertContains('no-cache', $entry->getHeaders());
         $this->assertFalse($entry->isNotParsed());
     }

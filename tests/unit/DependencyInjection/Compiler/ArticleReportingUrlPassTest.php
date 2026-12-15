@@ -62,7 +62,7 @@ final class ArticleReportingUrlPassTest extends TestCase
 
         $reportingUrl = $container->getParameter('wallabag.article_reporting_url');
 
-        $this->assertIsString($reportingUrl);
+        $this->assertSame(str_replace('%', '%%', $expectedUrl), $reportingUrl);
         $this->assertStringNotContainsString('env_', $reportingUrl);
         $this->assertSame($expectedUrl, $container->getParameterBag()->unescapeValue($reportingUrl));
     }

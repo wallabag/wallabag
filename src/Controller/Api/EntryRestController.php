@@ -1285,7 +1285,7 @@ class EntryRestController extends WallabagRestController
 
                     $tag = $tagRepository->findOneByLabel($label);
 
-                    if (false !== $tag) {
+                    if ($tag instanceof Tag) {
                         $entry->removeTag($tag);
                     }
                 }
