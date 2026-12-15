@@ -409,8 +409,8 @@ class EntriesExport
                 $write($this->toCsvLine([
                     $entry->getTitle(),
                     $entry->getURL(),
-                    // remove new line to avoid crazy results
-                    str_replace(["\r\n", "\r", "\n"], '', $entry->getContent()),
+                    // keep each entry on one line, the new lines separate words
+                    str_replace(["\r\n", "\r", "\n"], ' ', $entry->getContent()),
                     implode(', ', $entry->getTags()->toArray()),
                     $entry->getMimetype(),
                     $entry->getLanguage(),

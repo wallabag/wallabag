@@ -378,6 +378,26 @@ class ExportControllerTest extends WallabagCoreTestCase
         }
     }
 
+    public function testCsvExportKeepsWordsOnSeparateLinesApart()
+    {
+        $this->logInAs('empty');
+        $client = $this->getTestClient();
+
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl('https://example.org/lines');
+        $entry->setTitle('Lines');
+        $entry->setContent("<p>one\ntwo\r\nthree</p>");
+
+        $em = $this->getEntityManager();
+        $em->persist($entry);
+        $em->flush();
+
+        $client->request('GET', '/export/all.csv');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertStringContainsString(';"<p>one two three</p>";', $client->getInternalResponse()->getContent());
+    }
+
     public function testJsonExport()
     {
         $this->logInAs('admin');
