@@ -157,8 +157,7 @@ class EntryFilterType extends AbstractType
                         return false;
                     }
 
-                    $qb = $filterQuery->getQueryBuilder();
-                    $qb->innerJoin('e.annotations', 'a');
+                    return $filterQuery->createCondition($values['alias'] . '.annotations IS NOT EMPTY');
                 },
             ])
             ->add('previewPicture', CheckboxFilterType::class, [
