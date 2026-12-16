@@ -114,9 +114,7 @@ class DownloadImages
             return false;
         }
 
-        if (null === $relativePath) {
-            $relativePath = $this->getRelativePath($entryId);
-        }
+        $relativePath ??= $this->getRelativePath($entryId);
 
         $this->logger->debug('DownloadImages: working on image');
 

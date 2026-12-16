@@ -20,9 +20,7 @@ readonly class PreparePagerForEntries
      */
     public function prepare(AdapterInterface $adapter, ?User $user = null): Pagerfanta
     {
-        if (null === $user) {
-            $user = $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
-        }
+        $user ??= $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
 
         if (!$user instanceof User) {
             return new Pagerfanta(new NullAdapter());
