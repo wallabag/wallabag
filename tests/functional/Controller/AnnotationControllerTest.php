@@ -351,13 +351,6 @@ class AnnotationControllerTest extends WallabagTestCase
             ->getRepository(Annotation::class)
             ->findLastAnnotationByUserId($entry->getId(), $otherUser->getId());
 
-        $user = $em
-            ->getRepository(User::class)
-            ->findOneByUserName('admin');
-        $entry = $em
-            ->getRepository(Entry::class)
-            ->findOneByUsernameAndNotArchived('admin');
-
         if ('annotations' === $prefixUrl) {
             $this->logInAs('admin');
         }

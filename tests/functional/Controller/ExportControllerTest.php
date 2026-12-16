@@ -93,7 +93,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/archive.epub');
+        $client->request('GET', '/export/archive.epub');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -205,7 +205,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/all.pdf');
+        $client->request('GET', '/export/all.pdf');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -216,7 +216,7 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertSame('binary', $headers->get('content-transfer-encoding'));
 
         ob_start();
-        $crawler = $client->request('GET', '/export/tag_entries.pdf?tag=t:foo-bar');
+        $client->request('GET', '/export/tag_entries.pdf?tag=t:foo-bar');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -233,7 +233,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/all.txt');
+        $client->request('GET', '/export/all.txt');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -267,7 +267,7 @@ class ExportControllerTest extends WallabagTestCase
             ->getArrayResult();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/archive.csv');
+        $client->request('GET', '/export/archive.csv');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -306,7 +306,7 @@ class ExportControllerTest extends WallabagTestCase
             ->findByUrlAndUserId('http://0.0.0.0/entry1', $this->getLoggedInUserId());
 
         ob_start();
-        $crawler = $client->request('GET', '/export/' . $contentInDB->getId() . '.json');
+        $client->request('GET', '/export/' . $contentInDB->getId() . '.json');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -352,7 +352,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/search.json?search_entry[term]=entry+search&currentRoute=homepage');
+        $client->request('GET', '/export/search.json?search_entry[term]=entry+search&currentRoute=homepage');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -385,7 +385,7 @@ class ExportControllerTest extends WallabagTestCase
             ->getArrayResult();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/unread.xml');
+        $client->request('GET', '/export/unread.xml');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -435,7 +435,7 @@ class ExportControllerTest extends WallabagTestCase
         \assert($entry instanceof Entry);
 
         ob_start();
-        $crawler = $client->request('GET', '/export/same_domain.json?entry=' . $entry->getId());
+        $client->request('GET', '/export/same_domain.json?entry=' . $entry->getId());
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());

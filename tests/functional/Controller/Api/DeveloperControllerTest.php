@@ -83,7 +83,7 @@ class DeveloperControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $crawler = $client->request('GET', '/developer/howto/first-app');
+        $client->request('GET', '/developer/howto/first-app');
         $this->assertSame(200, $client->getResponse()->getStatusCode());
     }
 

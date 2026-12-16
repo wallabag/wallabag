@@ -1457,7 +1457,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/tagging-rule/export');
+        $client->request('GET', '/tagging-rule/export');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
