@@ -68,7 +68,7 @@ class FeedItemRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('intval', array_column($rows, 'feedId'));
+        return array_map(intval(...), array_column($rows, 'feedId'));
     }
 
     public function getPendingCountBuilder(User $user): QueryBuilder
