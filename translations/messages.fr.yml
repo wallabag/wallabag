@@ -441,6 +441,7 @@ quickstart:
         paragraph_1: Nous allons vous accompagner pour vous faire le tour de la maison et vous présenter quelques fonctionnalités qui pourraient vous intéresser pour vous approprier cet outil.
         paragraph_2: Suivez-nous !
     configure:
+        apps: 'Installez l’extension ou l’application mobile'
         title: Configurez l’application
         description: Pour voir une application qui vous correspond, allez voir du côté de la configuration de wallabag.
         language: Changez la langue et l'interface
@@ -461,6 +462,7 @@ quickstart:
         new_article: Ajoutez votre premier article
         unread_articles: Et rangez-le !
     migrate:
+        import: 'Ou importez vos articles'
         title: Migrez depuis un service existant
         description: Vous êtes un ancien utilisateur d’un service existant ? Nous allons vous aider à récupérer vos données sur wallabag.
         pocket: Migrez depuis Pocket
@@ -468,6 +470,9 @@ quickstart:
         wallabag_v2: Migrez depuis wallabag v2
         readability: Migrez depuis Readability
         instapaper: Migrez depuis Instapaper
+    next_steps:
+        title: 'Aller plus loin'
+        documentation: 'Documentation (en anglais)'
     developer:
         title: Pour les développeurs
         description: 'Nous avons aussi pensé aux développeurs : Docker, API, traductions, etc.'
