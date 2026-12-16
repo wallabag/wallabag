@@ -144,7 +144,7 @@ class EntryControllerTest extends WallabagTestCase
 
         $form = $crawler->filter('form[name=entry]')->form();
 
-        $crawler = $client->submit($form);
+        $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
     }
@@ -177,8 +177,6 @@ class EntryControllerTest extends WallabagTestCase
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
             ->findByUrlAndUserId($this->url, $this->getLoggedInUserId());
-
-        $author = $content->getPublishedBy();
 
         $this->assertInstanceOf(Entry::class, $content);
         $this->assertSame($this->url, $content->getUrl());
@@ -2052,7 +2050,6 @@ class EntryControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $container = $client->getContainer();
         $contentProxy = $this->getMockBuilder(ContentProxy::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['updateEntry'])
@@ -2088,7 +2085,6 @@ class EntryControllerTest extends WallabagTestCase
             ->getRepository(Entry::class)
             ->findByUrlAndUserId($url, $this->getLoggedInUserId());
 
-        $authors = $content->getPublishedBy();
         $this->assertSame('email_tracking.pdf', $content->getTitle());
         $this->assertSame('example.com', $content->getDomainName());
     }

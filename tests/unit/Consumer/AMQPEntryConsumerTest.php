@@ -147,9 +147,6 @@ JSON;
 
         $body = '{ "userId": 123 }';
 
-        $user = new User();
-        $entry = new Entry($user);
-
         $userRepository = $this->createMock(UserRepository::class);
 
         $userRepository
