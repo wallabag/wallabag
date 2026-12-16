@@ -464,9 +464,22 @@ class EntryRestController extends WallabagRestController
      *             enum={"xml", "json", "txt", "csv", "pdf", "epub"},
      *         )
      *     ),
+     *     @OA\Parameter(
+     *         name="If-None-Match",
+     *         in="header",
+     *         description="Previously received ETag for an EPUB export. Ignored for other formats.",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
      *     @OA\Response(
      *         response="200",
-     *         description="Returned when successful"
+     *         description="Returned when successful. EPUB exports support HEAD without generating the file.",
+     *         @OA\Header(header="ETag", description="Weak validator for the saved article and EPUB export metadata; EPUB only.", @OA\Schema(type="string")),
+     *         @OA\Header(header="Content-Length", description="Size of the generated EPUB in bytes; EPUB GET only.", @OA\Schema(type="integer"))
+     *     ),
+     *     @OA\Response(
+     *         response="304",
+     *         description="EPUB export metadata and content have not changed since the supplied ETag. No EPUB is generated."
      *     )
      * )
      *
@@ -476,6 +489,10 @@ class EntryRestController extends WallabagRestController
     #[IsGranted('VIEW', subject: 'entry')]
     public function getEntryExportAction(Entry $entry, Request $request, EntriesExport $entriesExport)
     {
+        if ('epub' === $request->attributes->get('_format')) {
+            return $entriesExport->exportEntryEpub($entry, $request);
+        }
+
         return $entriesExport
             ->setEntries($entry)
             ->updateTitle('entry')

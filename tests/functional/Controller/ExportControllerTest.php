@@ -85,6 +85,9 @@ class ExportControllerTest extends WallabagTestCase
         $client->request('GET', '/export/' . $content->getId() . '.pdf');
 
         $this->assertSame(404, $client->getResponse()->getStatusCode());
+
+        $client->request('HEAD', '/export/' . $content->getId() . '.epub', [], [], ['HTTP_IF_NONE_MATCH' => '*']);
+        $this->assertSame(404, $client->getResponse()->getStatusCode());
     }
 
     public function testEpubExport(): void
@@ -102,6 +105,42 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertSame('application/epub+zip', $headers->get('content-type'));
         $this->assertSame('attachment; filename="Archive articles.epub"', $headers->get('content-disposition'));
         $this->assertSame('binary', $headers->get('content-transfer-encoding'));
+    }
+
+    public function testSingleEntryEpubConditionalExport(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $entry = $client->getContainer()
+            ->get(EntityManagerInterface::class)
+            ->getRepository(Entry::class)
+            ->findOneByUsernameAndNotArchived('admin');
+        \assert($entry instanceof Entry);
+        $url = '/export/' . $entry->getId() . '.epub';
+
+        $client->request('HEAD', $url);
+        $response = $client->getResponse();
+        $this->assertSame(200, $response->getStatusCode());
+        $etag = $response->getEtag();
+        $this->assertNotNull($etag);
+        $this->assertMatchesRegularExpression('/^W\/"[a-f0-9]{64}"$/', $etag);
+        $this->assertSame('', $response->getContent());
+        $this->assertFalse($response->headers->has('Content-Length'));
+        $this->assertTrue($response->headers->hasCacheControlDirective('private'));
+
+        $client->request('GET', $url, [], [], ['HTTP_IF_NONE_MATCH' => $etag]);
+        $response = $client->getResponse();
+        $this->assertSame(304, $response->getStatusCode());
+        $this->assertSame($etag, $response->getEtag());
+        $this->assertSame('', $response->getContent());
+
+        $client->request('GET', $url, [], [], ['HTTP_IF_NONE_MATCH' => '"different"']);
+        $response = $client->getResponse();
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame($etag, $response->getEtag());
+        $this->assertSame('application/epub+zip', $response->headers->get('Content-Type'));
+        $this->assertSame((string) \strlen($response->getContent()), $response->headers->get('Content-Length'));
+        $this->assertStringStartsWith('PK', $response->getContent());
     }
 
     public function testEpubExportEscapesXmlSpecialCharacters(): void

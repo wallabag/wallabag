@@ -4,6 +4,7 @@ namespace Wallabag\Tests\Unit\Helper;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -16,6 +17,49 @@ use Wallabag\Helper\InstanceImageLocator;
 
 final class EntriesExportEpubTest extends TestCase
 {
+    public function testArticleRevisionCanBeCheckedWithoutGeneratingEpub(): void
+    {
+        $cleaner = $this->createMock(EpubContentCleaner::class);
+        $cleaner->expects($this->never())->method('clean');
+
+        $downloadImages = $this->createMock(DownloadImages::class);
+        $downloadImages->expects($this->never())->method('fetchImage');
+
+        $entry = $this->createMock(Entry::class);
+        $entry->method('getId')->willReturn(1);
+        $entry->method('getUserId')->willReturn(1);
+        $entry->method('getUrl')->willReturn('https://example.org/article');
+        $entry->method('getTitle')->willReturn('Article');
+        $entry->method('getLanguage')->willReturn('en');
+        $entry->method('getDomainName')->willReturn('example.org');
+        $entry->method('getCreatedAt')->willReturn(new \DateTime('2026-01-01'));
+        $entry->method('getContent')->willReturnOnConsecutiveCalls('<p>original</p>', '<p>original</p>', '<p>changed</p>');
+
+        $export = new EntriesExport(
+            $this->createMock(TranslatorInterface::class),
+            'https://app.wallabag.it',
+            '',
+            $this->createMock(TokenStorageInterface::class),
+            $cleaner,
+            $this->createMock(InstanceImageLocator::class),
+            $downloadImages,
+        );
+
+        $head = $export->exportEntryEpub($entry, Request::create('/', 'HEAD'));
+        $etag = $head->getEtag();
+        $this->assertNotNull($etag);
+        $this->assertSame(200, $head->getStatusCode());
+        $this->assertSame('', $head->getContent());
+
+        $conditional = $export->exportEntryEpub($entry, Request::create('/', 'GET', [], [], [], ['HTTP_IF_NONE_MATCH' => $etag]));
+        $this->assertSame(304, $conditional->getStatusCode());
+        $this->assertSame('', $conditional->getContent());
+
+        $changed = $export->exportEntryEpub($entry, Request::create('/', 'HEAD', [], [], [], ['HTTP_IF_NONE_MATCH' => $etag]));
+        $this->assertSame(200, $changed->getStatusCode());
+        $this->assertNotSame($etag, $changed->getEtag());
+    }
+
     public function testEpubWithAnElementTooBigToBeSplit(): void
     {
         $translator = $this->createMock(TranslatorInterface::class);

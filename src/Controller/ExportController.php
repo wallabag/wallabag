@@ -28,6 +28,10 @@ class ExportController extends AbstractController
     public function downloadEntryAction(Request $request, EntryRepository $entryRepository, EntriesExport $entriesExport, string $format, Entry $entry)
     {
         try {
+            if ('epub' === $format) {
+                return $entriesExport->exportEntryEpub($entry, $request);
+            }
+
             return $entriesExport
                 ->setEntries($entry)
                 ->updateTitle('entry')
