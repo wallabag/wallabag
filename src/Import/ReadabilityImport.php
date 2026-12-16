@@ -70,11 +70,7 @@ class ReadabilityImport extends AbstractFileImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['article__url'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['article__url']);
     }
 
     public function parseEntry(array $importedEntry)

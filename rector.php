@@ -1,5 +1,6 @@
 <?php
 
+use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\Config\RectorConfig;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 
@@ -20,6 +21,9 @@ return RectorConfig::configure()
         ClassPropertyAssignToConstructorPromotionRector::class => [
             __DIR__ . '/src/Entity/*',
         ],
+    ])
+    ->withRules([
+        SimplifyIfReturnBoolRector::class,
     ])
     ->withPhpSets()
     ->withTypeCoverageLevel(0);

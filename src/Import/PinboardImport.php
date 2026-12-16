@@ -70,11 +70,7 @@ class PinboardImport extends AbstractFileImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['href'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['href']);
     }
 
     public function parseEntry(array $importedEntry)

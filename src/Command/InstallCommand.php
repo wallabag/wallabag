@@ -450,11 +450,7 @@ class InstallCommand extends Command
 
         // custom verification for sqlite, since `getListDatabasesSQL` doesn't work for sqlite
         if ($connection->getDatabasePlatform() instanceof SqlitePlatform) {
-            if (isset($params['path']) && file_exists($params['path'])) {
-                return true;
-            }
-
-            return false;
+            return isset($params['path']) && file_exists($params['path']);
         }
 
         try {
