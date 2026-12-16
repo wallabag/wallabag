@@ -23,11 +23,7 @@ class FirefoxImport extends BrowserImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['uri'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['uri']);
     }
 
     protected function prepareEntry(array $entry = []): array
