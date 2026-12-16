@@ -39,6 +39,12 @@ security:
 
         main:
             pattern: ^/
+            # Sign-in through a trusted reverse proxy, see
+            # Wallabag\Event\Subscriber\RemoteUserSubscriber. Off unless
+            # WALLABAG_REMOTE_USER_HEADER is set.
+            remote_user:
+                provider: fos_userbundle
+                user: WALLABAG_REMOTE_USER
             form_login:
                 provider: fos_userbundle
                 csrf_token_generator: security.csrf.token_manager
