@@ -26,7 +26,7 @@ class RedisWorkerCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('serviceName', InputArgument::REQUIRED, 'Service to use: wallabag_v1, wallabag_v2, readability, pinboard, delicious, omnivore, firefox, chrome, instapaper or feeds')
+            ->addArgument('serviceName', InputArgument::REQUIRED, 'Service to use: wallabag_v1, wallabag_v2, readability, pinboard, delicious, omnivore, firefox, chrome, instapaper, feeds or opml')
             ->addOption('maxIterations', '', InputOption::VALUE_OPTIONAL, 'Number of iterations before stopping', false)
         ;
     }

@@ -12,4 +12,13 @@ Wallabag keeps the most recent 200 records and any articles that are still publi
 
 Use **Refresh** to check a subscription immediately. Wallabag shows the last successful refresh and flags a feed if it has not refreshed successfully for two days.
 
+### Import from an OPML file
+
+To migrate subscriptions from another feed reader, open **Feed subscriptions** and click **Import OPML**. Upload a `.opml` or `.xml` file to add all valid feed URLs in batch:
+
+- Enable **Import new articles automatically** if you want the imported subscriptions to save new articles directly in wallabag instead of waiting in manual review.
+- Feeds already present in your subscriptions (and duplicate entries within the same OPML file) are skipped automatically.
+- Nested folder outlines are traversed to find all feeds, without creating tags for folder names.
+- If your instance uses RabbitMQ or Redis for asynchronous imports, feeds are queued and processed in the background.
+
 An administrator can also schedule regular refreshes for all subscriptions with [`wallabag:fetch-rss`]({{< relref "/admin/console_commands.md" >}}).

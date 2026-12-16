@@ -2,18 +2,24 @@
 
 namespace Wallabag\Controller;
 
+use Craue\ConfigBundle\Util\Config;
 use Doctrine\ORM\EntityManagerInterface;
 use Laminas\Feed\Reader\Exception\ExceptionInterface as ReaderException;
+use OldSound\RabbitMqBundle\RabbitMq\ProducerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Wallabag\Entity\FeedUrl;
 use Wallabag\Form\Type\FeedUrlType;
+use Wallabag\Form\Type\OpmlImportType;
 use Wallabag\Helper\FeedFetcher;
 use Wallabag\Helper\FeedReader;
+use Wallabag\Import\OpmlImport;
 use Wallabag\Repository\FeedItemRepository;
 
 class FeedSubscriptionController extends AbstractController
@@ -22,6 +28,11 @@ class FeedSubscriptionController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly FeedReader $reader,
         private readonly FeedFetcher $fetcher,
+        private readonly OpmlImport $opmlImport,
+        private readonly Config $craueConfig,
+        private readonly ProducerInterface $rabbitMqProducer,
+        private readonly ProducerInterface $redisProducer,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -60,6 +71,54 @@ class FeedSubscriptionController extends AbstractController
         return $this->render('FeedSubscription/form.html.twig', [
             'form' => $form->createView(),
             'title' => 'feeds.action.add',
+        ]);
+    }
+
+    #[Route(path: '/atom/import', name: 'import_opml_feed', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function import(Request $request): Response
+    {
+        $user = $this->getUser() ?? throw $this->createAccessDeniedException();
+        $form = $this->createForm(OpmlImportType::class)->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $file = $form->get('file')->getData();
+            $automatic = (bool) $form->get('automatic')->getData();
+
+            if ($file instanceof UploadedFile) {
+                $content = $file->getContent();
+                $producer = match (true) {
+                    (bool) $this->craueConfig->get('import_with_rabbitmq') => $this->rabbitMqProducer,
+                    (bool) $this->craueConfig->get('import_with_redis') => $this->redisProducer,
+                    default => null,
+                };
+
+                try {
+                    $summary = $this->opmlImport->import($user, $content, $automatic, $producer);
+
+                    if ($summary['queued'] > 0) {
+                        $this->addFlash('notice', $this->translator->trans('feeds.flash.opml_queued', [
+                            '%queued%' => $summary['queued'],
+                            '%skipped%' => $summary['skipped'],
+                        ]));
+                    } elseif ($summary['imported'] > 0) {
+                        $this->addFlash('notice', $this->translator->trans('feeds.flash.opml_imported', [
+                            '%imported%' => $summary['imported'],
+                            '%skipped%' => $summary['skipped'],
+                        ]));
+                    } else {
+                        $this->addFlash('notice', 'feeds.flash.opml_empty');
+                    }
+
+                    return $this->redirectToRoute('all_import_feed');
+                } catch (\InvalidArgumentException) {
+                    $this->addFlash('notice', 'feeds.flash.opml_invalid');
+                }
+            }
+        }
+
+        return $this->render('FeedSubscription/import.html.twig', [
+            'form' => $form->createView(),
         ]);
     }
 
