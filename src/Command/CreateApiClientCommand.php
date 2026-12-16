@@ -82,7 +82,7 @@ class CreateApiClientCommand extends Command
             return 1;
         }
 
-        $grantTypes = array_filter(array_map('trim', explode(',', (string) $input->getOption('grant-types'))));
+        $grantTypes = array_filter(array_map(trim(...), explode(',', (string) $input->getOption('grant-types'))));
         $invalidGrantTypes = array_diff($grantTypes, self::ALLOWED_GRANT_TYPES);
 
         if (!empty($invalidGrantTypes)) {

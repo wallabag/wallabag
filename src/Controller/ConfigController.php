@@ -182,7 +182,7 @@ class ConfigController extends AbstractController
                     foreach ($content as $rule) {
                         // imported rules must go through the same validation as the ones created from the form,
                         // otherwise they are compiled to PHP and executed without any check
-                        if (!\is_array($rule) || !isset($rule['rule'], $rule['tags']) || !\is_string($rule['rule']) || !\is_array($rule['tags']) || \count($rule['tags']) !== \count(array_filter($rule['tags'], 'is_string'))) {
+                        if (!\is_array($rule) || !isset($rule['rule'], $rule['tags']) || !\is_string($rule['rule']) || !\is_array($rule['tags']) || \count($rule['tags']) !== \count(array_filter($rule['tags'], is_string(...)))) {
                             $taggingRules = [];
 
                             break;

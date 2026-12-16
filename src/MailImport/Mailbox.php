@@ -94,7 +94,7 @@ class Mailbox
     {
         $client = $this->getClient();
         $client->openFolder($this->folder);
-        $uids = array_map('intval', $client->getConnection()->search(['UNDELETED'], IMAP::ST_UID)->validatedData());
+        $uids = array_map(intval(...), $client->getConnection()->search(['UNDELETED'], IMAP::ST_UID)->validatedData());
         sort($uids);
 
         return \array_slice($uids, 0, $limit);

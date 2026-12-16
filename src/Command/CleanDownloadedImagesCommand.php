@@ -96,7 +96,7 @@ class CleanDownloadedImagesCommand extends Command
                 $files = glob($fullPath . '/*.*');
 
                 if (!$dryRun) {
-                    array_map('unlink', $files);
+                    array_map(unlink(...), $files);
                     rmdir($fullPath);
                 }
 
