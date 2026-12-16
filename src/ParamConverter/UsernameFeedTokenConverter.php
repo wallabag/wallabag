@@ -35,7 +35,7 @@ readonly class UsernameFeedTokenConverter implements ParamConverterInterface
     {
         // If there is no manager, this means that only Doctrine DBAL is configured
         // In this case we can do nothing and just return
-        if (null === $this->registry || !\count($this->registry->getManagers())) {
+        if (!$this->registry instanceof ManagerRegistry || !\count($this->registry->getManagers())) {
             return false;
         }
 

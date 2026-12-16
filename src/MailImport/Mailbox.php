@@ -153,7 +153,7 @@ class Mailbox
 
     public function close(): void
     {
-        if (null === $this->client) {
+        if (!$this->client instanceof Client) {
             return;
         }
 
@@ -188,7 +188,7 @@ class Mailbox
 
     private function getClient(): Client
     {
-        if (null === $this->client) {
+        if (!$this->client instanceof Client) {
             throw new \LogicException('The mailbox is not open.');
         }
 

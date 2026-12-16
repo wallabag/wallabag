@@ -142,7 +142,7 @@ class MailCommand extends Command
                     $message = $this->mailbox->fetch($uid);
                     $config = $this->findConfig($message);
 
-                    if (null === $config) {
+                    if (!$config instanceof Config) {
                         $io->warning(\sprintf('Message %d rejected: unknown or revoked address, or disabled user.', $uid));
                         $this->mailbox->reject($uid);
 
