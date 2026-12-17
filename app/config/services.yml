@@ -49,7 +49,7 @@ services:
 
     Wallabag\:
         resource: '../../src/*'
-        exclude: ['../../src/{Consumer,Controller,Entity,DataFixtures,Redis}', '../../src/Event/*Event.php', '../../src/HttpClient/PrivateNetworkResponse.php', '../../src/MailImport/MailMessage.php']
+        exclude: ['../../src/{Consumer,Controller,Entity,DataFixtures,Redis}', '../../src/Event/*Event.php', '../../src/HttpClient/PrivateNetworkResponse.php', '../../src/MailImport/MailMessage.php', '../../src/Validator/ValidRule.php']
 
     Wallabag\Helper\UpdateChecker:
         arguments:
@@ -277,19 +277,26 @@ services:
             $client: '@browser.client'
 
     RulerZ\RulerZ:
-        alias: rulerz
+        arguments:
+            $compiler: '@RulerZ\Compiler\Compiler'
+            $compilationTargets: ['@RulerZ\Target\Native\Native']
 
-    Wallabag\Operator\PHP\Matches:
-        tags:
-            - { name: rulerz.operator, target: native, operator: matches }
+    RulerZ\Compiler\Compiler:
+        arguments:
+            $evaluator: '@RulerZ\Compiler\FileEvaluator'
 
-    Wallabag\Operator\PHP\NotMatches:
-        tags:
-            - { name: rulerz.operator, target: native, operator: notmatches }
+    RulerZ\Compiler\FileEvaluator:
+        arguments:
+            $directory: '%kernel.cache_dir%'
 
-    Wallabag\Operator\PHP\PatternMatches:
-        tags:
-            - { name: rulerz.operator, target: native, operator: "~" }
+    RulerZ\Parser\Parser: ~
+
+    RulerZ\Target\Native\Native:
+        arguments:
+            $operators:
+                matches: '@Wallabag\Operator\PHP\Matches'
+                notmatches: '@Wallabag\Operator\PHP\NotMatches'
+                '~': '@Wallabag\Operator\PHP\PatternMatches'
 
     Predis\Client:
         arguments:

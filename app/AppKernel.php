@@ -14,7 +14,6 @@ use FOS\UserBundle\FOSUserBundle;
 use Gregwar\CaptchaBundle\GregwarCaptchaBundle;
 use JMS\SerializerBundle\JMSSerializerBundle;
 use Knp\Bundle\MenuBundle\KnpMenuBundle;
-use KPhoen\RulerZBundle\KPhoenRulerZBundle;
 use Nelmio\ApiDocBundle\NelmioApiDocBundle;
 use Nelmio\CorsBundle\NelmioCorsBundle;
 use OldSound\RabbitMqBundle\OldSoundRabbitMqBundle;
@@ -65,7 +64,6 @@ class AppKernel extends Kernel
             new FOSOAuthServerBundle(),
             new StofDoctrineExtensionsBundle(),
             new SchebTwoFactorBundle(),
-            new KPhoenRulerZBundle(),
             new DoctrineMigrationsBundle(),
             new CraueConfigBundle(),
             new BabDevPagerfantaBundle(),

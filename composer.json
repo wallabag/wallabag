@@ -85,6 +85,7 @@
         "friendsofsymfony/user-bundle": "^3.4.0",
         "gregwar/captcha-bundle": "^2.2",
         "guzzlehttp/psr7": "^2.13.7",
+        "hoa/compiler": "^3.17",
         "html2text/html2text": "^4.3.2",
         "j0k3r/graby": "^2.5.3",
         "j0k3r/graby-site-config": "^1.0.218",
@@ -172,7 +173,6 @@
         "twig/twig": "^3.31.1",
         "wallabag/phpepub": "^4.0.10",
         "wallabag/rulerz": "dev-master",
-        "wallabag/rulerz-bundle": "dev-master",
         "webklex/php-imap": "^6.2",
         "willdurand/hateoas": "^3.14",
         "willdurand/hateoas-bundle": "^3.0.1"

@@ -6,9 +6,9 @@ use Doctrine\ORM\Mapping as ORM;
 use JMS\Serializer\Annotation\Exclude;
 use JMS\Serializer\Annotation\Groups;
 use JMS\Serializer\Annotation\XmlRoot;
-use Symfony\Bridge\RulerZ\Validator\Constraints as RulerZAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 use Wallabag\Repository\TaggingRuleRepository;
+use Wallabag\Validator\ValidRule;
 
 /**
  * Tagging rule.
@@ -28,17 +28,16 @@ class TaggingRule implements RuleInterface
 
     /**
      * @var string
-     *
-     * @RulerZAssert\ValidRule(
-     *  allowed_variables={"title", "url", "isArchived", "isStarred", "content", "language", "mimetype", "readingTime", "domainName"},
-     *  allowed_operators={">", "<", ">=", "<=", "=", "is", "!=", "and", "not", "or", "matches", "notmatches"}
-     * )
      */
     #[ORM\Column(name: 'rule', type: 'string', nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
     #[Assert\Regex(pattern: '/[\x00-\x08\x0A-\x1F\x7F]|\?>/', match: false, message: 'The rule can not contain control characters or the ?> sequence.')]
     #[Groups(['export_tagging_rule'])]
+    #[ValidRule(
+        allowedVariables: ['title', 'url', 'isArchived', 'isStarred', 'content', 'language', 'mimetype', 'readingTime', 'domainName'],
+        allowedOperators: ['>', '<', '>=', '<=', '=', 'is', '!=', 'and', 'not', 'or', 'matches', 'notmatches'],
+    )]
     private $rule;
 
     /**

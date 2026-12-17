@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "598c7a9c9dd3e4daa0cb7a2df4088b55",
+    "content-hash": "6d7133cb78b0c8544fa5c00a32113dc8",
     "packages": [
         {
             "name": "babdev/pagerfanta-bundle",
@@ -3252,7 +3252,8 @@
                 "source": "https://central.hoa-project.net/Resource/Library/Compiler"
             },
             "abandoned": true,
-            "time": "2017-08-08T07:44:07+00:00"
+            "time": "2017-08-08T07:44:07+00:00",
+            "published-time": "2017-08-08T07:45:39+00:00"
         },
         {
             "name": "hoa/consistency",
@@ -15960,132 +15961,6 @@
             "time": "2023-12-24T00:53:44+00:00"
         },
         {
-            "name": "wallabag/rulerz-bridge",
-            "version": "dev-master",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/wallabag/rulerz-bridge.git",
-                "reference": "92d42299606c87eaa44e10cb774ba3838614d8b4"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/wallabag/rulerz-bridge/zipball/92d42299606c87eaa44e10cb774ba3838614d8b4",
-                "reference": "92d42299606c87eaa44e10cb774ba3838614d8b4",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.4",
-                "symfony/form": "^4.4|^5.4|^6.4",
-                "symfony/validator": "^4.4|^5.4|^6.4",
-                "wallabag/rulerz": "dev-master"
-            },
-            "replace": {
-                "kphoen/rulerz-bridge": "*"
-            },
-            "require-dev": {
-                "liip/rmt": "^1.2",
-                "phpunit/phpunit": "^8.5.16",
-                "symfony/phpunit-bridge": "^4.4|^5.4|^6.4"
-            },
-            "default-branch": true,
-            "type": "symfony-bridge",
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Bridge\\RulerZ\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Kévin Gomez",
-                    "email": "contact@kevingomez.fr"
-                }
-            ],
-            "description": "Symfony RulerZ Bridge",
-            "homepage": "https://github.com/wallabag/rulerz-bridge",
-            "keywords": [
-                "Bridge",
-                "doctrine",
-                "ruler",
-                "rulerz",
-                "specification",
-                "symfony"
-            ],
-            "support": {
-                "source": "https://github.com/wallabag/rulerz-bridge/tree/master"
-            },
-            "time": "2023-12-24T01:18:26+00:00"
-        },
-        {
-            "name": "wallabag/rulerz-bundle",
-            "version": "dev-master",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/wallabag/RulerZBundle.git",
-                "reference": "08dcddd56f7ea2b1b039bcaa89724664839366d1"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/wallabag/RulerZBundle/zipball/08dcddd56f7ea2b1b039bcaa89724664839366d1",
-                "reference": "08dcddd56f7ea2b1b039bcaa89724664839366d1",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.4",
-                "symfony/framework-bundle": "^4.4|^5.4|^6.4",
-                "wallabag/rulerz": "dev-master",
-                "wallabag/rulerz-bridge": "dev-master"
-            },
-            "replace": {
-                "kphoen/rulerz-bundle": "*"
-            },
-            "require-dev": {
-                "liip/rmt": "^1.2",
-                "matthiasnoback/symfony-dependency-injection-test": "^4.0",
-                "mikey179/vfsstream": "^1.6.11",
-                "phpunit/phpunit": "^8.5.16",
-                "symfony/phpunit-bridge": "^4.4|^5.4|^6.4"
-            },
-            "default-branch": true,
-            "type": "symfony-bundle",
-            "autoload": {
-                "psr-4": {
-                    "KPhoen\\RulerZBundle\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Kévin Gomez",
-                    "email": "contact@kevingomez.fr"
-                }
-            ],
-            "description": "Symfony2 Bundle for RulerZ",
-            "homepage": "https://github.com/wallabag/RulerZBundle",
-            "keywords": [
-                "doctrine",
-                "ruler",
-                "rulerz",
-                "specification"
-            ],
-            "support": {
-                "source": "https://github.com/wallabag/RulerZBundle/tree/master"
-            },
-            "time": "2023-12-24T22:23:50+00:00"
-        },
-        {
             "name": "webklex/php-imap",
             "version": "6.2.0",
             "source": {
@@ -21417,8 +21292,7 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "friendsofsymfony/oauth-server-bundle": 20,
-        "wallabag/rulerz": 20,
-        "wallabag/rulerz-bundle": 20
+        "wallabag/rulerz": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
