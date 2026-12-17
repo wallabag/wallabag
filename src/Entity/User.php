@@ -15,6 +15,7 @@ use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
 use Scheb\TwoFactorBundle\Model\Email\TwoFactorInterface as EmailTwoFactorInterface;
 use Scheb\TwoFactorBundle\Model\Google\TwoFactorInterface as GoogleTwoFactorInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
 use Wallabag\Entity\Api\Client;
 use Wallabag\Helper\EntityTimestampsTrait;
 use Wallabag\Repository\UserRepository;
@@ -31,7 +32,7 @@ use Wallabag\Repository\UserRepository;
 #[UniqueEntity('email', groups: [User::UNIQUE_VALIDATION_GROUP])]
 #[UniqueEntity('username', groups: [User::UNIQUE_VALIDATION_GROUP])]
 #[XmlRoot('user')]
-class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorInterface, BackupCodeInterface
+class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorInterface, BackupCodeInterface, LegacyPasswordAuthenticatedUserInterface
 {
     use EntityTimestampsTrait;
 
