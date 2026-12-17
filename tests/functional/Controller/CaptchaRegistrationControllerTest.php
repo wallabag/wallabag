@@ -6,17 +6,22 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
 use Wallabag\Entity\User;
-use Wallabag\Form\Type\RegistrationFormType;
 use Wallabag\Tests\Functional\WallabagTestCase;
 
 class CaptchaRegistrationControllerTest extends WallabagTestCase
 {
     protected function setUp(): void
     {
-        parent::setUp();
+        $this->setCaptchaEnabled(true);
 
-        $this->getTestClient()->disableReboot();
-        $this->getTestClient()->getContainer()->set(RegistrationFormType::class, new RegistrationFormType(true));
+        parent::setUp();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        $this->setCaptchaEnabled(false);
     }
 
     public function testRegistrationAcceptsCaptcha(): void
@@ -128,5 +133,13 @@ class CaptchaRegistrationControllerTest extends WallabagTestCase
             ]);
 
         self::assertNull($user);
+    }
+
+    private function setCaptchaEnabled(bool $enabled): void
+    {
+        $value = $enabled ? '1' : '0';
+
+        putenv('WALLABAG_CAPTCHA_ENABLED=' . $value);
+        $_ENV['WALLABAG_CAPTCHA_ENABLED'] = $_SERVER['WALLABAG_CAPTCHA_ENABLED'] = $value;
     }
 }

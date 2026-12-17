@@ -17,6 +17,11 @@ parameters:
     checkNullables: true
 
     ignoreErrors:
+        # the nullable type comes from the parent class, the column is always filled
+        -
+            identifier: doctrine.columnType
+            path: src/Entity/Api/Client.php
+
         # service name comes from the command argument
         -
             identifier: method.alreadyNarrowedType

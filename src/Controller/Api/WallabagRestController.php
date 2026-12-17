@@ -110,10 +110,7 @@ class WallabagRestController extends AbstractFOSRestController
         return (new JsonResponse())->setJson($json);
     }
 
-    /**
-     * @return User|null
-     */
-    protected function getUser()
+    protected function getUser(): ?User
     {
         $user = parent::getUser();
         \assert(null === $user || $user instanceof User);

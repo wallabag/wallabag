@@ -40,8 +40,6 @@ class Client extends BaseClient
     protected $accessTokens;
 
     /**
-     * @var string
-     *
      * @OA\Property(
      *      description="Client secret used for authorization",
      *      type="string",
@@ -50,7 +48,7 @@ class Client extends BaseClient
      */
     #[SerializedName('client_secret')]
     #[Groups(['user_api_with_client'])]
-    protected $secret;
+    protected ?string $secret = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'clients')]
     private $user;

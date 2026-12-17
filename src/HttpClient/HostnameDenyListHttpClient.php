@@ -86,7 +86,7 @@ final class HostnameDenyListHttpClient implements HttpClientInterface, LoggerAwa
         return new ResponseStream(AsyncResponse::stream($responses, $timeout, static::class));
     }
 
-    public function withOptions(array $options): self
+    public function withOptions(array $options): static
     {
         $clone = clone $this;
 

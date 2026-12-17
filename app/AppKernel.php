@@ -14,7 +14,6 @@ use FOS\UserBundle\FOSUserBundle;
 use Gregwar\CaptchaBundle\GregwarCaptchaBundle;
 use JMS\SerializerBundle\JMSSerializerBundle;
 use Knp\Bundle\MenuBundle\KnpMenuBundle;
-use KPhoen\RulerZBundle\KPhoenRulerZBundle;
 use Nelmio\ApiDocBundle\NelmioApiDocBundle;
 use Nelmio\CorsBundle\NelmioCorsBundle;
 use OldSound\RabbitMqBundle\OldSoundRabbitMqBundle;
@@ -30,9 +29,9 @@ use Symfony\Bundle\MonologBundle\MonologBundle;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Bundle\WebProfilerBundle\WebProfilerBundle;
-use Symfony\Bundle\WebServerBundle\WebServerBundle;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -40,11 +39,12 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\WebpackEncoreBundle\WebpackEncoreBundle;
 use Twig\Extra\TwigExtraBundle\TwigExtraBundle;
 use Wallabag\DependencyInjection\Compiler\ArticleReportingUrlPass;
+use Wallabag\DependencyInjection\Compiler\RemoveSessionSchemaListenerPass;
 use Wallabag\Import\ImportCompilerPass;
 
 class AppKernel extends Kernel
 {
-    public function registerBundles()
+    public function registerBundles(): iterable
     {
         $bundles = [
             new FrameworkBundle(),
@@ -65,7 +65,6 @@ class AppKernel extends Kernel
             new FOSOAuthServerBundle(),
             new StofDoctrineExtensionsBundle(),
             new SchebTwoFactorBundle(),
-            new KPhoenRulerZBundle(),
             new DoctrineMigrationsBundle(),
             new CraueConfigBundle(),
             new BabDevPagerfantaBundle(),
@@ -87,19 +86,18 @@ class AppKernel extends Kernel
 
             if ('dev' === $this->getEnvironment()) {
                 $bundles[] = new MakerBundle();
-                $bundles[] = new WebServerBundle();
             }
         }
 
         return $bundles;
     }
 
-    public function getCacheDir()
+    public function getCacheDir(): string
     {
         return dirname(__DIR__) . '/var/cache/' . $this->getEnvironment();
     }
 
-    public function getLogDir()
+    public function getLogDir(): string
     {
         return dirname(__DIR__) . '/var/logs';
     }
@@ -141,6 +139,7 @@ class AppKernel extends Kernel
     {
         $container->addCompilerPass(new ImportCompilerPass());
         $container->addCompilerPass(new ArticleReportingUrlPass());
+        $container->addCompilerPass(new RemoveSessionSchemaListenerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 10);
     }
 
     private function triggerLegacyParametersDeprecationIfNeeded(): void

@@ -62,7 +62,7 @@ dev-setup: ## Install wallabag for development
 dev: dev-setup run ## Install wallabag for development and run the built-in server in dev
 
 run: ## Run the built-in server in dev
-	@$(PHP) bin/console server:run --env=dev
+	@$(PHP) -d variables_order=EGPCS -S 127.0.0.1:8000 -t web app/router.php
 
 dev-watch: ## Watch frontend assets in dev
 	@$(YARN) watch
