@@ -1,14 +1,9 @@
 <?php
 
-use OTPHP\TOTP;
-use Symfony\Bridge\PhpUnit\ClockMock;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\Filesystem\Filesystem;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
-
-// Register before OTPHP first resolves its namespaced time() call.
-ClockMock::register(TOTP::class);
 
 (new Dotenv())->bootEnv(dirname(__DIR__) . '/.env');
 
