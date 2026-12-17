@@ -13,7 +13,9 @@ use Wallabag\Menu\MobileTopBarMenuBuilder;
 
 final class MobileTopBarMenuBuilderTest extends TestCase
 {
-    /** @dataProvider actions */
+    /**
+     * @dataProvider actions
+     */
     public function testCompositionPreservesAvailableActions(array $names): void
     {
         $factory = new MenuFactory();

@@ -17,7 +17,9 @@ use Wallabag\Tests\Integration\WallabagKernelTestCase;
 
 class FeedPublicationDateTest extends WallabagKernelTestCase
 {
-    /** @dataProvider transports */
+    /**
+     * @dataProvider transports
+     */
     public function testQueuedImportPreservesTheFeedPublicationDateAndAcceptsOlderMessages(string $transport): void
     {
         $em = $this->getEntityManager();

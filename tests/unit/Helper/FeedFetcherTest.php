@@ -76,7 +76,9 @@ final class FeedFetcherTest extends TestCase
         }
     }
 
-    /** @dataProvider processingModes */
+    /**
+     * @dataProvider processingModes
+     */
     public function testSelectsConfiguredTransport(bool $rabbit, bool $redis, ?string $expected): void
     {
         $producer = match ($expected) {

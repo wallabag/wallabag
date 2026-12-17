@@ -37,7 +37,9 @@ class FeedUrl
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $automatic = false;
 
-    /** @var Collection<int, FeedItem> */
+    /**
+     * @var Collection<int, FeedItem>
+     */
     #[ORM\OneToMany(targetEntity: FeedItem::class, mappedBy: 'feed', cascade: ['remove'])]
     private Collection $items;
 

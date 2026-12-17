@@ -169,7 +169,9 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     #[ORM\Column(type: 'boolean')]
     private $emailTwoFactor = false;
 
-    /** @var Collection<int, FeedUrl> */
+    /**
+     * @var Collection<int, FeedUrl>
+     */
     #[ORM\OneToMany(targetEntity: FeedUrl::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $feeds;
 

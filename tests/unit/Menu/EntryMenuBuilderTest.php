@@ -17,7 +17,9 @@ use Wallabag\Twig\WallabagExtension;
 
 final class EntryMenuBuilderTest extends TestCase
 {
-    /** @dataProvider availability */
+    /**
+     * @dataProvider availability
+     */
     public function testReaderSpecificActions(array $grants, bool $print, array $expected): void
     {
         $entry = new Entry(new User());

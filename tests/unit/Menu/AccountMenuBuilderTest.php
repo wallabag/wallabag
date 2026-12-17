@@ -14,7 +14,9 @@ use Wallabag\Menu\ThemeMenuBuilder;
 
 final class AccountMenuBuilderTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testIndependentPermissionsAndRestrictedAccess(array $grants, bool $restricted, array $expected): void
     {
         $factory = new MenuFactory();

@@ -11,7 +11,9 @@ use Wallabag\Menu\FabMenuBuilder;
 
 final class FabMenuBuilderTest extends TestCase
 {
-    /** @dataProvider actions */
+    /**
+     * @dataProvider actions
+     */
     public function testCompositionPreservesAvailableActions(array $names): void
     {
         $factory = new MenuFactory();
