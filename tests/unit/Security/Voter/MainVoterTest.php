@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 use Symfony\Component\Security\Core\Security;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\MainVoter;
 
@@ -39,7 +40,7 @@ final class MainVoterTest extends TestCase
 
     public function testVoteReturnsDeniedForInvalidUser(): void
     {
-        $this->token->method('getUser')->willReturn(new \stdClass());
+        $this->token->method('getUser')->willReturn($this->createStub(UserInterface::class));
 
         $this->assertSame(VoterInterface::ACCESS_DENIED, $this->mainVoter->vote($this->token, null, [MainVoter::LIST_ENTRIES]));
     }

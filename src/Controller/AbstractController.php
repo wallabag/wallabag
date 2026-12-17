@@ -24,10 +24,7 @@ abstract class AbstractController extends BaseAbstractController
         return $this->redirect($this->container->get(Redirect::class)->to(null, true));
     }
 
-    /**
-     * @return User|null
-     */
-    protected function getUser()
+    protected function getUser(): ?User
     {
         $user = parent::getUser();
         \assert(null === $user || $user instanceof User);

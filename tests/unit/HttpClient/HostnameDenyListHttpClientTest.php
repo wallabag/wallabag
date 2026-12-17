@@ -603,7 +603,9 @@ final class HostnameDenyListHttpClientTest extends TestCase
                 ]);
             }
 
-            $this->assertEqualsWithDelta(0.25, $options['max_duration'], \PHP_FLOAT_EPSILON);
+            // clock reads can only lower the remaining time, the upper margin covers float rounding
+            $this->assertGreaterThanOrEqual(0.15, $options['max_duration']);
+            $this->assertLessThanOrEqual(0.250001, $options['max_duration']);
 
             return new MockResponse('done');
         });

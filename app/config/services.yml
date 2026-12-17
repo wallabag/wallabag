@@ -194,9 +194,6 @@ services:
     Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface:
         alias: scheb_two_factor.security.google_authenticator
 
-    Symfony\Component\HttpFoundation\Session\SessionInterface:
-        alias: session
-
     Symfony\Component\EventDispatcher\EventDispatcherInterface:
         alias: event_dispatcher
 
@@ -234,13 +231,13 @@ services:
 
     Wallabag\Event\Subscriber\TablePrefixSubscriber:
         tags:
-            - { name: doctrine.event_subscriber }
+            - { name: doctrine.event_listener, event: loadClassMetadata }
 
     Wallabag\Event\Subscriber\SchemaAdapterSubscriber:
         arguments:
             $databaseTablePrefix: '%env(WALLABAG_TABLE_PREFIX)%'
         tags:
-            - { name: doctrine.event_subscriber }
+            - { name: doctrine.event_listener, event: postGenerateSchema }
 
     psr18.wallabag.client:
         class: Symfony\Component\HttpClient\Psr18Client
@@ -295,9 +292,13 @@ services:
         arguments:
             $parameters: '%env(REDIS_URL)%'
 
+    Wallabag\Command\Import\RedisWorkerCommand:
+        arguments:
+            $container: '@service_container'
+
     Wallabag\Event\Subscriber\SQLiteCascadeDeleteSubscriber:
         tags:
-            - { name: doctrine.event_subscriber }
+            - { name: doctrine.event_listener, event: preRemove }
 
     Wallabag\Event\Subscriber\DownloadImagesSubscriber:
         arguments:
