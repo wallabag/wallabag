@@ -79,7 +79,7 @@ final class PrivateNetworkClientAdapter implements HttpClientInterface, LoggerAw
         })());
     }
 
-    public function withOptions(array $options): self
+    public function withOptions(array $options): static
     {
         $clone = clone $this;
         $clone->client = $this->client->withOptions($options);

@@ -5,7 +5,6 @@ namespace Wallabag\Tests\Functional\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Wallabag\Entity\Annotation;
 use Wallabag\Entity\Config as ConfigEntity;
@@ -1026,7 +1025,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.annotations_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.annotations_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $annotationsReset = $em
             ->getRepository(Annotation::class)
@@ -1043,7 +1042,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.tagging_rules_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.tagging_rules_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $taggingRuleReset = $em
             ->getRepository(TaggingRule::class)
@@ -1062,7 +1061,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.tags_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.tags_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $tagReset = $em
             ->getRepository(Tag::class)
@@ -1079,7 +1078,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $entryReset = $em
             ->getRepository(Entry::class)
@@ -1146,7 +1145,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.archived_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.archived_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $entryReset = $em
             ->getRepository(Entry::class)
@@ -1206,7 +1205,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $entryReset = $em
             ->getRepository(Entry::class)
@@ -1268,7 +1267,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->followRedirect();
 
         $this->assertSame('de', $client->getRequest()->getLocale());
-        $this->assertSame('de', $client->getContainer()->get(SessionInterface::class)->get('_locale'));
+        $this->assertSame('de', $client->getRequest()->getSession()->get('_locale'));
     }
 
     public function testChangeLocaleToBadLocale(): void
@@ -1284,7 +1283,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->followRedirect();
 
         $this->assertNotSame('yuyuyuyu', $client->getRequest()->getLocale());
-        $this->assertNotSame('yuyuyuyu', $client->getContainer()->get(SessionInterface::class)->get('_locale'));
+        $this->assertNotSame('yuyuyuyu', $client->getRequest()->getSession()->get('_locale'));
     }
 
     public function testUserEnable2faEmail(): void
@@ -1298,7 +1297,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         // restore user
         $em = $this->getEntityManager();
@@ -1334,7 +1333,7 @@ class ConfigControllerTest extends WallabagTestCase
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         // restore user
         $em = $this->getEntityManager();
@@ -1388,7 +1387,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
 
         $this->assertSame(307, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.otp_code_invalid', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_code_invalid', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         // Follow the redirect to the OTP check form again
         $crawler = $client->followRedirect();
@@ -1401,7 +1400,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $em = $this->getEntityManager();
         $user = $em
@@ -1441,7 +1440,7 @@ class ConfigControllerTest extends WallabagTestCase
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $em = $this->getEntityManager();
         $user = $em
