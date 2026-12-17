@@ -41,26 +41,46 @@ readonly class SchemaAdapterSubscriber implements EventSubscriber
                 $tagTable->dropIndex($index->getName());
                 $tagTable->addIndex($index->getColumns(), $index->getName(), $index->getFlags(), array_merge(
                     $index->getOptions(),
-                    ['lengths' => [255]],
+                    [
+                        'lengths' => [255],
+                    ],
                 ));
             }
         }
 
         $oauth2AccessTokenTable = $schema->getTable($this->databaseTablePrefix . 'oauth2_access_tokens');
-        $oauth2AccessTokenTable->modifyColumn('token', ['length' => 191]);
-        $oauth2AccessTokenTable->modifyColumn('scope', ['length' => 191]);
+        $oauth2AccessTokenTable->modifyColumn('token', [
+            'length' => 191,
+        ]);
+        $oauth2AccessTokenTable->modifyColumn('scope', [
+            'length' => 191,
+        ]);
 
         $oauth2AuthCodeTable = $schema->getTable($this->databaseTablePrefix . 'oauth2_auth_codes');
-        $oauth2AuthCodeTable->modifyColumn('token', ['length' => 191]);
-        $oauth2AuthCodeTable->modifyColumn('scope', ['length' => 191]);
+        $oauth2AuthCodeTable->modifyColumn('token', [
+            'length' => 191,
+        ]);
+        $oauth2AuthCodeTable->modifyColumn('scope', [
+            'length' => 191,
+        ]);
 
         $oauth2RefreshTokenTable = $schema->getTable($this->databaseTablePrefix . 'oauth2_refresh_tokens');
-        $oauth2RefreshTokenTable->modifyColumn('token', ['length' => 191]);
-        $oauth2RefreshTokenTable->modifyColumn('scope', ['length' => 191]);
+        $oauth2RefreshTokenTable->modifyColumn('token', [
+            'length' => 191,
+        ]);
+        $oauth2RefreshTokenTable->modifyColumn('scope', [
+            'length' => 191,
+        ]);
 
         $internalSettingTable = $schema->getTable($this->databaseTablePrefix . 'internal_setting');
-        $internalSettingTable->modifyColumn('name', ['length' => 191]);
-        $internalSettingTable->modifyColumn('section', ['length' => 191]);
-        $internalSettingTable->modifyColumn('value', ['length' => 191]);
+        $internalSettingTable->modifyColumn('name', [
+            'length' => 191,
+        ]);
+        $internalSettingTable->modifyColumn('section', [
+            'length' => 191,
+        ]);
+        $internalSettingTable->modifyColumn('value', [
+            'length' => 191,
+        ]);
     }
 }

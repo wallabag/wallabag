@@ -62,10 +62,14 @@ class UserController extends AbstractController
 
             $this->addFlash(
                 'notice',
-                $this->translator->trans('flashes.user.notice.added', ['%username%' => $user->getUsername()]),
+                $this->translator->trans('flashes.user.notice.added', [
+                    '%username%' => $user->getUsername(),
+                ]),
             );
 
-            return $this->redirectToRoute('user_edit', ['id' => $user->getId()]);
+            return $this->redirectToRoute('user_edit', [
+                'id' => $user->getId(),
+            ]);
         }
 
         return $this->render('User/new.html.twig', [
@@ -103,10 +107,14 @@ class UserController extends AbstractController
 
             $this->addFlash(
                 'notice',
-                $this->translator->trans('flashes.user.notice.updated', ['%username%' => $user->getUsername()]),
+                $this->translator->trans('flashes.user.notice.updated', [
+                    '%username%' => $user->getUsername(),
+                ]),
             );
 
-            return $this->redirectToRoute('user_edit', ['id' => $user->getId()]);
+            return $this->redirectToRoute('user_edit', [
+                'id' => $user->getId(),
+            ]);
         }
 
         return $this->render('User/edit.html.twig', [
@@ -129,7 +137,9 @@ class UserController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->addFlash(
                 'notice',
-                $this->translator->trans('flashes.user.notice.deleted', ['%username%' => $user->getUsername()]),
+                $this->translator->trans('flashes.user.notice.deleted', [
+                    '%username%' => $user->getUsername(),
+                ]),
             );
 
             $this->entityManager->remove($user);
@@ -167,7 +177,9 @@ class UserController extends AbstractController
             $pagerFanta->setCurrentPage($page);
         } catch (OutOfRangeCurrentPageException) {
             if ($page > 1) {
-                return $this->redirect($this->generateUrl('user_index', ['page' => $pagerFanta->getNbPages()]), 302);
+                return $this->redirect($this->generateUrl('user_index', [
+                    'page' => $pagerFanta->getNbPages(),
+                ]), 302);
             }
         }
 
@@ -187,7 +199,9 @@ class UserController extends AbstractController
     private function createDeleteForm(User $user)
     {
         return $this->createFormBuilder()
-            ->setAction($this->generateUrl('user_delete', ['id' => $user->getId()]))
+            ->setAction($this->generateUrl('user_delete', [
+                'id' => $user->getId(),
+            ]))
             ->setMethod('DELETE')
             ->getForm()
         ;

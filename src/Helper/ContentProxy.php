@@ -123,7 +123,9 @@ class ContentProxy
 
         $errors = $this->validator->validate(
             $value,
-            new LocaleConstraint(['canonicalize' => true]),
+            new LocaleConstraint([
+                'canonicalize' => true,
+            ]),
         );
 
         if (0 === \count($errors)) {
@@ -180,7 +182,11 @@ class ContentProxy
 
             $entry->setPublishedAt($date);
         } catch (\Exception $e) {
-            $this->logger->warning('Error while defining date', ['e' => $e, 'url' => $entry->getUrl(), 'date' => $value]);
+            $this->logger->warning('Error while defining date', [
+                'e' => $e,
+                'url' => $entry->getUrl(),
+                'date' => $value,
+            ]);
         }
     }
 

@@ -43,7 +43,9 @@ abstract class AbstractConsumer
 
         // no user? Drop message
         if (null === $user) {
-            $this->logger->warning('Unable to retrieve user', ['entry' => $storedEntry]);
+            $this->logger->warning('Unable to retrieve user', [
+                'entry' => $storedEntry,
+            ]);
 
             // return true to skip message
             return true;
@@ -63,7 +65,9 @@ abstract class AbstractConsumer
             $this->import->setUser($user);
 
             if (false === $this->import->validateEntry($storedEntry)) {
-                $this->logger->warning('Entry is invalid', ['entry' => $storedEntry]);
+                $this->logger->warning('Entry is invalid', [
+                    'entry' => $storedEntry,
+                ]);
 
                 // return true to skip message
                 return true;
@@ -72,7 +76,9 @@ abstract class AbstractConsumer
             $entry = $this->import->parseEntry($storedEntry);
 
             if (null === $entry) {
-                $this->logger->warning('Entry already exists', ['entry' => $storedEntry]);
+                $this->logger->warning('Entry already exists', [
+                    'entry' => $storedEntry,
+                ]);
 
                 // return true to skip message
                 return true;
@@ -86,7 +92,10 @@ abstract class AbstractConsumer
 
                 $this->em->clear();
             } catch (\Exception $e) {
-                $this->logger->warning('Unable to save entry', ['entry' => $storedEntry, 'exception' => $e]);
+                $this->logger->warning('Unable to save entry', [
+                    'entry' => $storedEntry,
+                    'exception' => $e,
+                ]);
 
                 return false;
             }

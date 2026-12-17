@@ -144,7 +144,9 @@ class EntryRestController extends WallabagRestController
         if (!empty($url) || !empty($hashedUrl)) {
             $hu = array_keys($results)[0];
 
-            return $this->sendResponse(['exists' => $results[$hu]]);
+            return $this->sendResponse([
+                'exists' => $results[$hu],
+            ]);
         }
 
         return $this->sendResponse($results);

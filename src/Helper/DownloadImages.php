@@ -135,7 +135,9 @@ class DownloadImages
             $res = $this->client->request(Request::METHOD_GET, $absolutePath);
             $ext = $this->getExtensionFromResponse($res, $imagePath);
         } catch (\Exception $e) {
-            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', ['exception_type' => $e::class]);
+            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', [
+                'exception_type' => $e::class,
+            ]);
 
             return false;
         }
@@ -158,7 +160,9 @@ class DownloadImages
 
                 // add an extra validation by checking about `<svg `
                 if (false === $cleanSVG || !str_contains($cleanSVG, '<svg ')) {
-                    $this->logger->error('DownloadImages: Bad SVG given', ['path' => $imagePath]);
+                    $this->logger->error('DownloadImages: Bad SVG given', [
+                        'path' => $imagePath,
+                    ]);
 
                     return false;
                 }
@@ -167,7 +171,10 @@ class DownloadImages
 
                 return $urlPath;
             } catch (\Exception $e) {
-                $this->logger->error('DownloadImages: Error while sanitize SVG', ['path' => $imagePath, 'message' => $e->getMessage()]);
+                $this->logger->error('DownloadImages: Error while sanitize SVG', [
+                    'path' => $imagePath,
+                    'message' => $e->getMessage(),
+                ]);
 
                 return false;
             }
@@ -180,7 +187,9 @@ class DownloadImages
         }
 
         if (false === $im) {
-            $this->logger->error('DownloadImages: Error while regenerating image', ['path' => $localPath]);
+            $this->logger->error('DownloadImages: Error while regenerating image', [
+                'path' => $localPath,
+            ]);
 
             return false;
         }
@@ -239,7 +248,9 @@ class DownloadImages
         try {
             $im = imagecreatefromstring($this->client->request(Request::METHOD_GET, $imageUrl)->getContent());
         } catch (\Exception $e) {
-            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', ['exception_type' => $e::class]);
+            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', [
+                'exception_type' => $e::class,
+            ]);
 
             return null;
         }
@@ -252,7 +263,11 @@ class DownloadImages
         imagejpeg($im, null, self::REGENERATE_PICTURES_QUALITY);
         imagedestroy($im);
 
-        return ['content' => (string) ob_get_clean(), 'extension' => 'jpg', 'mimetype' => 'image/jpeg'];
+        return [
+            'content' => (string) ob_get_clean(),
+            'extension' => 'jpg',
+            'mimetype' => 'image/jpeg',
+        ];
     }
 
     /**
@@ -301,7 +316,10 @@ class DownloadImages
             mkdir($folderPath, 0777, true);
         }
 
-        $this->logger->debug('DownloadImages: Folder used for that Entry id', ['folder' => $folderPath, 'entryId' => $entryId]);
+        $this->logger->debug('DownloadImages: Folder used for that Entry id', [
+            'folder' => $folderPath,
+            'entryId' => $entryId,
+        ]);
 
         return $relativePath;
     }
@@ -372,14 +390,20 @@ class DownloadImages
             $base = new Uri($base);
             $uri = new Uri($url);
         } catch (\InvalidArgumentException) {
-            $this->logger->error('DownloadImages: Can not parse the url', ['base' => $base, 'url' => $url]);
+            $this->logger->error('DownloadImages: Can not parse the url', [
+                'base' => $base,
+                'url' => $url,
+            ]);
 
             return false;
         }
 
         // in case the url has no scheme & host
         if ('' === $base->getAuthority() || '' === $base->getScheme()) {
-            $this->logger->error('DownloadImages: Can not make an absolute link', ['base' => $base, 'url' => $url]);
+            $this->logger->error('DownloadImages: Can not make an absolute link', [
+                'base' => $base,
+                'url' => $url,
+            ]);
 
             return false;
         }
@@ -402,7 +426,10 @@ class DownloadImages
         }
 
         $ext = current($this->mimeTypes->getExtensions(current($res->getHeaders()['content-type'] ?? [])));
-        $this->logger->debug('DownloadImages: Checking extension', ['ext' => $ext, 'header' => $res->getHeaders()['content-type'] ?? []]);
+        $this->logger->debug('DownloadImages: Checking extension', [
+            'ext' => $ext,
+            'header' => $res->getHeaders()['content-type'] ?? [],
+        ]);
 
         // ok header doesn't have the extension, try a different way
         if (empty($ext)) {
@@ -421,7 +448,9 @@ class DownloadImages
                 }
             }
 
-            $this->logger->debug('DownloadImages: Checking extension (alternative)', ['ext' => $ext]);
+            $this->logger->debug('DownloadImages: Checking extension (alternative)', [
+                'ext' => $ext,
+            ]);
         }
 
         if (!\in_array($ext, ['jpeg', 'jpg', 'gif', 'png', 'webp', 'svg'], true)) {

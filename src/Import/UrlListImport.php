@@ -56,7 +56,9 @@ class UrlListImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('URL list Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('URL list Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
@@ -64,7 +66,9 @@ class UrlListImport extends AbstractFileImport
         $lines = file($this->filepath, \FILE_IGNORE_NEW_LINES);
 
         if (false === $lines) {
-            $this->logger->error('URL list Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('URL list Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }

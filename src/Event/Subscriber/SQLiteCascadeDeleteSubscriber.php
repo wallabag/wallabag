@@ -49,7 +49,9 @@ readonly class SQLiteCascadeDeleteSubscriber implements EventSubscriber
 
         if ($entity instanceof User) {
             foreach ([AccessToken::class, RefreshToken::class, AuthCode::class] as $tokenClass) {
-                foreach ($em->getRepository($tokenClass)->findBy(['user' => $entity]) as $token) {
+                foreach ($em->getRepository($tokenClass)->findBy([
+                    'user' => $entity,
+                ]) as $token) {
                     $em->remove($token);
                 }
             }

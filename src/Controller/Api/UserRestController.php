@@ -105,7 +105,9 @@ class UserRestController extends WallabagRestController
     public function putUserAction(Request $request, Config $craueConfig, UserManagerInterface $userManager, EntityManagerInterface $entityManager, EventDispatcherInterface $eventDispatcher)
     {
         if (!$this->registrationEnabled || !$craueConfig->get('api_user_registration')) {
-            $json = $this->serializer->serialize(['error' => "Server doesn't allow registrations"], 'json');
+            $json = $this->serializer->serialize([
+                'error' => "Server doesn't allow registrations",
+            ], 'json');
 
             return (new JsonResponse())
                 ->setJson($json)
@@ -151,7 +153,9 @@ class UserRestController extends WallabagRestController
                 $errors['password'] = $this->translateErrors($data['plainPassword']['children']['first']['errors']);
             }
 
-            $json = $this->serializer->serialize(['error' => $errors], 'json');
+            $json = $this->serializer->serialize([
+                'error' => $errors,
+            ], 'json');
 
             return (new JsonResponse())
                 ->setJson($json)

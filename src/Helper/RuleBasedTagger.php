@@ -125,7 +125,9 @@ class RuleBasedTagger
 
         foreach ($user->getConfig()->getTaggingRules() as $rule) {
             if (0 < \count($this->validator->validate($rule))) {
-                $this->logger->warning('Ignoring invalid tagging rule.', ['rule' => $rule->getRule()]);
+                $this->logger->warning('Ignoring invalid tagging rule.', [
+                    'rule' => $rule->getRule(),
+                ]);
 
                 continue;
             }

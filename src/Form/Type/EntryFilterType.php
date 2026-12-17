@@ -41,11 +41,15 @@ class EntryFilterType extends AbstractType
             ->add('readingTime', NumberRangeFilterType::class, [
                 'left_number_options' => [
                     'condition_operator' => FilterOperands::OPERATOR_GREATER_THAN_EQUAL,
-                    'attr' => ['min' => 0],
+                    'attr' => [
+                        'min' => 0,
+                    ],
                 ],
                 'right_number_options' => [
                     'condition_operator' => FilterOperands::OPERATOR_LOWER_THAN_EQUAL,
-                    'attr' => ['min' => 0],
+                    'attr' => [
+                        'min' => 0,
+                    ],
                 ],
                 'apply_filter' => static function (QueryInterface $filterQuery, $field, array $values) use ($user) {
                     $lower = $values['value']['left_number'][0];
@@ -124,7 +128,9 @@ class EntryFilterType extends AbstractType
 
                     $paramName = \sprintf('%s', str_replace('.', '_', $field));
                     $expression = $filterQuery->getExpr()->eq($field, ':' . $paramName);
-                    $parameters = [$paramName => $value];
+                    $parameters = [
+                        $paramName => $value,
+                    ];
 
                     return $filterQuery->createCondition($expression, $parameters);
                 },

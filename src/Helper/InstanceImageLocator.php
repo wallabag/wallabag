@@ -67,6 +67,10 @@ class InstanceImageLocator
             return null;
         }
 
-        return ['path' => $path, 'extension' => $extension, 'mimetype' => $mimetypes[$extension]];
+        return [
+            'path' => $path,
+            'extension' => $extension,
+            'mimetype' => $mimetypes[$extension],
+        ];
     }
 }

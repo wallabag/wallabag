@@ -38,20 +38,38 @@ readonly class EntryShareMenuBuilder
             if ($this->authorization->isGranted('SHARE', $entry)) {
                 $menu->addChild('public_link', [
                     'route' => 'share',
-                    'routeParameters' => ['id' => $entry->getId()],
+                    'routeParameters' => [
+                        'id' => $entry->getId(),
+                    ],
                     'label' => 'entry.view.left_menu.public_link',
-                    'linkAttributes' => ['class' => 'btn-link tool icon-eye', 'formtarget' => '_blank', 'title' => 'entry.view.left_menu.public_link'],
-                    'extras' => ['kind' => 'form', 'csrf_token_id' => 'share-entry'],
+                    'linkAttributes' => [
+                        'class' => 'btn-link tool icon-eye',
+                        'formtarget' => '_blank',
+                        'title' => 'entry.view.left_menu.public_link',
+                    ],
+                    'extras' => [
+                        'kind' => 'form',
+                        'csrf_token_id' => 'share-entry',
+                    ],
                 ]);
             }
 
             if ($this->authorization->isGranted('UNSHARE', $entry) && $entry->getUid()) {
                 $menu->addChild('delete_public_link', [
                     'route' => 'delete_share',
-                    'routeParameters' => ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => $this->entriesList->getFromQuery()],
+                    'routeParameters' => [
+                        'id' => $entry->getId(),
+                        EntriesList::QUERY_PARAMETER => $this->entriesList->getFromQuery(),
+                    ],
                     'label' => 'entry.view.left_menu.delete_public_link',
-                    'linkAttributes' => ['class' => 'btn-link tool icon-no-eye', 'title' => 'entry.view.left_menu.delete_public_link'],
-                    'extras' => ['kind' => 'form', 'csrf_token_id' => 'delete-share'],
+                    'linkAttributes' => [
+                        'class' => 'btn-link tool icon-no-eye',
+                        'title' => 'entry.view.left_menu.delete_public_link',
+                    ],
+                    'extras' => [
+                        'kind' => 'form',
+                        'csrf_token_id' => 'delete-share',
+                    ],
                 ]);
             }
         }
@@ -140,7 +158,9 @@ readonly class EntryShareMenuBuilder
                     'class' => 'tool icon',
                     'title' => 'entry.view.left_menu.share_email_label',
                 ],
-                'extras' => ['icon' => 'mail'],
+                'extras' => [
+                    'icon' => 'mail',
+                ],
             ]);
         }
 

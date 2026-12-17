@@ -51,7 +51,10 @@ class FeedReader
         }
         $feed->setOriginalSourceUri($effectiveUrl);
 
-        return ['url' => $url, 'entries' => $feed];
+        return [
+            'url' => $url,
+            'entries' => $feed,
+        ];
     }
 
     private function request(string $url): ResponseInterface
@@ -61,7 +64,9 @@ class FeedReader
         }
 
         return $this->client->request('GET', $url, [
-            'headers' => ['User-Agent' => $this->userAgent],
+            'headers' => [
+                'User-Agent' => $this->userAgent,
+            ],
             'timeout' => 20,
             'max_duration' => 20,
         ]);

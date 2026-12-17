@@ -66,7 +66,9 @@ class ConfigController extends AbstractController
         $user = $this->getUser();
 
         // handle basic config detail (this form is defined as a service)
-        $configForm = $this->createForm(ConfigType::class, $config, ['action' => $this->generateUrl('config')]);
+        $configForm = $this->createForm(ConfigType::class, $config, [
+            'action' => $this->generateUrl('config'),
+        ]);
         $configForm->handleRequest($request);
 
         if ($configForm->isSubmitted() && $configForm->isValid()) {
@@ -85,7 +87,9 @@ class ConfigController extends AbstractController
         }
 
         // handle changing password
-        $pwdForm = $this->createForm(ChangePasswordType::class, null, ['action' => $this->generateUrl('config') . '#set4']);
+        $pwdForm = $this->createForm(ChangePasswordType::class, null, [
+            'action' => $this->generateUrl('config') . '#set4',
+        ]);
         $pwdForm->handleRequest($request);
 
         if ($pwdForm->isSubmitted() && $pwdForm->isValid()) {
@@ -120,7 +124,9 @@ class ConfigController extends AbstractController
         }
 
         // handle feed information
-        $feedForm = $this->createForm(FeedType::class, $config, ['action' => $this->generateUrl('config') . '#set2']);
+        $feedForm = $this->createForm(FeedType::class, $config, [
+            'action' => $this->generateUrl('config') . '#set2',
+        ]);
         $feedForm->handleRequest($request);
 
         if ($feedForm->isSubmitted() && $feedForm->isValid()) {
@@ -149,7 +155,9 @@ class ConfigController extends AbstractController
             $action = $this->generateUrl('config') . '?tagging-rule=' . $taggingRule->getId() . '#set5';
         }
 
-        $newTaggingRule = $this->createForm(TaggingRuleType::class, $taggingRule, ['action' => $action]);
+        $newTaggingRule = $this->createForm(TaggingRuleType::class, $taggingRule, [
+            'action' => $action,
+        ]);
         $newTaggingRule->handleRequest($request);
 
         if ($newTaggingRule->isSubmitted() && $newTaggingRule->isValid()) {
@@ -237,7 +245,9 @@ class ConfigController extends AbstractController
             ]) . '#set6';
         }
 
-        $newIgnoreOriginUserRule = $this->createForm(IgnoreOriginUserRuleType::class, $ignoreOriginUserRule, ['action' => $action]);
+        $newIgnoreOriginUserRule = $this->createForm(IgnoreOriginUserRuleType::class, $ignoreOriginUserRule, [
+            'action' => $action,
+        ]);
         $newIgnoreOriginUserRule->handleRequest($request);
 
         if ($newIgnoreOriginUserRule->isSubmitted() && $newIgnoreOriginUserRule->isValid()) {
@@ -750,7 +760,9 @@ class ConfigController extends AbstractController
             throw new BadRequestHttpException('Bad CSRF token.');
         }
 
-        $errors = $validator->validate($language, new LocaleConstraint(['canonicalize' => true]));
+        $errors = $validator->validate($language, new LocaleConstraint([
+            'canonicalize' => true,
+        ]));
 
         if (0 === \count($errors)) {
             $request->getSession()->set('_locale', $language);

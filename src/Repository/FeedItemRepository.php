@@ -40,7 +40,10 @@ class FeedItemRepository extends ServiceEntityRepository
      */
     public function findPending(FeedUrl $feed): array
     {
-        return $this->findBy(['feed' => $feed, 'isTrashed' => false], [
+        return $this->findBy([
+            'feed' => $feed,
+            'isTrashed' => false,
+        ], [
             'publishedAt' => 'DESC',
             'id' => 'DESC',
         ]);

@@ -56,11 +56,15 @@ readonly class UpdateChecker
             $item->expiresAfter(86400);
 
             try {
-                $releases = $this->httpClient->request('GET', self::RELEASES_URL, ['timeout' => 3])->toArray()['releases'] ?? [];
+                $releases = $this->httpClient->request('GET', self::RELEASES_URL, [
+                    'timeout' => 3,
+                ])->toArray()['releases'] ?? [];
 
                 return \is_array($releases) ? array_filter($releases, is_array(...)) : [];
             } catch (\Throwable $e) {
-                $this->logger->info('Unable to check the wallabag releases.', ['exception' => $e]);
+                $this->logger->info('Unable to check the wallabag releases.', [
+                    'exception' => $e,
+                ]);
                 $item->expiresAfter(3600);
 
                 return [];

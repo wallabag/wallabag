@@ -202,10 +202,14 @@ class EntryController extends AbstractController
             if (false !== $existingEntry) {
                 $this->addFlash(
                     'notice',
-                    $translator->trans('flashes.entry.notice.entry_already_saved', ['%date%' => $existingEntry->getCreatedAt()->format('d-m-Y')]),
+                    $translator->trans('flashes.entry.notice.entry_already_saved', [
+                        '%date%' => $existingEntry->getCreatedAt()->format('d-m-Y'),
+                    ]),
                 );
 
-                return $this->redirect($this->generateUrl('view', ['id' => $existingEntry->getId()]));
+                return $this->redirect($this->generateUrl('view', [
+                    'id' => $existingEntry->getId(),
+                ]));
             }
 
             $this->updateEntry($entry);
@@ -281,7 +285,10 @@ class EntryController extends AbstractController
                 'flashes.entry.notice.entry_updated',
             );
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
+            return $this->redirect($this->generateUrl('view', [
+                'id' => $entry->getId(),
+                EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+            ]));
         }
 
         return $this->render('Entry/edit.html.twig', [
@@ -396,7 +403,9 @@ class EntryController extends AbstractController
             return $this->redirect($this->generateUrl($type));
         }
 
-        return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+        return $this->redirect($this->generateUrl('view', [
+            'id' => $entry->getId(),
+        ]));
     }
 
     /**
@@ -410,7 +419,10 @@ class EntryController extends AbstractController
     {
         return $this->render(
             'Entry/entry.html.twig',
-            ['entry' => $entry, 'list' => EntriesList::fromRequest($request)],
+            [
+                'entry' => $entry,
+                'list' => EntriesList::fromRequest($request),
+            ],
         );
     }
 
@@ -434,7 +446,10 @@ class EntryController extends AbstractController
         if ($this->fetchingErrorMessage === $entry->getContent()) {
             $this->addFlash('notice', 'flashes.entry.notice.entry_reloaded_failed');
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
+            return $this->redirect($this->generateUrl('view', [
+                'id' => $entry->getId(),
+                EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+            ]));
         }
 
         $this->entityManager->persist($entry);
@@ -443,7 +458,10 @@ class EntryController extends AbstractController
         // entry saved, dispatch event about it!
         $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
 
-        return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
+        return $this->redirect($this->generateUrl('view', [
+            'id' => $entry->getId(),
+            EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+        ]));
     }
 
     /**
@@ -528,7 +546,9 @@ class EntryController extends AbstractController
         // to avoid redirecting to the deleted entry. Ugh.
         $url = $this->generateUrl(
             'view',
-            ['id' => $entry->getId()],
+            [
+                'id' => $entry->getId(),
+            ],
         );
 
         // entry deleted, dispatch event about it!
@@ -621,7 +641,9 @@ class EntryController extends AbstractController
 
         return $this->render(
             'Entry/share.html.twig',
-            ['entry' => $entry],
+            [
+                'entry' => $entry,
+            ],
         );
     }
 
@@ -708,7 +730,9 @@ class EntryController extends AbstractController
             $entries->setCurrentPage($page);
         } catch (OutOfRangeCurrentPageException) {
             if ($page > 1) {
-                return $this->redirect($this->generateUrl($type, ['page' => $entries->getNbPages()]), 302);
+                return $this->redirect($this->generateUrl($type, [
+                    'page' => $entries->getNbPages(),
+                ]), 302);
             }
         }
 

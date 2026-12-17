@@ -44,14 +44,22 @@ class PocketCsvImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('Pocket CSV Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('Pocket CSV Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
 
         $entries = [];
         // Pocket's later exports add a cursor column before tags, so read columns by header name
-        $columns = ['title' => 0, 'url' => 1, 'time_added' => 2, 'tags' => 3, 'status' => 4];
+        $columns = [
+            'title' => 0,
+            'url' => 1,
+            'time_added' => 2,
+            'tags' => 3,
+            'status' => 4,
+        ];
         $firstRow = true;
         $handle = fopen($this->filepath, 'r');
 

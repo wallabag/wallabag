@@ -25,7 +25,9 @@ abstract class HtmlImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('Wallabag HTML Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('Wallabag HTML Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }

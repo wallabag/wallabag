@@ -35,7 +35,10 @@ readonly class FabMenuBuilder
             'data-action' => 'scroll@window->materialize--fab#autoDisplay click->materialize--fab#click',
         ]);
 
-        foreach ($this->menus->get('wallabag_entry_actions', ['entry' => $entry, 'redirect' => $options['redirect']])->getChildren() as $child) {
+        foreach ($this->menus->get('wallabag_entry_actions', [
+            'entry' => $entry,
+            'redirect' => $options['redirect'],
+        ])->getChildren() as $child) {
             $menu->addChild($child->copy());
         }
 
