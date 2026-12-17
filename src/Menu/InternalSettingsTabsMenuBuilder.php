@@ -13,6 +13,9 @@ readonly class InternalSettingsTabsMenuBuilder
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_internal_settings_tabs')]
     public function createMenu(array $options): ItemInterface
     {

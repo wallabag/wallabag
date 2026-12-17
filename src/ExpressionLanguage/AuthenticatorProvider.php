@@ -23,7 +23,7 @@ readonly class AuthenticatorProvider implements ExpressionFunctionProviderInterf
         ];
     }
 
-    private function getRequestHtmlFunction()
+    private function getRequestHtmlFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'request_html',
@@ -34,7 +34,7 @@ readonly class AuthenticatorProvider implements ExpressionFunctionProviderInterf
         );
     }
 
-    private function getPregMatchFunction()
+    private function getPregMatchFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'preg_match',
@@ -53,14 +53,14 @@ readonly class AuthenticatorProvider implements ExpressionFunctionProviderInterf
         );
     }
 
-    private function getXpathFunction()
+    private function getXpathFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'xpath',
             static function (): void {
                 throw new \Exception('Not supported');
             },
-            static function (array $arguments, $xpathQuery, $html) {
+            static function (array $arguments, $xpathQuery, $html): string {
                 try {
                     $crawler = new Crawler((string) $html);
 

@@ -20,10 +20,8 @@ class RuleBasedIgnoreOriginProcessor
 
     /**
      * @param Entry $entry Entry to process
-     *
-     * @return bool
      */
-    public function process(Entry $entry)
+    public function process(Entry $entry): bool
     {
         $url = $entry->getUrl();
         $userRules = $entry->getUser()->getConfig()->getIgnoreOriginRules()->toArray();

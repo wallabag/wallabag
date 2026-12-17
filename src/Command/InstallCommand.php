@@ -39,6 +39,9 @@ class InstallCommand extends Command
 
     private bool $adminUserCreated = false;
 
+    /**
+     * @var string[]
+     */
     private array $functionExists = [
         'curl_exec',
         'curl_multi_init',
@@ -380,10 +383,9 @@ class InstallCommand extends Command
     /**
      * Run a command.
      *
-     * @param string $command
-     * @param array  $parameters Parameters to this command (usually 'force' => true)
+     * @param array $parameters Parameters to this command (usually 'force' => true)
      */
-    private function runCommand($command, $parameters = []): static
+    private function runCommand(string $command, $parameters = []): static
     {
         $parameters = array_merge(
             ['command' => $command],
@@ -418,10 +420,8 @@ class InstallCommand extends Command
 
     /**
      * Check if the database already exists.
-     *
-     * @return bool
      */
-    private function isDatabasePresent()
+    private function isDatabasePresent(): bool
     {
         $connection = $this->entityManager->getConnection();
         $params = $connection->getParams();

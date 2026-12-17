@@ -24,7 +24,7 @@ class ImportChain
      *
      * @return array<ImportInterface>
      */
-    public function getAll()
+    public function getAll(): array
     {
         return $this->imports;
     }

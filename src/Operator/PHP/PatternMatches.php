@@ -14,7 +14,7 @@ namespace Wallabag\Operator\PHP;
  */
 class PatternMatches
 {
-    public function __invoke($subject, $pattern)
+    public function __invoke($subject, $pattern): bool
     {
         $count = preg_match("`$pattern`i", (string) $subject);
 

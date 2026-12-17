@@ -178,7 +178,7 @@ final class PocketCsvImportTest extends TestCase
         $this->assertTrue($pocketCsvImport->import());
 
         $entries = array_map(static fn (): mixed => json_decode($redisMock->lpop('pocket_csv'), true), range(1, 3));
-        usort($entries, static fn ($a, $b): int => strcmp($a['url'], $b['url']));
+        usort($entries, static fn (array $a, array $b): int => strcmp($a['url'], $b['url']));
         $this->assertSame(['reading|tech', false], [$entries[0]['tags'], $entries[0]['is_archived']]);
         $this->assertSame(['Title', 'https://example.net/'], [$entries[1]['title'], $entries[1]['url']]);
         $this->assertSame(['tech', true], [$entries[2]['tags'], $entries[2]['is_archived']]);
@@ -212,7 +212,7 @@ final class PocketCsvImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getPocketCsvImport($unsetUser = false, $dispatched = 0)
+    private function getPocketCsvImport(bool $unsetUser = false, int $dispatched = 0): PocketCsvImport
     {
         $this->user = new User();
 
