@@ -23,8 +23,13 @@ final class ExportMenuBuilderTest extends TestCase
         $settings->method('get')->willReturnCallback(static fn ($name): string => \in_array($name, $enabled, true) ? '1' : '0');
         $builder = new ExportMenuBuilder(new MenuFactory(), $authorization, $settings);
 
-        $this->assertSame($expected, array_keys($builder->createEntryMenu(['entry' => new Entry(new User())])->getChildren()));
-        $this->assertSame($expected, array_keys($builder->createListMenu(['category' => 'all', 'filters' => []])->getChildren()));
+        $this->assertSame($expected, array_keys($builder->createEntryMenu([
+            'entry' => new Entry(new User()),
+        ])->getChildren()));
+        $this->assertSame($expected, array_keys($builder->createListMenu([
+            'category' => 'all',
+            'filters' => [],
+        ])->getChildren()));
     }
 
     public static function availability(): iterable
@@ -67,6 +72,8 @@ final class ExportMenuBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The category and filters options are required.');
 
-        $builder->createListMenu(['category' => 'all']);
+        $builder->createListMenu([
+            'category' => 'all',
+        ]);
     }
 }

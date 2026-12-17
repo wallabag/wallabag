@@ -54,7 +54,9 @@ abstract class WallabagTestCase extends WebTestCase
 
         $userManager = $container->get('fos_user.user_manager');
 
-        $user = $userManager->findUserBy(['username' => $username]);
+        $user = $userManager->findUserBy([
+            'username' => $username,
+        ]);
 
         if (null === $user) {
             throw new \Exception('Unable to find user "' . $username . '". Does fixtures were loaded?');

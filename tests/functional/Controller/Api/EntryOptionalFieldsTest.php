@@ -63,11 +63,18 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         }
 
         $this->mockExtraction($method);
-        $this->requestEntry($method, $entry, [$field => $value]);
+        $this->requestEntry($method, $entry, [
+            $field => $value,
+        ]);
         $this->assertSame($expected, $this->reloadSnapshot($entry->getId()));
 
         $response = json_decode($this->client->getResponse()->getContent(), true);
-        $responseField = ['authors' => 'published_by', 'archive' => 'is_archived', 'starred' => 'is_starred', 'public' => 'uid'][$field] ?? $field;
+        $responseField = [
+            'authors' => 'published_by',
+            'archive' => 'is_archived',
+            'starred' => 'is_starred',
+            'public' => 'uid',
+        ][$field] ?? $field;
         $expectedValue = $expected[$field];
 
         if ('archive' === $field || 'starred' === $field) {
@@ -80,7 +87,10 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
     {
         foreach (['PATCH', 'POST'] as $method) {
             foreach (['title', 'content', 'language', 'preview_picture', 'published_at', 'authors', 'tags', 'origin_url', 'archive', 'starred', 'public'] as $field) {
-                foreach (['empty string' => '', 'null' => null] as $label => $value) {
+                foreach ([
+                    'empty string' => '',
+                    'null' => null,
+                ] as $label => $value) {
                     yield $method . ' ' . $field . ' ' . $label => [$method, $field, $value];
                 }
             }
@@ -109,7 +119,9 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
             $expected['title'] = 'Updated title';
         }
         $this->mockExtraction($method);
-        $this->requestEntry($method, $entry, 'PATCH' === $method ? ['title' => 'Updated title'] : []);
+        $this->requestEntry($method, $entry, 'PATCH' === $method ? [
+            'title' => 'Updated title',
+        ] : []);
         $this->assertSame($expected, $this->reloadSnapshot($entry->getId()));
     }
 
@@ -122,7 +134,9 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
         $existingTag = $em->getRepository(Tag::class)->findOneByLabel('new tag');
         $this->mockExtraction($method);
-        $this->requestEntry($method, $entry, ['tags' => 'new tag']);
+        $this->requestEntry($method, $entry, [
+            'tags' => 'new tag',
+        ]);
         $this->assertSame('POST' === $method ? ['new tag', 'original tag'] : ['new tag'], $this->reloadSnapshot($entry->getId())['tags']);
 
         if (null === $existingTag) {
@@ -196,7 +210,9 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $expected = $this->snapshot($entry);
         $expected['content'] = 'Replacement content';
         $expected['reading_time'] = (int) \Wallabag\Tools\Utils::getReadingTime('Replacement content');
-        $this->requestEntry('PATCH', $entry, ['content' => 'Replacement content']);
+        $this->requestEntry('PATCH', $entry, [
+            'content' => 'Replacement content',
+        ]);
         $this->assertSame($expected, $this->reloadSnapshot($entry->getId()));
     }
 
@@ -266,7 +282,9 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
             $data['url'] = $entry->getUrl();
         }
         $path = 'POST' === $method ? '/api/entries.json' : '/api/entries/' . $entry->getId() . '.json';
-        $this->client->request($method, $path, [], [], ['CONTENT_TYPE' => 'application/json'], json_encode((object) $data));
+        $this->client->request($method, $path, [], [], [
+            'CONTENT_TYPE' => 'application/json',
+        ], json_encode((object) $data));
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
         $response = json_decode($this->client->getResponse()->getContent(), true);
 

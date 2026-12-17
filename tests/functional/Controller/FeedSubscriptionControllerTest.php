@@ -31,12 +31,17 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
     {
         $this->logInAs('admin');
         $em = $this->getEntityManager();
-        $bob = $em->getRepository(User::class)->findOneBy(['username' => 'bob']);
+        $bob = $em->getRepository(User::class)->findOneBy([
+            'username' => 'bob',
+        ]);
         $em->persist((new FeedUrl($bob))->setTitle('Private feed')->setUrl('https://example.org/private'));
         $em->flush();
 
         $this->mockReader()->expects(self::once())->method('read')
-            ->with('https://example.org/feed')->willReturn(['url' => 'https://example.org/discovered', 'entries' => []]);
+            ->with('https://example.org/feed')->willReturn([
+                'url' => 'https://example.org/discovered',
+                'entries' => [],
+            ]);
         $client = $this->getTestClient();
         $crawler = $client->request('GET', '/atom/new');
         $client->submit($crawler->filter('#feed_save')->form(), [
@@ -84,7 +89,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
     {
         $this->logInAs('admin');
         $em = $this->getEntityManager();
-        $bob = $em->getRepository(User::class)->findOneBy(['username' => 'bob']);
+        $bob = $em->getRepository(User::class)->findOneBy([
+            'username' => 'bob',
+        ]);
         $own = (new FeedUrl($this->getLoggedInUser()))->setTitle('Original title')->setUrl('https://example.org/feed');
         $foreign = (new FeedUrl($bob))->setTitle('Foreign feed')->setUrl('https://example.org/bob');
         $em->persist($own);
@@ -100,7 +107,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         self::assertCount(1, $crawler->filter('main .card-action a[href="' . $editPath . '"]'));
         self::assertCount(0, $crawler->filter('main .card-action a[href="/atom/edit/' . $foreign->getId() . '"]'));
         $crawler = $client->request('GET', $editPath);
-        $client->submit($crawler->filter('#feed_save')->form(), ['feed[title]' => 'Updated title']);
+        $client->submit($crawler->filter('#feed_save')->form(), [
+            'feed[title]' => 'Updated title',
+        ]);
         self::assertTrue($client->getResponse()->isRedirect('/atom/list'));
         self::assertStringContainsString('feeds.flash.updated', $client->followRedirect()->filter('[data-controller="materialize--toast"]')->text());
         self::assertSame('Updated title', $this->getEntityManager()->find(FeedUrl::class, $own->getId())->getTitle());
@@ -120,7 +129,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
             ->with('https://example.org/blog')->willReturn('https://example.org/blog/rss.xml');
         $client = $this->getTestClient();
         $crawler = $client->request('GET', '/atom/edit/' . $feed->getId());
-        $client->submit($crawler->filter('#feed_save')->form(), ['feed[url]' => 'https://example.org/blog']);
+        $client->submit($crawler->filter('#feed_save')->form(), [
+            'feed[url]' => 'https://example.org/blog',
+        ]);
 
         self::assertTrue($client->getResponse()->isRedirect('/atom/list'));
         self::assertSame('https://example.org/blog/rss.xml', $this->getEntityManager()->find(FeedUrl::class, $feed->getId())->getUrl());
@@ -134,7 +145,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         $page = '<html><head><link rel="alternate" type="application/rss+xml" href="/rss"></head></html>';
         $rss = '<rss version="2.0"><channel><title>Example</title><item><title>Recovered story</title><link>https://example.org/story</link></item></channel></rss>';
         $http = new MockHttpClient([
-            new MockResponse('', ['http_code' => 503]),
+            new MockResponse('', [
+                'http_code' => 503,
+            ]),
             new MockResponse($page),
             new MockResponse($rss),
         ]);
@@ -149,7 +162,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
 
         self::assertTrue($client->getResponse()->isRedirect('/atom/list'));
         $em = $this->getEntityManager();
-        $feed = $em->getRepository(FeedUrl::class)->findOneBy(['url' => $websiteUrl]);
+        $feed = $em->getRepository(FeedUrl::class)->findOneBy([
+            'url' => $websiteUrl,
+        ]);
         self::assertNotNull($feed);
         self::assertNull($feed->getUpdatedAt());
         self::assertSame(1, $http->getRequestsCount());
@@ -179,18 +194,27 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         $entry->method('getLink')->willReturn('https://example.org/story');
         $entry->method('getTitle')->willReturn('Collected story');
         $entry->method('getDateCreated')->willReturn(new \DateTime('2025-01-02T12:00:00+00:00'));
-        $entry->method('getEnclosure')->willReturn((object) ['href' => 'https://example.org/cover.jpg']);
+        $entry->method('getEnclosure')->willReturn((object) [
+            'href' => 'https://example.org/cover.jpg',
+        ]);
         $withoutImage = $this->createMock(EntryInterface::class);
         $withoutImage->method('getLink')->willReturn('https://example.org/text-only');
         $this->mockReader()->expects(self::once())->method('read')->with($feed->getUrl())
-            ->willReturn(['url' => $feed->getUrl(), 'entries' => [$entry, $withoutImage]]);
+            ->willReturn([
+                'url' => $feed->getUrl(),
+                'entries' => [$entry, $withoutImage],
+            ]);
 
         $client = $this->getTestClient();
         $refresh = '/atom/fetch/' . $feed->getId();
         $client->request('GET', $refresh);
         self::assertSame(405, $client->getResponse()->getStatusCode());
 
-        foreach ([[], ['token' => 'invalid'], ['token' => ['unexpected']]] as $post) {
+        foreach ([[], [
+            'token' => 'invalid',
+        ], [
+            'token' => ['unexpected'],
+        ]] as $post) {
             $client->request('POST', $refresh, $post);
             self::assertSame(400, $client->getResponse()->getStatusCode());
         }
@@ -222,7 +246,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         $path = '/atom/items/' . $feed->getId();
         $toolbar = 'main .feed-items-toolbar';
         $switch = $toolbar . ' form[action^="/config/view-mode"] button';
-        $client->request('POST', '/config/view-mode', ['token' => 'invalid']);
+        $client->request('POST', '/config/view-mode', [
+            'token' => 'invalid',
+        ]);
         self::assertSame(400, $client->getResponse()->getStatusCode());
 
         $crawler = $client->request('GET', $path);
@@ -258,7 +284,10 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         $entry = $this->createMock(EntryInterface::class);
         $entry->method('getLink')->willReturn($url);
         $this->mockReader()->expects(self::once())->method('read')->with($feed->getUrl())
-            ->willReturn(['url' => $feed->getUrl(), 'entries' => [$entry]]);
+            ->willReturn([
+                'url' => $feed->getUrl(),
+                'entries' => [$entry],
+            ]);
         $client = $this->getTestClient();
         $client->getContainer()->set(ContentProxy::class, $this->createMock(ContentProxy::class));
 
@@ -268,7 +297,10 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         self::assertTrue($client->getResponse()->isRedirect('/atom/list'));
         $crawler = $client->followRedirect();
         self::assertSame('feeds.flash.fetched', $crawler->filter('[data-controller="materialize--toast"]')->text());
-        self::assertNotNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy(['url' => $url, 'user' => $owner]));
+        self::assertNotNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy([
+            'url' => $url,
+            'user' => $owner,
+        ]));
     }
 
     public function testDismissAndPurgeRetainCollectedHistory(): void
@@ -289,7 +321,10 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         $entry = $this->createMock(EntryInterface::class);
         $entry->method('getLink')->willReturn($first->getUrl());
         $this->mockReader()->expects(self::once())->method('read')
-            ->willReturn(['url' => $feed->getUrl(), 'entries' => [$entry]]);
+            ->willReturn([
+                'url' => $feed->getUrl(),
+                'entries' => [$entry],
+            ]);
 
         $client = $this->getTestClient();
         $crawler = $client->request('GET', '/atom/items/' . $feed->getId());
@@ -315,7 +350,11 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
 
         $em = $this->getEntityManager();
         $em->clear();
-        $history = $em->getRepository(FeedItem::class)->findBy(['feed' => $feed], ['id' => 'ASC']);
+        $history = $em->getRepository(FeedItem::class)->findBy([
+            'feed' => $feed,
+        ], [
+            'id' => 'ASC',
+        ]);
         self::assertSame([$first->getUrl(), $second->getUrl()], array_map(static fn (FeedItem $item): string => $item->getUrl(), $history));
 
         foreach ($history as $item) {
@@ -376,7 +415,10 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         self::assertStringContainsString('feeds.flash.saved', $crawler->filter('[data-controller="materialize--toast"]')->text());
         self::assertCount(0, $crawler->filter($itemSelector));
 
-        $entries = $em->getRepository(Entry::class)->findBy(['url' => $first->getUrl(), 'user' => $owner]);
+        $entries = $em->getRepository(Entry::class)->findBy([
+            'url' => $first->getUrl(),
+            'user' => $owner,
+        ]);
         self::assertCount(1, $entries);
         self::assertSame('Title from feed', $entries[0]->getTitle());
         self::assertSame($publishedAt->getTimestamp(), $entries[0]->getPublishedAt()->getTimestamp());
@@ -388,7 +430,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
     {
         $this->logInAs('admin');
         $em = $this->getEntityManager();
-        $bob = $em->getRepository(User::class)->findOneBy(['username' => 'bob']);
+        $bob = $em->getRepository(User::class)->findOneBy([
+            'username' => 'bob',
+        ]);
         $feed = (new FeedUrl($this->getLoggedInUser()))->setTitle('My feed')->setUrl('https://example.org/feed');
         $foreign = (new FeedUrl($bob))->setTitle('Private feed')->setUrl('https://example.org/bob');
         $item = new FeedItem($feed, 'https://example.org/article');
@@ -398,7 +442,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         $em->flush();
 
         $client = $this->getTestClient();
-        $client->request('POST', '/atom/delete/' . $foreign->getId(), ['token' => 'invalid']);
+        $client->request('POST', '/atom/delete/' . $foreign->getId(), [
+            'token' => 'invalid',
+        ]);
         self::assertSame(404, $client->getResponse()->getStatusCode());
         $crawler = $client->request('GET', '/atom/list');
         $this->submitAction($crawler, '/atom/delete/' . $feed->getId());
@@ -425,7 +471,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
 
         $client = $this->getTestClient();
         $crawler = $client->request('GET', '/atom/edit/' . $feed->getId());
-        $client->submit($crawler->filter('#feed_save')->form(), ['feed[automatic]' => '1']);
+        $client->submit($crawler->filter('#feed_save')->form(), [
+            'feed[automatic]' => '1',
+        ]);
         $crawler = $client->followRedirect();
         $items = '/atom/items/' . $feed->getId();
         self::assertCount(1, $crawler->filter(\sprintf('main a[href="%s"]', $items)));
@@ -469,7 +517,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
     {
         $this->logInAs('admin');
         $em = $this->getEntityManager();
-        $bob = $em->getRepository(User::class)->findOneBy(['username' => 'bob']);
+        $bob = $em->getRepository(User::class)->findOneBy([
+            'username' => 'bob',
+        ]);
         $feed = (new FeedUrl($bob))->setTitle('Private feed')->setUrl('https://example.org/feed');
         $em->persist($feed);
         $item = new FeedItem($feed, 'https://example.org/article');
@@ -486,7 +536,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
 
         if ('POST' === $method && 'edit' !== $route) {
             $this->logInAs('bob');
-            $client->request('POST', '/atom/' . $route . '/' . $id, ['token' => ['unexpected']]);
+            $client->request('POST', '/atom/' . $route . '/' . $id, [
+                'token' => ['unexpected'],
+            ]);
 
             self::assertSame(400, $client->getResponse()->getStatusCode());
             self::assertNotNull($this->getEntityManager()->find(FeedUrl::class, $feed->getId()));

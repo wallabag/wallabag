@@ -35,7 +35,9 @@ class EntriesListTest extends TestCase
 
     public function testTheListFromTheQueryWinsOverTheSession(): void
     {
-        $request = new Request(['list' => '/archive/list']);
+        $request = new Request([
+            'list' => '/archive/list',
+        ]);
         $request->setSession($this->createSession('/starred/list'));
 
         $this->assertSame('/archive/list', $this->createEntriesList($request)->getLast());
@@ -43,7 +45,9 @@ class EntriesListTest extends TestCase
 
     public function testTheSessionIsUsedWithoutValidListInTheQuery(): void
     {
-        $request = new Request(['list' => '//example.org']);
+        $request = new Request([
+            'list' => '//example.org',
+        ]);
         $request->setSession($this->createSession('/starred/list'));
 
         $entriesList = $this->createEntriesList($request);

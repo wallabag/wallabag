@@ -66,14 +66,18 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
             $feed = $em->find(FeedUrl::class, $feedId);
             self::assertSame($website, $feed->getUrl());
             self::assertSame($lastRefresh, $feed->getUpdatedAt()->getTimestamp());
-            self::assertSame(202, $items->count(['feed' => $feed]));
+            self::assertSame(202, $items->count([
+                'feed' => $feed,
+            ]));
         }
 
         self::assertSame(1, $fetcher->fetch($feed));
         $em->clear();
         $feed = $em->find(FeedUrl::class, $feedId);
         self::assertSame('https://8.8.8.8/rss', $feed->getUrl());
-        self::assertSame(203, $items->count(['feed' => $feed]));
+        self::assertSame(203, $items->count([
+            'feed' => $feed,
+        ]));
         self::assertFalse($items->find($pendingId)->isTrashed());
         self::assertTrue($items->find($dismissedId)->isTrashed());
     }
@@ -86,14 +90,35 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         $em->flush();
 
         $cases = [
-            [['url' => 'https://example.org/preview', 'type' => 'Image/JPEG; charset=binary'], true],
-            [['href' => 'https://example.org/photo.WEBP?size=64'], true],
-            [['url' => 'https://example.org/photo.png', 'type' => 'application/octet-stream'], true],
-            [['url' => 'https://example.org/audio.jpg', 'type' => 'audio/mpeg'], false],
-            [['url' => 'https://example.org/video.jpg', 'type' => 'video/mp4'], false],
-            [['url' => 'https://example.org/download?file=photo.jpg'], false],
-            [['url' => 'https://example.org/audio.ogg'], false],
-            [['url' => 'ftp://example.org/photo.jpg', 'type' => 'image/jpeg'], false],
+            [[
+                'url' => 'https://example.org/preview',
+                'type' => 'Image/JPEG; charset=binary',
+            ], true],
+            [[
+                'href' => 'https://example.org/photo.WEBP?size=64',
+            ], true],
+            [[
+                'url' => 'https://example.org/photo.png',
+                'type' => 'application/octet-stream',
+            ], true],
+            [[
+                'url' => 'https://example.org/audio.jpg',
+                'type' => 'audio/mpeg',
+            ], false],
+            [[
+                'url' => 'https://example.org/video.jpg',
+                'type' => 'video/mp4',
+            ], false],
+            [[
+                'url' => 'https://example.org/download?file=photo.jpg',
+            ], false],
+            [[
+                'url' => 'https://example.org/audio.ogg',
+            ], false],
+            [[
+                'url' => 'ftp://example.org/photo.jpg',
+                'type' => 'image/jpeg',
+            ], false],
         ];
         $entries = [];
 
@@ -103,7 +128,10 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
             $entries[] = $entry;
         }
         $reader = $this->createMock(FeedReader::class);
-        $reader->method('read')->willReturn(['url' => $feed->getUrl(), 'entries' => $entries]);
+        $reader->method('read')->willReturn([
+            'url' => $feed->getUrl(),
+            'entries' => $entries,
+        ]);
         $items = $em->getRepository(FeedItem::class);
 
         self::assertSame(\count($cases), $this->createFetcher($reader)->fetch($feed));
@@ -131,7 +159,10 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         }
 
         $reader = $this->createMock(FeedReader::class);
-        $reader->method('read')->willReturn(['url' => $feed->getUrl(), 'entries' => $entries]);
+        $reader->method('read')->willReturn([
+            'url' => $feed->getUrl(),
+            'entries' => $entries,
+        ]);
         $items = $em->getRepository(FeedItem::class);
         $fetcher = $this->createFetcher($reader);
 
@@ -171,7 +202,10 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         }
         $reader = $this->createMock(FeedReader::class);
         $reader->method('read')->willReturnCallback(static function (string $url) use (&$entries): array {
-            return ['url' => $url, 'entries' => $entries];
+            return [
+                'url' => $url,
+                'entries' => $entries,
+            ];
         });
         $scrapedDate = new \DateTime('2021-01-01 12:00:00');
         $content = $this->createMock(ContentProxy::class);
@@ -190,15 +224,27 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
 
         $entriesRepository = $em->getRepository(Entry::class);
         $em->clear();
-        $saved = $entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . '1']);
+        $saved = $entriesRepository->findOneBy([
+            'user' => $owner->getId(),
+            'url' => $articleUrl . '1',
+        ]);
         \assert($saved instanceof Entry);
         self::assertSame($publishedAt->getTimestamp(), $saved->getPublishedAt()->getTimestamp());
         self::assertNotSame($publishedAt->getTimestamp(), $saved->getCreatedAt()->getTimestamp());
-        $undated = $entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . '2']);
+        $undated = $entriesRepository->findOneBy([
+            'user' => $owner->getId(),
+            'url' => $articleUrl . '2',
+        ]);
         \assert($undated instanceof Entry);
         self::assertSame($scrapedDate->getTimestamp(), $undated->getPublishedAt()->getTimestamp());
-        self::assertNull($entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . '10']));
-        self::assertNotNull($entriesRepository->findOneBy(['user' => $owner->getId(), 'url' => $articleUrl . 'new']));
+        self::assertNull($entriesRepository->findOneBy([
+            'user' => $owner->getId(),
+            'url' => $articleUrl . '10',
+        ]));
+        self::assertNotNull($entriesRepository->findOneBy([
+            'user' => $owner->getId(),
+            'url' => $articleUrl . 'new',
+        ]));
         self::assertNotNull($items->find($older->getId()));
         self::assertCount(0, $items->findPending($feed));
     }

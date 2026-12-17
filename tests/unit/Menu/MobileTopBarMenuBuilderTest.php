@@ -27,7 +27,10 @@ final class MobileTopBarMenuBuilderTest extends TestCase
 
         $provider = $this->createMock(MenuProviderInterface::class);
         $provider->method('get')->with('wallabag_entry_actions', $this->arrayHasKey('entry'))->willReturn($source);
-        $menu = (new MobileTopBarMenuBuilder($factory, $provider, new EntriesList(new RequestStack())))->createMenu(['entry' => new Entry(new User()), 'redirect' => '/view/1']);
+        $menu = (new MobileTopBarMenuBuilder($factory, $provider, new EntriesList(new RequestStack())))->createMenu([
+            'entry' => new Entry(new User()),
+            'redirect' => '/view/1',
+        ]);
         $actions = $menu->getChild('right');
 
         $this->assertSame(array_values(array_diff($names, ['delete'])), array_keys($actions->getChildren()));
@@ -53,6 +56,8 @@ final class MobileTopBarMenuBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');
 
-        $builder->createMenu(['entry' => new Entry(new User())]);
+        $builder->createMenu([
+            'entry' => new Entry(new User()),
+        ]);
     }
 }

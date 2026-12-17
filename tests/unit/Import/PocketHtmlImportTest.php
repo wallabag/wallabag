@@ -64,7 +64,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $pocketHtmlImport->getSummary());
         $this->assertSame([
             'Tarn : Des lapins ravagent le terrain, le match de rugby doit être annulé',
             'JO Paris 2024 : Où courir dans la capitale maintenant que les quais sont fermés ?',
@@ -105,7 +109,11 @@ final class PocketHtmlImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $pocketHtmlImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -137,7 +145,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $pocketHtmlImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -169,7 +181,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $pocketHtmlImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('pocket_html'));
     }
@@ -210,7 +226,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 1, 'queued' => 0], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 1,
+            'queued' => 0,
+        ], $pocketHtmlImport->getSummary());
     }
 
     public function testImportUserNotDefined(): void

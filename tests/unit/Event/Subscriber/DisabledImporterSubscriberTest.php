@@ -39,7 +39,11 @@ class DisabledImporterSubscriberTest extends TestCase
         (new DisabledImporterSubscriber(['readability']))->onKernelController($event);
 
         $this->assertSame(
-            ['pocket_csv' => true, 'readability' => false, 'instapaper' => true],
+            [
+                'pocket_csv' => true,
+                'readability' => false,
+                'instapaper' => true,
+            ],
             $event->getRequest()->attributes->get('quickstart_importers'),
         );
     }
@@ -54,7 +58,9 @@ class DisabledImporterSubscriberTest extends TestCase
         return new ControllerEvent(
             $this->createMock(HttpKernelInterface::class),
             static fn () => null,
-            new Request([], [], ['_route' => $route]),
+            new Request([], [], [
+                '_route' => $route,
+            ]),
             $type,
         );
     }

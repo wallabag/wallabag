@@ -119,7 +119,9 @@ class HostnameDenyListWiringTest extends WallabagKernelTestCase
         ])]);
 
         $client = static::getContainer()->get(WallabagClient::class);
-        $response = $client->request('GET', 'https://93.184.216.34/article', ['max_redirects' => 0]);
+        $response = $client->request('GET', 'https://93.184.216.34/article', [
+            'max_redirects' => 0,
+        ]);
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame(['/redirected'], $response->getHeaders(false)['location']);
@@ -137,7 +139,10 @@ class HostnameDenyListWiringTest extends WallabagKernelTestCase
         $client = static::getContainer()->get(WallabagClient::class);
         $first = $client->request('GET', 'https://93.184.216.34/first');
         $second = $client->request('GET', 'https://93.184.216.34/second');
-        $bodies = [spl_object_id($first) => '', spl_object_id($second) => ''];
+        $bodies = [
+            spl_object_id($first) => '',
+            spl_object_id($second) => '',
+        ];
 
         foreach ($client->stream([$first, $second]) as $response => $chunk) {
             $bodies[spl_object_id($response)] .= $chunk->getContent();

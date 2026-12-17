@@ -60,7 +60,11 @@ final class FirefoxImportTest extends TestCase
         $res = $firefoxImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -95,7 +99,11 @@ final class FirefoxImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -127,7 +135,11 @@ final class FirefoxImportTest extends TestCase
         $res = $firefoxImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 1,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -159,7 +171,11 @@ final class FirefoxImportTest extends TestCase
         $res = $firefoxImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 1,
+        ], $firefoxImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('firefox'));
     }

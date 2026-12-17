@@ -44,7 +44,9 @@ class UserControllerTest extends WallabagTestCase
         $user = $client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(User::class)
-            ->findOneBy(['username' => $username]);
+            ->findOneBy([
+                'username' => $username,
+            ]);
 
         \assert($user instanceof User);
 

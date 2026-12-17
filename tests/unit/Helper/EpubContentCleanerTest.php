@@ -26,7 +26,12 @@ final class EpubContentCleanerTest extends TestCase
 
         $locator = $this->createMock(InstanceImageLocator::class);
         $locator->method('locate')->willReturnMap([
-            ['http://wallabag.example/assets/images/image.png', ['path' => $imageFilename, 'extension' => 'png', 'mimetype' => 'image/png']],
+            [
+                'http://wallabag.example/assets/images/image.png', [
+                    'path' => $imageFilename,
+                    'extension' => 'png',
+                    'mimetype' => 'image/png',
+                ]],
         ]);
 
         $book = $this->createMock(EPub::class);

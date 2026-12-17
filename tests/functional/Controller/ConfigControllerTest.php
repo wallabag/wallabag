@@ -1047,7 +1047,9 @@ class ConfigControllerTest extends WallabagTestCase
 
         $taggingRuleReset = $em
             ->getRepository(TaggingRule::class)
-            ->count(['config' => $user->getConfig()]);
+            ->count([
+                'config' => $user->getConfig(),
+            ]);
 
         $this->assertSame(0, $taggingRuleReset, 'Tagging rules were reset');
 
@@ -1508,7 +1510,9 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy(['username' => 'admin']);
+        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy([
+            'username' => 'admin',
+        ]);
         \assert($user instanceof User);
         $taggingRules = $user->getConfig()->getTaggingRules()->toArray();
         $this->assertCount(5, $taggingRules);
@@ -1518,14 +1522,34 @@ class ConfigControllerTest extends WallabagTestCase
     public static function dataForInvalidTaggingRulesImport(): array
     {
         return [
-            'variable not allowed' => [[['rule' => 'foo = "bar"', 'tags' => ['tag']]]],
-            'carriage return in the rule' => [[['rule' => "title = \"a\r}\"", 'tags' => ['tag']]]],
-            'php closing tag in the rule' => [[['rule' => 'title = "?>"', 'tags' => ['tag']]]],
-            'missing rule' => [[['tags' => ['tag']]]],
-            'tag is not a string' => [[['rule' => 'title = "a"', 'tags' => [['tag']]]]],
+            'variable not allowed' => [[[
+                'rule' => 'foo = "bar"',
+                'tags' => ['tag'],
+            ]]],
+            'carriage return in the rule' => [[[
+                'rule' => "title = \"a\r}\"",
+                'tags' => ['tag'],
+            ]]],
+            'php closing tag in the rule' => [[[
+                'rule' => 'title = "?>"',
+                'tags' => ['tag'],
+            ]]],
+            'missing rule' => [[[
+                'tags' => ['tag'],
+            ]]],
+            'tag is not a string' => [[[
+                'rule' => 'title = "a"',
+                'tags' => [['tag']],
+            ]]],
             'one invalid rule among valid ones' => [[
-                ['rule' => 'title matches "football"', 'tags' => ['tag']],
-                ['rule' => 'foo = "bar"', 'tags' => ['tag']],
+                [
+                    'rule' => 'title matches "football"',
+                    'tags' => ['tag'],
+                ],
+                [
+                    'rule' => 'foo = "bar"',
+                    'tags' => ['tag'],
+                ],
             ]],
         ];
     }
@@ -1538,7 +1562,9 @@ class ConfigControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy(['username' => 'admin']);
+        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy([
+            'username' => 'admin',
+        ]);
         \assert($user instanceof User);
         $before = \count($user->getConfig()->getTaggingRules());
 
@@ -1557,7 +1583,9 @@ class ConfigControllerTest extends WallabagTestCase
         $crawler = $client->followRedirect();
         $this->assertStringContainsString('flashes.config.notice.tagging_rules_not_imported', $crawler->filter('body')->text());
 
-        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy(['username' => 'admin']);
+        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy([
+            'username' => 'admin',
+        ]);
         \assert($user instanceof User);
         static::getContainer()->get(EntityManagerInterface::class)->refresh($user->getConfig());
         $this->assertCount($before, $user->getConfig()->getTaggingRules());
@@ -1654,7 +1682,9 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
         $this->assertSame(HomepageTarget::Starred, $user->getConfig()->getDefaultHomepage());
 
         // Reset

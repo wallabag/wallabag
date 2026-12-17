@@ -53,7 +53,9 @@ final class WallabagClientTest extends TestCase
         });
         $client = $this->createClient($innerClient, 0);
 
-        $this->assertSame('article', $client->request('GET', 'https://example.com/article', ['timeout' => 2.5])->getContent());
+        $this->assertSame('article', $client->request('GET', 'https://example.com/article', [
+            'timeout' => 2.5,
+        ])->getContent());
     }
 
     public function testWithOptionsRetainsConfiguredDefaults(): void
@@ -66,7 +68,9 @@ final class WallabagClientTest extends TestCase
         });
         $client = $this->createClient($innerClient, 0)->withOptions([
             'timeout' => 4,
-            'headers' => ['X-Client' => 'configured'],
+            'headers' => [
+                'X-Client' => 'configured',
+            ],
         ]);
 
         $this->assertSame('article', $client->request('GET', 'https://example.com/article')->getContent());

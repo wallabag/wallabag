@@ -117,7 +117,9 @@ class PocketCsvControllerTest extends WallabagTestCase
         $entries = $client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findBy(['user' => $this->getLoggedInUserId()]);
+            ->findBy([
+                'user' => $this->getLoggedInUserId(),
+            ]);
 
         $expectedEntries = [
             'http://youmightnotneedjquery.com/',
