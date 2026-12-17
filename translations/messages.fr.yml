@@ -116,6 +116,7 @@ config:
             starred: "Favoris"
             archive: "Lus"
             all: "Tous"
+            opds: Catalogue OPDS (liseuses)
         feed_limit: "Nombre d’articles dans le flux"
     form_mail_import:
         description: "Sauvegardez un article en envoyant son lien à votre adresse email privée."
@@ -566,6 +567,10 @@ import:
         description: Cet outil va importer tous vos articles depuis Omnivore.
         page_title: Importer > Omnivore
         how_to: Merci de dézipper votre export Omnivore, puis de déposer un par un chaque fichier JSON appelé "metadata_x_to_y.json".
+    url_list:
+        page_title: Importer > Liste d'URL
+        description: 'Cet outil importe un fichier texte contenant une URL par ligne. Les lignes vides, celles commençant par « # » et celles qui ne sont pas des adresses web (commençant par « http:// » ou « https:// ») sont ignorées.'
+        how_to: Veuillez choisir votre fichier texte et cliquer sur le bouton ci-dessous pour l'importer. Notez que l'opération peut prendre du temps, car tous les articles doivent être récupérés.
 developer:
     page_title: Gestion des clients API
     welcome_message: Bienvenue sur l’API de wallabag
@@ -757,6 +762,7 @@ ignore_origin_instance_rule:
 captcha:
     help: Entrez les caractères indiqués dans l'image. Rafraichir l'image invalide la réponse précédente.
 
+    label: Vérification de sécurité
 feeds:
     action:
         add: Ajouter un flux
