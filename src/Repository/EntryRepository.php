@@ -413,7 +413,7 @@ class EntryRepository extends ServiceEntityRepository
      * Find distinct language for a given user.
      * Used to build the filter language list.
      *
-     * @param int $userId User id
+     * @param int $userId
      */
     public function findDistinctLanguageByUser($userId): array
     {
