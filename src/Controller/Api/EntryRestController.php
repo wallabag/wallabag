@@ -1374,7 +1374,6 @@ class EntryRestController extends WallabagRestController
     }
 
     /**
-     * Retrieve value from the request.
      * Used for POST & PATCH on an entry. Omitted keys are excluded; empty strings and null clear values.
      *
      * @return array

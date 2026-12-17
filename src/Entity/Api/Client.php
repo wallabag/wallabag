@@ -62,8 +62,6 @@ class Client extends BaseClient
     }
 
     /**
-     * Get name.
-     *
      * @return string
      */
     public function getName()
@@ -72,8 +70,6 @@ class Client extends BaseClient
     }
 
     /**
-     * Set name.
-     *
      * @param string $name
      */
     public function setName($name): static

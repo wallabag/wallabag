@@ -54,8 +54,6 @@ class TaggingRule implements RuleInterface
     private $config;
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -64,8 +62,6 @@ class TaggingRule implements RuleInterface
     }
 
     /**
-     * Set rule.
-     *
      * @param string $rule
      */
     public function setRule($rule): static
@@ -76,8 +72,6 @@ class TaggingRule implements RuleInterface
     }
 
     /**
-     * Get rule.
-     *
      * @return string
      */
     public function getRule()
@@ -86,8 +80,6 @@ class TaggingRule implements RuleInterface
     }
 
     /**
-     * Set tags.
-     *
      * @param array <string> $tags
      */
     public function setTags(array $tags): static
@@ -98,8 +90,6 @@ class TaggingRule implements RuleInterface
     }
 
     /**
-     * Get tags.
-     *
      * @return array<string>
      */
     public function getTags()
@@ -107,9 +97,6 @@ class TaggingRule implements RuleInterface
         return $this->tags;
     }
 
-    /**
-     * Set config.
-     */
     public function setConfig(Config $config): static
     {
         $this->config = $config;
@@ -118,8 +105,6 @@ class TaggingRule implements RuleInterface
     }
 
     /**
-     * Get config.
-     *
      * @return Config
      */
     public function getConfig()

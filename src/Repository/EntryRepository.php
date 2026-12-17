@@ -258,8 +258,6 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find Entries.
-     *
      * @param int    $userId
      * @param bool   $isArchived
      * @param bool   $isStarred

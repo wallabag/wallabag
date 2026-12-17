@@ -258,8 +258,6 @@ class Entry
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -268,8 +266,6 @@ class Entry
     }
 
     /**
-     * Set title.
-     *
      * @param string $title
      */
     public function setTitle($title): static
@@ -280,8 +276,6 @@ class Entry
     }
 
     /**
-     * Get title.
-     *
      * @return string|null
      */
     public function getTitle()
@@ -290,8 +284,6 @@ class Entry
     }
 
     /**
-     * Set url.
-     *
      * @param string $url
      */
     public function setUrl($url): static
@@ -303,8 +295,6 @@ class Entry
     }
 
     /**
-     * Get url.
-     *
      * @return string
      */
     public function getUrl()
@@ -422,8 +412,6 @@ class Entry
     }
 
     /**
-     * Set content.
-     *
      * @param string|null $content
      */
     public function setContent($content): static
@@ -434,8 +422,6 @@ class Entry
     }
 
     /**
-     * Get content.
-     *
      * @return string|null
      */
     public function getContent()
@@ -681,8 +667,6 @@ class Entry
     }
 
     /**
-     * Set previewPicture.
-     *
      * @param string|null $previewPicture
      */
     public function setPreviewPicture($previewPicture): static
@@ -693,8 +677,6 @@ class Entry
     }
 
     /**
-     * Get previewPicture.
-     *
      * @return string|null
      */
     public function getPreviewPicture()
@@ -703,8 +685,6 @@ class Entry
     }
 
     /**
-     * Set language.
-     *
      * @param string|null $language
      */
     public function setLanguage($language): static
@@ -715,8 +695,6 @@ class Entry
     }
 
     /**
-     * Get language.
-     *
      * @return string|null
      */
     public function getLanguage()
@@ -862,8 +840,6 @@ class Entry
     }
 
     /**
-     * Set origin url.
-     *
      * @param string $originUrl
      */
     public function setOriginUrl($originUrl): static
@@ -874,8 +850,6 @@ class Entry
     }
 
     /**
-     * Get origin url.
-     *
      * @return string
      */
     public function getOriginUrl()
@@ -884,8 +858,6 @@ class Entry
     }
 
     /**
-     * Set given url.
-     *
      * @param string $givenUrl
      */
     public function setGivenUrl($givenUrl): static
@@ -897,8 +869,6 @@ class Entry
     }
 
     /**
-     * Get given url.
-     *
      * @return string
      */
     public function getGivenUrl()

@@ -85,8 +85,6 @@ class TagController extends AbstractController
     }
 
     /**
-     * Removes tag from entry.
-     *
      * @return Response
      */
     #[Route(path: '/remove-tag/{entry}/{tag}', name: 'remove_tag', methods: ['POST'], requirements: ['entry' => '\d+', 'tag' => '\d+'])]
