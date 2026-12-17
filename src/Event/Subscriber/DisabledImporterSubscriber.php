@@ -9,7 +9,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 class DisabledImporterSubscriber implements EventSubscriberInterface
 {
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private readonly array $disabledRoutes;
 
     /**

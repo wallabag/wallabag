@@ -13,7 +13,9 @@ use Wallabag\Helper\Redirect;
 
 final class RedirectTest extends TestCase
 {
-    /** @var Router&MockObject */
+    /**
+     * @var Router&MockObject
+     */
     private $routerMock;
 
     private ?Redirect $redirect = null;

@@ -53,7 +53,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         self::assertStringNotContainsString('Private feed', $crawler->filter('main')->text());
     }
 
-    /** @dataProvider invalidSubscriptions */
+    /**
+     * @dataProvider invalidSubscriptions
+     */
     public function testRejectsInvalidSubscription(string $title, string $url, string $error): void
     {
         $this->logInAs('admin');
@@ -324,7 +326,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         }
     }
 
-    /** @dataProvider viewModes */
+    /**
+     * @dataProvider viewModes
+     */
     public function testSavingFeedArticlePreservesItsTitleAndSkipsDuplicates(int $mode, string $itemSelector): void
     {
         $this->logInAs('admin');
@@ -458,7 +462,9 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         yield 'list' => [1, 'main .feed-list-row'];
     }
 
-    /** @dataProvider protectedFeedRoutes */
+    /**
+     * @dataProvider protectedFeedRoutes
+     */
     public function testProtectedFeedRoutesHideForeignResources(string $route, bool $isItem, string $method): void
     {
         $this->logInAs('admin');

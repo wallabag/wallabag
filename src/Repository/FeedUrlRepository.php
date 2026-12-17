@@ -16,7 +16,9 @@ class FeedUrlRepository extends ServiceEntityRepository
         parent::__construct($registry, FeedUrl::class);
     }
 
-    /** @return iterable<FeedUrl> */
+    /**
+     * @return iterable<FeedUrl>
+     */
     public function iterateAll(): iterable
     {
         return $this->createQueryBuilder('feed')->orderBy('feed.id', 'ASC')->getQuery()->toIterable();

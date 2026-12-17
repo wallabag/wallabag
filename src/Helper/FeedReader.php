@@ -27,7 +27,9 @@ class FeedReader
         return $this->read($url)['url'];
     }
 
-    /** @return array{url: string, entries: iterable<EntryInterface>} */
+    /**
+     * @return array{url: string, entries: iterable<EntryInterface>}
+     */
     public function read(string $url): array
     {
         $response = $this->request($url);

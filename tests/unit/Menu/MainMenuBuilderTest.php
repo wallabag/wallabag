@@ -17,7 +17,9 @@ use Wallabag\Repository\TagRepository;
 
 final class MainMenuBuilderTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testOnlyGrantedSectionsAreAdded(array $grants, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);

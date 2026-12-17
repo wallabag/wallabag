@@ -13,7 +13,9 @@ use Wallabag\Helper\FeedReader;
 
 final class FeedReaderTest extends TestCase
 {
-    /** @dataProvider formats */
+    /**
+     * @dataProvider formats
+     */
     public function testRecognizesDirectFeed(string $xml): void
     {
         $url = 'https://8.8.8.8/feed';
@@ -119,7 +121,9 @@ final class FeedReaderTest extends TestCase
         }
     }
 
-    /** @dataProvider responsesWithoutFeeds */
+    /**
+     * @dataProvider responsesWithoutFeeds
+     */
     public function testRejectsResponsesWithoutAFeed(string $body): void
     {
         $reader = new FeedReader('wallabag', new MockHttpClient(new MockResponse($body)));

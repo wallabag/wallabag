@@ -11,7 +11,9 @@ use Wallabag\Menu\EntryActionsMenuBuilder;
 
 final class EntryActionsMenuBuilderTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testActionsAreOnlyAddedWhenGranted(array $grants, array $expected): void
     {
         $entry = new Entry(new User());
@@ -28,7 +30,9 @@ final class EntryActionsMenuBuilderTest extends TestCase
         }
     }
 
-    /** @dataProvider states */
+    /**
+     * @dataProvider states
+     */
     public function testActionLabelsDescribeTheAvailableAction(bool $archived, bool $starred, string $archiveLabel, string $starLabel): void
     {
         $entry = new Entry(new User());

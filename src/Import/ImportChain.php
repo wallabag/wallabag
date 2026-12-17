@@ -4,7 +4,9 @@ namespace Wallabag\Import;
 
 class ImportChain
 {
-    /** @var array<string, ImportInterface> */
+    /**
+     * @var array<string, ImportInterface>
+     */
     private array $imports = [];
 
     /**

@@ -12,7 +12,9 @@ use Wallabag\Security\Voter\FeedItemVoter;
 
 final class FeedItemVoterTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testOnlyTheOwnerCanUseEachPermission(string $permission): void
     {
         $owner = new User();
@@ -28,7 +30,9 @@ final class FeedItemVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token(null), $subject, [$permission]));
     }
 
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testAbstainsForUnsupportedSubjectsAndAttributes(string $permission): void
     {
         $owner = new User();

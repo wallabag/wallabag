@@ -12,7 +12,9 @@ use Wallabag\Menu\ExportMenuBuilder;
 
 final class ExportMenuBuilderTest extends TestCase
 {
-    /** @dataProvider availability */
+    /**
+     * @dataProvider availability
+     */
     public function testFormatsRequireTheirSettingAndPermission(bool $granted, array $enabled, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);

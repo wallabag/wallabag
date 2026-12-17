@@ -9,7 +9,9 @@ use Wallabag\Menu\AdministrationMenuBuilder;
 
 final class AdministrationMenuBuilderTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testAvailableItems(array $grants, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);

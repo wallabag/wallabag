@@ -14,7 +14,9 @@ use Wallabag\Menu\EntryShareMenuBuilder;
 
 final class EntryShareMenuBuilderTest extends TestCase
 {
-    /** @dataProvider availability */
+    /**
+     * @dataProvider availability
+     */
     public function testSettingsPermissionsAndPublicUid(array $enabled, array $grants, bool $public, array $expected): void
     {
         $entry = new Entry(new User());
@@ -34,7 +36,9 @@ final class EntryShareMenuBuilderTest extends TestCase
         $this->assertSame($expected, array_keys($menu->getChildren()));
     }
 
-    /** @dataProvider shaarliOriginUrls */
+    /**
+     * @dataProvider shaarliOriginUrls
+     */
     public function testShaarliOriginUrl(bool $shareOrigin, ?string $origin, string $expectedQuery): void
     {
         $entry = new Entry(new User());
