@@ -20,7 +20,7 @@ framework:
     form: ~
     csrf_protection: ~
     validation:
-        enable_annotations: true
+        enable_attributes: true
         not_compromised_password:
             enabled: '%env(bool:WALLABAG_COMPROMISED_PASSWORD_CHECK_ENABLED)%'
     default_locale: "%env(DEFAULT_LOCALE)%"
@@ -222,6 +222,7 @@ fos_oauth_server:
     refresh_token_class: Wallabag\Entity\Api\RefreshToken
     auth_code_class:     Wallabag\Entity\Api\AuthCode
     service:
+        storage: Wallabag\Security\OAuthStorage
         user_provider: fos_user.user_provider.username_email
         options:
             refresh_token_lifetime: "%env(int:WALLABAG_OAUTH_REFRESH_TOKEN_LIFETIME)%"
@@ -239,6 +240,8 @@ scheb_two_factor:
     google:
         enabled: true
         issuer: "%env(WALLABAG_SERVER_NAME)%"
+        # accepted clock drift in seconds, has to be lower than the 30 seconds code period
+        leeway: 29
         template: "Authentication/form.html.twig"
 
     email:

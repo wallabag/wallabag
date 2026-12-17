@@ -2,7 +2,7 @@
 
 namespace Wallabag\Tests\Functional\Controller;
 
-use Symfony\Bridge\PhpUnit\ClockMock;
+use OTPHP\TOTP;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Form;
 use Wallabag\Entity\User;
@@ -88,26 +88,34 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $this->enableTotpFor('bob');
         $client = $this->getTestClient();
 
-        ClockMock::withClockMock(1700000010);
+        $totp = TOTP::createFromSecret(self::TOTP_SECRET, static::getContainer()->get('clock'));
 
-        try {
-            // Six-digit SHA-1 vectors for the fixture secret with a 30-second period.
-            $this->logInAsUsingHttp('bob');
-            $client->submit($this->getChallengeForm($client), [
-                '_auth_code' => '963784',
-            ]);
-            $this->assertResponseRedirects('http://localhost/2fa');
+        $this->logInAsUsingHttp('bob');
+        $client->submit($this->getChallengeForm($client), [
+            '_auth_code' => $totp->at(time() - 300),
+        ]);
+        $this->assertResponseRedirects('http://localhost/2fa');
 
-            $client->submit($this->getChallengeForm($client), [
-                '_auth_code' => '327964',
-            ]);
-            $this->assertResponseRedirects();
-            $client->request('GET', '/config');
-            $this->assertResponseIsSuccessful();
-            $this->assertSame('bob', $this->getLoggedInUser()->getUsername());
-        } finally {
-            ClockMock::withClockMock(false);
-        }
+        $client->submit($this->getChallengeForm($client), [
+            '_auth_code' => $totp->at(time()),
+        ]);
+        $this->assertResponseRedirects();
+        $client->request('GET', '/config');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('bob', $this->getLoggedInUser()->getUsername());
+    }
+
+    public function testTotpChallengeToleratesClockDrift(): void
+    {
+        $this->enableTotpFor('bob');
+        $client = $this->getTestClient();
+
+        $this->logInAsUsingHttp('bob');
+        $client->submit($this->getChallengeForm($client), [
+            '_auth_code' => TOTP::createFromSecret(self::TOTP_SECRET, static::getContainer()->get('clock'))->at(time() - 25),
+        ]);
+        $client->request('GET', '/config');
+        $this->assertResponseIsSuccessful();
     }
 
     public function testRecoveryCodeIsConsumedAcrossSessions(): void

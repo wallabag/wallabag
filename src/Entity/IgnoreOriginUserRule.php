@@ -3,9 +3,9 @@
 namespace Wallabag\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\RulerZ\Validator\Constraints as RulerZAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 use Wallabag\Repository\IgnoreOriginUserRuleRepository;
+use Wallabag\Validator\ValidRule;
 
 /**
  * Ignore Origin rule.
@@ -24,16 +24,15 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
 
     /**
      * @var string
-     *
-     * @RulerZAssert\ValidRule(
-     *  allowed_variables={"host","_all"},
-     *  allowed_operators={"=","~"}
-     * )
      */
     #[ORM\Column(name: 'rule', type: 'string', nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
     #[Assert\Regex(pattern: '/[\x00-\x08\x0A-\x1F\x7F]|\?>/', match: false, message: 'The rule can not contain control characters or the ?> sequence.')]
+    #[ValidRule(
+        allowedVariables: ['host', '_all'],
+        allowedOperators: ['=', '~'],
+    )]
     private $rule;
 
     #[ORM\JoinColumn(nullable: false)]
