@@ -23,7 +23,11 @@ class ReadabilityController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/import/readability', name: 'import_readability', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/readability',
+        name: 'import_readability',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, ReadabilityImport $readability, Config $craueConfig, TranslatorInterface $translator)
     {

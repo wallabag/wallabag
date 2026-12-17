@@ -23,7 +23,11 @@ class PinboardController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/import/pinboard', name: 'import_pinboard', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/pinboard',
+        name: 'import_pinboard',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, PinboardImport $pinboard, Config $craueConfig, TranslatorInterface $translator)
     {

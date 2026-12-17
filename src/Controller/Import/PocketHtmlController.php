@@ -24,7 +24,11 @@ class PocketHtmlController extends HtmlController
         parent::__construct($allowMimetypes, $resourceDir);
     }
 
-    #[Route(path: '/import/pocket_html', name: 'import_pocket_html', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/pocket_html',
+        name: 'import_pocket_html',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

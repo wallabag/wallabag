@@ -23,7 +23,11 @@ class OmnivoreController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/import/omnivore', name: 'import_omnivore', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/omnivore',
+        name: 'import_omnivore',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, OmnivoreImport $omnivore, Config $craueConfig, TranslatorInterface $translator)
     {

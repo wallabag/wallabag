@@ -57,7 +57,12 @@ class SearchRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/search.{_format}', name: 'api_get_search', methods: ['GET'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/search.{_format}',
+        name: 'api_get_search',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function getSearchAction(Request $request, EntryRepository $entryRepository)
     {

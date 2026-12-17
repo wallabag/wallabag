@@ -23,8 +23,16 @@ class ExportController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/export/{entry}.{format}', name: 'export_entry', methods: ['GET'], requirements: ['format' => 'epub|pdf|json|xml|txt|csv|md', 'entry' => '\d+'])]
-    #[IsGranted('EXPORT', subject: 'entry')]
+    #[Route(
+        path: '/export/{entry}.{format}',
+        name: 'export_entry',
+        methods: ['GET'],
+        requirements: ['format' => 'epub|pdf|json|xml|txt|csv|md', 'entry' => '\d+'],
+    )]
+    #[IsGranted(
+        'EXPORT',
+        subject: 'entry',
+    )]
     public function downloadEntryAction(Request $request, EntryRepository $entryRepository, EntriesExport $entriesExport, string $format, Entry $entry)
     {
         try {
@@ -43,7 +51,12 @@ class ExportController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/export/{category}.{format}', name: 'export_entries', methods: ['GET'], requirements: ['format' => 'epub|pdf|json|xml|txt|csv|md', 'category' => 'all|unread|starred|archive|tag_entries|untagged|search|annotated|same_domain'])]
+    #[Route(
+        path: '/export/{category}.{format}',
+        name: 'export_entries',
+        methods: ['GET'],
+        requirements: ['format' => 'epub|pdf|json|xml|txt|csv|md', 'category' => 'all|unread|starred|archive|tag_entries|untagged|search|annotated|same_domain'],
+    )]
     #[IsGranted('EXPORT_ENTRIES')]
     public function downloadEntriesAction(Request $request, EntryRepository $entryRepository, TagRepository $tagRepository, EntriesExport $entriesExport, string $format, string $category, int $entry = 0)
     {

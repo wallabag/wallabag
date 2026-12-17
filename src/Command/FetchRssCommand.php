@@ -15,7 +15,10 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Wallabag\Helper\FeedFetcher;
 use Wallabag\Repository\FeedUrlRepository;
 
-#[AsCommand(name: 'wallabag:fetch-rss', description: 'Refresh feed subscriptions for all users')]
+#[AsCommand(
+    name: 'wallabag:fetch-rss',
+    description: 'Refresh feed subscriptions for all users',
+)]
 class FetchRssCommand extends Command
 {
     public function __construct(

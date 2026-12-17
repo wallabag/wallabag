@@ -25,7 +25,11 @@ class PocketCsvController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/import/pocket_csv', name: 'import_pocket_csv', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/pocket_csv',
+        name: 'import_pocket_csv',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

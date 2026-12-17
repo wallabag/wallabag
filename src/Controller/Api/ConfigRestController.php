@@ -25,7 +25,12 @@ class ConfigRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/config.{_format}', name: 'api_get_config', methods: ['GET'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/config.{_format}',
+        name: 'api_get_config',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
     public function getConfigAction(SerializerInterface $serializer)
     {
         $this->validateAuthentication();
