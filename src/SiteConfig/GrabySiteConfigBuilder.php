@@ -9,9 +9,6 @@ use Wallabag\Repository\SiteCredentialRepository;
 
 readonly class GrabySiteConfigBuilder implements SiteConfigBuilder
 {
-    /**
-     * GrabySiteConfigBuilder constructor.
-     */
     public function __construct(
         private ConfigBuilder $grabyConfigBuilder,
         private TokenStorageInterface $token,

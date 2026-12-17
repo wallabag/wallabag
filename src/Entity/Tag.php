@@ -59,8 +59,6 @@ class Tag implements \Stringable
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -69,8 +67,6 @@ class Tag implements \Stringable
     }
 
     /**
-     * Set label.
-     *
      * @param string $label
      */
     public function setLabel($label): static
@@ -81,8 +77,6 @@ class Tag implements \Stringable
     }
 
     /**
-     * Get label.
-     *
      * @return string
      */
     public function getLabel()

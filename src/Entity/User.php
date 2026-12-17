@@ -186,8 +186,6 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     }
 
     /**
-     * Set name.
-     *
      * @param string $name
      */
     public function setName($name): static
@@ -198,8 +196,6 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     }
 
     /**
-     * Get name.
-     *
      * @return string
      */
     public function getName()
@@ -238,9 +234,6 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         return $this->entries;
     }
 
-    /**
-     * Set config.
-     */
     public function setConfig(?Config $config = null): static
     {
         $this->config = $config;
@@ -249,8 +242,6 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     }
 
     /**
-     * Get config.
-     *
      * @return Config
      */
     public function getConfig()

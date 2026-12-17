@@ -41,8 +41,6 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
     private $config;
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -50,9 +48,6 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
         return $this->id;
     }
 
-    /**
-     * Set rule.
-     */
     public function setRule(string $rule): static
     {
         $this->rule = $rule;
@@ -61,8 +56,6 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
     }
 
     /**
-     * Get rule.
-     *
      * @return string
      */
     public function getRule()
@@ -70,9 +63,6 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
         return $this->rule;
     }
 
-    /**
-     * Set config.
-     */
     public function setConfig(Config $config): static
     {
         $this->config = $config;
@@ -81,8 +71,6 @@ class IgnoreOriginUserRule implements IgnoreOriginRuleInterface, RuleInterface
     }
 
     /**
-     * Get config.
-     *
      * @return Config
      */
     public function getConfig()
