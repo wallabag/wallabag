@@ -76,7 +76,11 @@ final class UrlListImportTest extends TestCase
         $res = $urlListImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 3, 'queued' => 0], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 3,
+            'queued' => 0,
+        ], $urlListImport->getSummary());
         $this->assertSame([
             'http://youmightnotneedjquery.com/',
             'https://wallabag.org/',
@@ -155,7 +159,11 @@ final class UrlListImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 2, 'imported' => 1, 'queued' => 0], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 2,
+            'imported' => 1,
+            'queued' => 0,
+        ], $urlListImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -187,7 +195,11 @@ final class UrlListImportTest extends TestCase
         $res = $urlListImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 3], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 3,
+        ], $urlListImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -219,7 +231,11 @@ final class UrlListImportTest extends TestCase
         $res = $urlListImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 3], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 3,
+        ], $urlListImport->getSummary());
 
         // entries are pushed on the left of the list, the last one is retrieved first
         $message = json_decode($redisMock->lpop('url_list'), true);
@@ -232,16 +248,34 @@ final class UrlListImportTest extends TestCase
     {
         $urlListImport = $this->getUrlListImport();
 
-        $this->assertTrue($urlListImport->validateEntry(['url' => 'https://example.com/article']));
-        $this->assertTrue($urlListImport->validateEntry(['url' => 'HTTP://example.com/']));
-        $this->assertTrue($urlListImport->validateEntry(['url' => 'https://example.com/été']));
+        $this->assertTrue($urlListImport->validateEntry([
+            'url' => 'https://example.com/article',
+        ]));
+        $this->assertTrue($urlListImport->validateEntry([
+            'url' => 'HTTP://example.com/',
+        ]));
+        $this->assertTrue($urlListImport->validateEntry([
+            'url' => 'https://example.com/été',
+        ]));
         $this->assertFalse($urlListImport->validateEntry([]));
-        $this->assertFalse($urlListImport->validateEntry(['url' => '']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'not an url']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'example.com/article']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'ftp://example.com/file.txt']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'javascript:alert(1)']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'https://']));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => '',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'not an url',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'example.com/article',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'ftp://example.com/file.txt',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'javascript:alert(1)',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'https://',
+        ]));
     }
 
     public function testImportFileWithoutUrl(): void
@@ -286,7 +320,7 @@ final class UrlListImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getUrlListImport($unsetUser = false, $dispatched = 0)
+    private function getUrlListImport(bool $unsetUser = false, int $dispatched = 0): UrlListImport
     {
         $this->user = new User();
 

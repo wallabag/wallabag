@@ -54,7 +54,9 @@ abstract class WallabagTestCase extends WebTestCase
 
         $userManager = $container->get('fos_user.user_manager');
 
-        $user = $userManager->findUserBy(['username' => $username]);
+        $user = $userManager->findUserBy([
+            'username' => $username,
+        ]);
 
         if (null === $user) {
             throw new \Exception('Unable to find user "' . $username . '". Does fixtures were loaded?');
@@ -69,13 +71,13 @@ abstract class WallabagTestCase extends WebTestCase
      *
      * @param string $username User to log in
      */
-    public function logInAsUsingHttp($username): void
+    public function logInAsUsingHttp($username, string $password = 'mypassword'): void
     {
         $crawler = $this->client->request('GET', '/login');
         $form = $crawler->filter('button[type=submit]')->form();
         $data = [
             '_username' => $username,
-            '_password' => 'mypassword',
+            '_password' => $password,
         ];
 
         $this->client->submit($form, $data);
@@ -109,6 +111,35 @@ abstract class WallabagTestCase extends WebTestCase
     public function getLoggedInUserId()
     {
         return $this->getLoggedInUser()->getId();
+    }
+
+    protected function getClientWithReducedImporters()
+    {
+        static::ensureKernelShutdown();
+
+        $kernelClass = static::$class;
+        $serverDisabledImporters = $_SERVER['WALLABAG_DISABLED_IMPORTERS'] ?? null;
+        $envDisabledImporters = $_ENV['WALLABAG_DISABLED_IMPORTERS'] ?? null;
+        static::$class = ReducedImportersKernel::class;
+        $_SERVER['WALLABAG_DISABLED_IMPORTERS'] = $_ENV['WALLABAG_DISABLED_IMPORTERS'] = 'pinboard, delicious ,pocket_csv';
+
+        try {
+            return $this->getNewClient();
+        } finally {
+            static::$class = $kernelClass;
+
+            if (null === $serverDisabledImporters) {
+                unset($_SERVER['WALLABAG_DISABLED_IMPORTERS']);
+            } else {
+                $_SERVER['WALLABAG_DISABLED_IMPORTERS'] = $serverDisabledImporters;
+            }
+
+            if (null === $envDisabledImporters) {
+                unset($_ENV['WALLABAG_DISABLED_IMPORTERS']);
+            } else {
+                $_ENV['WALLABAG_DISABLED_IMPORTERS'] = $envDisabledImporters;
+            }
+        }
     }
 
     /**

@@ -11,7 +11,9 @@ use Wallabag\Menu\FabMenuBuilder;
 
 final class FabMenuBuilderTest extends TestCase
 {
-    /** @dataProvider actions */
+    /**
+     * @dataProvider actions
+     */
     public function testCompositionPreservesAvailableActions(array $names): void
     {
         $factory = new MenuFactory();
@@ -23,7 +25,10 @@ final class FabMenuBuilderTest extends TestCase
 
         $provider = $this->createMock(MenuProviderInterface::class);
         $provider->method('get')->with('wallabag_entry_actions', $this->arrayHasKey('entry'))->willReturn($source);
-        $menu = (new FabMenuBuilder($factory, $provider))->createMenu(['entry' => new Entry(new User()), 'redirect' => '/view/1']);
+        $menu = (new FabMenuBuilder($factory, $provider))->createMenu([
+            'entry' => new Entry(new User()),
+            'redirect' => '/view/1',
+        ]);
         $actions = $menu;
 
         $this->assertSame($names, array_keys($actions->getChildren()));
@@ -49,6 +54,8 @@ final class FabMenuBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');
 
-        $builder->createMenu(['entry' => new Entry(new User())]);
+        $builder->createMenu([
+            'entry' => new Entry(new User()),
+        ]);
     }
 }

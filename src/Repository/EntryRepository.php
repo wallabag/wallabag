@@ -246,10 +246,8 @@ class EntryRepository extends ServiceEntityRepository
      * Retrieve the number of untagged entries for a user.
      *
      * @param int $userId
-     *
-     * @return int
      */
-    public function countUntaggedEntriesByUser($userId)
+    public function countUntaggedEntriesByUser($userId): int
     {
         return (int) $this->getRawBuilderForUntaggedByUser($userId)
             ->select('count(e.id)')
@@ -258,8 +256,6 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find Entries.
-     *
      * @param int    $userId
      * @param bool   $isArchived
      * @param bool   $isStarred
@@ -313,7 +309,7 @@ class EntryRepository extends ServiceEntityRepository
             $qb->andWhere('e.updatedAt > :since')->setParameter('since', new \DateTime(date('Y-m-d H:i:s', $since)));
         }
 
-        if (\is_string($tags) && '' !== $tags) {
+        if ('' !== $tags) {
             foreach (explode(',', $tags) as $i => $tag) {
                 $entryAlias = 'e' . $i;
                 $tagAlias = 't' . $i;
@@ -338,7 +334,7 @@ class EntryRepository extends ServiceEntityRepository
             $qb->andWhere('e.httpStatus = :httpStatus')->setParameter('httpStatus', $httpStatus);
         }
 
-        if (\is_string($domainName) && '' !== $domainName) {
+        if ('' !== $domainName) {
             $qb->andWhere('e.domainName = :domainName')->setParameter('domainName', $domainName);
         }
 
@@ -415,7 +411,7 @@ class EntryRepository extends ServiceEntityRepository
      * Find distinct language for a given user.
      * Used to build the filter language list.
      *
-     * @param int $userId User id
+     * @param int $userId
      */
     public function findDistinctLanguageByUser($userId): array
     {
@@ -598,10 +594,8 @@ class EntryRepository extends ServiceEntityRepository
      * Count all entries for a user.
      *
      * @param int $userId
-     *
-     * @return int
      */
-    public function countAllEntriesByUser($userId)
+    public function countAllEntriesByUser($userId): int
     {
         $qb = $this->createQueryBuilder('e')
             ->select('count(e)')
@@ -780,11 +774,10 @@ class EntryRepository extends ServiceEntityRepository
      *
      * @param int    $userId
      * @param string $sortBy
-     * @param string $direction
      *
      * @return QueryBuilder
      */
-    private function getSortedQueryBuilderByUser($userId, $sortBy = 'createdAt', $direction = 'desc')
+    private function getSortedQueryBuilderByUser($userId, $sortBy = 'createdAt', string $direction = 'desc')
     {
         return $this->sortQueryBuilder($this->getQueryBuilderByUser($userId), $sortBy, $direction);
     }
@@ -793,11 +786,10 @@ class EntryRepository extends ServiceEntityRepository
      * Return the given QueryBuilder with an orderBy() call.
      *
      * @param string $sortBy
-     * @param string $direction
      *
      * @return QueryBuilder
      */
-    private function sortQueryBuilder(QueryBuilder $qb, $sortBy = 'createdAt', $direction = 'desc')
+    private function sortQueryBuilder(QueryBuilder $qb, $sortBy = 'createdAt', string $direction = 'desc')
     {
         return $qb->orderBy(\sprintf('e.%s', $sortBy), $direction);
     }

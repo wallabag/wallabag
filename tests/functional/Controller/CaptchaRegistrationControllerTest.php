@@ -123,7 +123,9 @@ class CaptchaRegistrationControllerTest extends WallabagTestCase
     {
         $user = $this->getTestClient()->getContainer()->get(EntityManagerInterface::class)
             ->getRepository(User::class)
-            ->findOneBy(['username' => $username]);
+            ->findOneBy([
+                'username' => $username,
+            ]);
 
         self::assertNull($user);
     }

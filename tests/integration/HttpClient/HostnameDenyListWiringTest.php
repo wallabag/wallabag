@@ -6,7 +6,6 @@ use Craue\ConfigBundle\Util\Config;
 use GuzzleHttp\Psr7\Request;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
-use Symfony\Component\HttpClient\Psr18Client;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -66,7 +65,6 @@ class HostnameDenyListWiringTest extends WallabagKernelTestCase
     public function testPsr18ClientUsesTheSharedHostnameBoundary(): void
     {
         $client = static::getContainer()->get('psr18.wallabag.client');
-        $this->assertInstanceOf(Psr18Client::class, $client);
 
         try {
             $client->sendRequest(new Request('GET', 'https://deep.blocked.test/private'));
@@ -121,7 +119,9 @@ class HostnameDenyListWiringTest extends WallabagKernelTestCase
         ])]);
 
         $client = static::getContainer()->get(WallabagClient::class);
-        $response = $client->request('GET', 'https://93.184.216.34/article', ['max_redirects' => 0]);
+        $response = $client->request('GET', 'https://93.184.216.34/article', [
+            'max_redirects' => 0,
+        ]);
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame(['/redirected'], $response->getHeaders(false)['location']);
@@ -139,7 +139,10 @@ class HostnameDenyListWiringTest extends WallabagKernelTestCase
         $client = static::getContainer()->get(WallabagClient::class);
         $first = $client->request('GET', 'https://93.184.216.34/first');
         $second = $client->request('GET', 'https://93.184.216.34/second');
-        $bodies = [spl_object_id($first) => '', spl_object_id($second) => ''];
+        $bodies = [
+            spl_object_id($first) => '',
+            spl_object_id($second) => '',
+        ];
 
         foreach ($client->stream([$first, $second]) as $response => $chunk) {
             $bodies[spl_object_id($response)] .= $chunk->getContent();

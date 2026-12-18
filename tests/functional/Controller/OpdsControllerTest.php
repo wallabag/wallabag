@@ -128,7 +128,9 @@ class OpdsControllerTest extends WallabagTestCase
 
         $em = $client->getContainer()->get(EntityManagerInterface::class);
         $admin = $em->getRepository(User::class)->findOneByUsername('admin');
-        $entry = $em->getRepository(Entry::class)->findOneBy(['user' => $admin]);
+        $entry = $em->getRepository(Entry::class)->findOneBy([
+            'user' => $admin,
+        ]);
         $this->assertNotNull($entry, 'fixtures provide at least one entry for admin');
 
         $client->request('GET', '/opds/admin/SUPERTOKEN/entries/' . $entry->getId() . '.epub');

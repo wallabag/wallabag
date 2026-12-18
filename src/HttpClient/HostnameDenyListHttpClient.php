@@ -208,7 +208,9 @@ final class HostnameDenyListHttpClient implements HttpClientInterface, LoggerAwa
         });
     }
 
-    /** @return array{string, string, int} */
+    /**
+     * @return array{string, string, int}
+     */
     private static function getOrigin(string $url): array
     {
         $parts = parse_url($url);

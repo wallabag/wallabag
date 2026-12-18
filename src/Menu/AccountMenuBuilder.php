@@ -9,13 +9,13 @@ use Knp\Menu\ItemInterface;
 use Knp\Menu\Provider\MenuProviderInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class AccountMenuBuilder
+readonly class AccountMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
-        private readonly MenuProviderInterface $menus,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
+        private MenuProviderInterface $menus,
     ) {
     }
 

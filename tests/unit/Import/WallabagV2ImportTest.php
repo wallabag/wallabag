@@ -64,7 +64,11 @@ final class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 4, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 4,
+            'imported' => 2,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -99,7 +103,11 @@ final class WallabagV2ImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -131,7 +139,11 @@ final class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 6], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 6,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -163,7 +175,11 @@ final class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 6], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 6,
+        ], $wallabagV2Import->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('wallabag_v2'));
     }
@@ -204,7 +220,11 @@ final class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->import();
 
         $this->assertFalse($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportWithExceptionFromGraby(): void
@@ -230,10 +250,14 @@ final class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 4, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 4,
+            'imported' => 2,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
-    private function getWallabagV2Import($unsetUser = false, $dispatched = 0)
+    private function getWallabagV2Import(bool $unsetUser = false, int $dispatched = 0): WallabagV2Import
     {
         $this->user = new User();
 

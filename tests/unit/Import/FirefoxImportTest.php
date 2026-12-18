@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -54,8 +53,6 @@ final class FirefoxImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->exactly(2))
             ->method('updateEntry');
@@ -63,7 +60,11 @@ final class FirefoxImportTest extends TestCase
         $res = $firefoxImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -98,7 +99,11 @@ final class FirefoxImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -115,8 +120,6 @@ final class FirefoxImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -132,7 +135,11 @@ final class FirefoxImportTest extends TestCase
         $res = $firefoxImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -149,8 +156,6 @@ final class FirefoxImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -166,7 +171,11 @@ final class FirefoxImportTest extends TestCase
         $res = $firefoxImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $firefoxImport->getSummary());
 
         $queuedEntry = json_decode((string) $redisMock->lpop('firefox'), true);
 
@@ -210,7 +219,11 @@ final class FirefoxImportTest extends TestCase
         unlink($filepath);
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 1,
+        ], $firefoxImport->getSummary());
 
         $queuedEntry = json_decode((string) $redisMock->lpop('firefox_next_to_children'), true);
 
@@ -233,7 +246,11 @@ final class FirefoxImportTest extends TestCase
         $res = $firefoxImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $firefoxImport->getSummary());
 
         $queuedUrls = [];
 
@@ -282,7 +299,7 @@ final class FirefoxImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getFirefoxImport($unsetUser = false, $dispatched = 0)
+    private function getFirefoxImport(bool $unsetUser = false, int $dispatched = 0): FirefoxImport
     {
         $this->user = new User();
 

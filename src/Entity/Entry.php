@@ -168,10 +168,13 @@ class Entry
     #[Groups(['entries_for_user', 'export_all'])]
     private $starredAt;
 
+    /**
+     * @var Collection<Annotation>
+     */
     #[ORM\JoinTable]
     #[ORM\OneToMany(targetEntity: Annotation::class, mappedBy: 'entry', cascade: ['persist', 'remove'])]
     #[Groups(['entries_for_user', 'export_all'])]
-    private $annotations;
+    private Collection $annotations;
 
     /**
      * @var string|null
@@ -251,11 +254,10 @@ class Entry
     {
         $this->user = $user;
         $this->tags = new ArrayCollection();
+        $this->annotations = new ArrayCollection();
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -264,8 +266,6 @@ class Entry
     }
 
     /**
-     * Set title.
-     *
      * @param string $title
      */
     public function setTitle($title): static
@@ -276,8 +276,6 @@ class Entry
     }
 
     /**
-     * Get title.
-     *
      * @return string|null
      */
     public function getTitle()
@@ -286,8 +284,6 @@ class Entry
     }
 
     /**
-     * Set url.
-     *
      * @param string $url
      */
     public function setUrl($url): static
@@ -299,8 +295,6 @@ class Entry
     }
 
     /**
-     * Get url.
-     *
      * @return string
      */
     public function getUrl()
@@ -368,7 +362,7 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('is_archived')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function is_Archived()
+    public function is_Archived(): int
     {
         return (int) $this->isArchived();
     }
@@ -405,7 +399,7 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('is_starred')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function is_Starred()
+    public function is_Starred(): int
     {
         return (int) $this->isStarred();
     }
@@ -418,8 +412,6 @@ class Entry
     }
 
     /**
-     * Set content.
-     *
      * @param string|null $content
      */
     public function setContent($content): static
@@ -430,8 +422,6 @@ class Entry
     }
 
     /**
-     * Get content.
-     *
      * @return string|null
      */
     public function getContent()
@@ -531,7 +521,7 @@ class Entry
     }
 
     /**
-     * @return ArrayCollection<Annotation>
+     * @return Collection<Annotation>
      */
     public function getAnnotations()
     {
@@ -599,10 +589,7 @@ class Entry
         $this->domainName = $domainName;
     }
 
-    /**
-     * @return Collection
-     */
-    public function getTags()
+    public function getTags(): Collection
     {
         return $this->tags;
     }
@@ -677,8 +664,6 @@ class Entry
     }
 
     /**
-     * Set previewPicture.
-     *
      * @param string|null $previewPicture
      */
     public function setPreviewPicture($previewPicture): static
@@ -689,8 +674,6 @@ class Entry
     }
 
     /**
-     * Get previewPicture.
-     *
      * @return string|null
      */
     public function getPreviewPicture()
@@ -699,8 +682,6 @@ class Entry
     }
 
     /**
-     * Set language.
-     *
      * @param string|null $language
      */
     public function setLanguage($language): static
@@ -711,8 +692,6 @@ class Entry
     }
 
     /**
-     * Get language.
-     *
      * @return string|null
      */
     public function getLanguage()
@@ -753,10 +732,8 @@ class Entry
 
     public function generateUid(): void
     {
-        if (null === $this->uid) {
-            // @see http://blog.kevingomez.fr/til/2015/07/26/why-is-uniqid-slow/ for true parameter
-            $this->uid = uniqid('', true);
-        }
+        // @see http://blog.kevingomez.fr/til/2015/07/26/why-is-uniqid-slow/ for true parameter
+        $this->uid ??= uniqid('', true);
     }
 
     public function cleanUid(): void
@@ -767,13 +744,11 @@ class Entry
     /**
      * Used in the entries filter so it's more explicit for the end user than the uid.
      * Also used in the API.
-     *
-     * @return bool
      */
     #[VirtualProperty]
     #[SerializedName('is_public')]
     #[Groups(['entries_for_user'])]
-    public function isPublic()
+    public function isPublic(): bool
     {
         return null !== $this->uid;
     }
@@ -858,8 +833,6 @@ class Entry
     }
 
     /**
-     * Set origin url.
-     *
      * @param string $originUrl
      */
     public function setOriginUrl($originUrl): static
@@ -870,8 +843,6 @@ class Entry
     }
 
     /**
-     * Get origin url.
-     *
      * @return string
      */
     public function getOriginUrl()
@@ -880,8 +851,6 @@ class Entry
     }
 
     /**
-     * Set given url.
-     *
      * @param string $givenUrl
      */
     public function setGivenUrl($givenUrl): static
@@ -893,8 +862,6 @@ class Entry
     }
 
     /**
-     * Get given url.
-     *
      * @return string
      */
     public function getGivenUrl()

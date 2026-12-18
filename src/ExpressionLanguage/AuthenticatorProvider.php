@@ -7,10 +7,10 @@ use Symfony\Component\ExpressionLanguage\ExpressionFunction;
 use Symfony\Component\ExpressionLanguage\ExpressionFunctionProviderInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-class AuthenticatorProvider implements ExpressionFunctionProviderInterface
+readonly class AuthenticatorProvider implements ExpressionFunctionProviderInterface
 {
     public function __construct(
-        private readonly HttpClientInterface $requestHtmlFunctionClient,
+        private HttpClientInterface $requestHtmlFunctionClient,
     ) {
     }
 
@@ -23,7 +23,7 @@ class AuthenticatorProvider implements ExpressionFunctionProviderInterface
         ];
     }
 
-    private function getRequestHtmlFunction()
+    private function getRequestHtmlFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'request_html',
@@ -34,7 +34,7 @@ class AuthenticatorProvider implements ExpressionFunctionProviderInterface
         );
     }
 
-    private function getPregMatchFunction()
+    private function getPregMatchFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'preg_match',
@@ -53,14 +53,14 @@ class AuthenticatorProvider implements ExpressionFunctionProviderInterface
         );
     }
 
-    private function getXpathFunction()
+    private function getXpathFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'xpath',
             static function (): void {
                 throw new \Exception('Not supported');
             },
-            static function (array $arguments, $xpathQuery, $html) {
+            static function (array $arguments, $xpathQuery, $html): string {
                 try {
                     $crawler = new Crawler((string) $html);
 

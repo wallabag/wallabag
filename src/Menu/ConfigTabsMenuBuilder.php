@@ -7,11 +7,11 @@ use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Wallabag\MailImport\MailImportSettings;
 
-class ConfigTabsMenuBuilder
+readonly class ConfigTabsMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly MailImportSettings $mailImportSettings,
+        private FactoryInterface $factory,
+        private MailImportSettings $mailImportSettings,
     ) {
     }
 

@@ -36,10 +36,8 @@ class LoginFormAuthenticator
 
     /**
      * Checks if we are logged into the site, but without calling the server (e.g. do we have a Cookie).
-     *
-     * @return bool
      */
-    public function isLoggedIn(SiteConfig $siteConfig)
+    public function isLoggedIn(SiteConfig $siteConfig): bool
     {
         foreach ($this->browser->getCookieJar()->all() as $cookie) {
             // check required cookies
@@ -55,10 +53,8 @@ class LoginFormAuthenticator
      * Checks from the HTML of a page if authentication is requested by a grabbed page.
      *
      * @param string $html
-     *
-     * @return bool
      */
-    public function isLoginRequired(SiteConfig $siteConfig, $html)
+    public function isLoginRequired(SiteConfig $siteConfig, $html): bool
     {
         // need to check for the login dom element ($options['not_logged_in_xpath']) in the HTML
         try {
@@ -94,10 +90,8 @@ class LoginFormAuthenticator
     /**
      * Returns extra fields from the configuration.
      * Evaluates any field value that is an expression language string.
-     *
-     * @return array
      */
-    private function getExtraFields(SiteConfig $siteConfig)
+    private function getExtraFields(SiteConfig $siteConfig): array
     {
         $extraFields = [];
 

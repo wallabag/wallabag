@@ -94,7 +94,7 @@ class Mailbox
     {
         $client = $this->getClient();
         $client->openFolder($this->folder);
-        $uids = array_map('intval', $client->getConnection()->search(['UNDELETED'], IMAP::ST_UID)->validatedData());
+        $uids = array_map(intval(...), $client->getConnection()->search(['UNDELETED'], IMAP::ST_UID)->validatedData());
         sort($uids);
 
         return \array_slice($uids, 0, $limit);
@@ -153,7 +153,7 @@ class Mailbox
 
     public function close(): void
     {
-        if (null === $this->client) {
+        if (!$this->client instanceof Client) {
             return;
         }
 
@@ -188,7 +188,7 @@ class Mailbox
 
     private function getClient(): Client
     {
-        if (null === $this->client) {
+        if (!$this->client instanceof Client) {
             throw new \LogicException('The mailbox is not open.');
         }
 

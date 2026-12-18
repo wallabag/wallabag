@@ -93,7 +93,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/archive.epub');
+        $client->request('GET', '/export/archive.epub');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -205,7 +205,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/all.pdf');
+        $client->request('GET', '/export/all.pdf');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -216,7 +216,7 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertSame('binary', $headers->get('content-transfer-encoding'));
 
         ob_start();
-        $crawler = $client->request('GET', '/export/tag_entries.pdf?tag=t:foo-bar');
+        $client->request('GET', '/export/tag_entries.pdf?tag=t:foo-bar');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -233,7 +233,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/all.txt');
+        $client->request('GET', '/export/all.txt');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -267,7 +267,7 @@ class ExportControllerTest extends WallabagTestCase
             ->getArrayResult();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/archive.csv');
+        $client->request('GET', '/export/archive.csv');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -306,7 +306,7 @@ class ExportControllerTest extends WallabagTestCase
             ->findByUrlAndUserId('http://0.0.0.0/entry1', $this->getLoggedInUserId());
 
         ob_start();
-        $crawler = $client->request('GET', '/export/' . $contentInDB->getId() . '.json');
+        $client->request('GET', '/export/' . $contentInDB->getId() . '.json');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -335,7 +335,10 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertSame((int) $contentInDB->isStarred(), $content[0]['is_starred']);
         $this->assertSame($contentInDB->getTitle(), $content[0]['title']);
         $this->assertSame($contentInDB->getUrl(), $content[0]['url']);
-        $this->assertSame([['text' => 'This is my annotation /o/', 'quote' => 'content']], $content[0]['annotations']);
+        $this->assertSame([[
+            'text' => 'This is my annotation /o/',
+            'quote' => 'content',
+        ]], $content[0]['annotations']);
         $this->assertSame($contentInDB->getMimetype(), $content[0]['mimetype']);
         $this->assertSame($contentInDB->getLanguage(), $content[0]['language']);
         $this->assertSame($contentInDB->getReadingtime(), $content[0]['reading_time']);
@@ -352,7 +355,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/search.json?search_entry[term]=entry+search&currentRoute=homepage');
+        $client->request('GET', '/export/search.json?search_entry[term]=entry+search&currentRoute=homepage');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -385,7 +388,7 @@ class ExportControllerTest extends WallabagTestCase
             ->getArrayResult();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/unread.xml');
+        $client->request('GET', '/export/unread.xml');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -398,13 +401,13 @@ class ExportControllerTest extends WallabagTestCase
         $content = new \SimpleXMLElement($client->getResponse()->getContent());
         $this->assertGreaterThan(0, $content->count());
         $this->assertCount(\count($contentInDB), $content);
-        $this->assertNotEmpty('id', (string) $content->entry[0]->id);
-        $this->assertNotEmpty('title', (string) $content->entry[0]->title);
-        $this->assertNotEmpty('url', (string) $content->entry[0]->url);
-        $this->assertNotEmpty('content', (string) $content->entry[0]->content);
-        $this->assertNotEmpty('domain_name', (string) $content->entry[0]->domain_name);
-        $this->assertNotEmpty('created_at', (string) $content->entry[0]->created_at);
-        $this->assertNotEmpty('updated_at', (string) $content->entry[0]->updated_at);
+        $this->assertNotEmpty((string) $content->entry[0]->id, 'id');
+        $this->assertNotEmpty((string) $content->entry[0]->title, 'title');
+        $this->assertNotEmpty((string) $content->entry[0]->url, 'url');
+        $this->assertNotEmpty((string) $content->entry[0]->content, 'content');
+        $this->assertNotEmpty((string) $content->entry[0]->domain_name, 'domain_name');
+        $this->assertNotEmpty((string) $content->entry[0]->created_at, 'created_at');
+        $this->assertNotEmpty((string) $content->entry[0]->updated_at, 'updated_at');
     }
 
     public function testMdExport(): void
@@ -435,7 +438,7 @@ class ExportControllerTest extends WallabagTestCase
         \assert($entry instanceof Entry);
 
         ob_start();
-        $crawler = $client->request('GET', '/export/same_domain.json?entry=' . $entry->getId());
+        $client->request('GET', '/export/same_domain.json?entry=' . $entry->getId());
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -454,7 +457,9 @@ class ExportControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
 
         $reference = new Entry($user);
         $reference->setUrl('http://same-domain-export.test/reference');
@@ -513,21 +518,36 @@ class ExportControllerTest extends WallabagTestCase
 
     /**
      * @dataProvider searchExportContexts
+     * @param string[] $expectedKeys
      */
     public function testJsonExportLinkFromSearchPreservesContext(string $currentRoute, array $expectedKeys): void
     {
         $this->logInAs('admin');
         $client = $this->getTestClient();
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
 
         $entries = [];
 
         foreach ([
-            'starred-unread' => ['starred' => true, 'archived' => false],
-            'starred-archive' => ['starred' => true, 'archived' => true],
-            'unstarred-unread' => ['starred' => false, 'archived' => false],
-            'unstarred-archive' => ['starred' => false, 'archived' => true],
+            'starred-unread' => [
+                'starred' => true,
+                'archived' => false,
+            ],
+            'starred-archive' => [
+                'starred' => true,
+                'archived' => true,
+            ],
+            'unstarred-unread' => [
+                'starred' => false,
+                'archived' => false,
+            ],
+            'unstarred-archive' => [
+                'starred' => false,
+                'archived' => true,
+            ],
         ] as $key => $state) {
             $entry = new Entry($user);
             $entry->setUrl('http://search-export.test/' . $key);

@@ -1285,7 +1285,7 @@ class EntryRestController extends WallabagRestController
 
                     $tag = $tagRepository->findOneByLabel($label);
 
-                    if (false !== $tag) {
+                    if ($tag instanceof Tag) {
                         $entry->removeTag($tag);
                     }
                 }
@@ -1358,7 +1358,7 @@ class EntryRestController extends WallabagRestController
      * Replace the hashedUrl keys in $results with the unhashed URL from the
      * request, as recorded in $urlHashMap.
      */
-    private function replaceUrlHashes(array $results, array $urlHashMap)
+    private function replaceUrlHashes(array $results, array $urlHashMap): array
     {
         $newResults = [];
 
@@ -1374,12 +1374,9 @@ class EntryRestController extends WallabagRestController
     }
 
     /**
-     * Retrieve value from the request.
      * Used for POST & PATCH on an entry. Omitted keys are excluded; empty strings and null clear values.
-     *
-     * @return array
      */
-    private function retrieveValueFromRequest(Request $request)
+    private function retrieveValueFromRequest(Request $request): array
     {
         $parameters = [
             'title' => 'title',

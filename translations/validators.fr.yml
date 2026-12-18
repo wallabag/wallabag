@@ -1,3 +1,5 @@
+'The CSRF token is invalid. Please try to resubmit the form.': Votre demande n'a pas pu être validée pour des raisons de sécurité. Veuillez réessayer.
+
 validator:
     password_must_match: Les deux mots de passe doivent correspondre.
     password_too_short: Votre mot de passe doit faire au moins 8 caractères.

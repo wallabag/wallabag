@@ -44,7 +44,9 @@ class UserControllerTest extends WallabagTestCase
         $user = $client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(User::class)
-            ->findOneBy(['username' => $username]);
+            ->findOneBy([
+                'username' => $username,
+            ]);
 
         \assert($user instanceof User);
 
@@ -71,7 +73,7 @@ class UserControllerTest extends WallabagTestCase
 
         // Delete the user
         $client->submit($crawler->selectButton('user.form.delete')->form());
-        $crawler = $client->followRedirect();
+        $client->followRedirect();
 
         // Check the user has been delete on the list
         $this->assertDoesNotMatchRegularExpression('/Foo User/', $client->getResponse()->getContent());

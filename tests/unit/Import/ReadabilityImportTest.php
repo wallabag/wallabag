@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -54,8 +53,6 @@ final class ReadabilityImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->exactly(3))
             ->method('updateEntry');
@@ -63,7 +60,11 @@ final class ReadabilityImportTest extends TestCase
         $res = $readabilityImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 3, 'queued' => 0], $readabilityImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 3,
+            'queued' => 0,
+        ], $readabilityImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -98,7 +99,11 @@ final class ReadabilityImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $readabilityImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $readabilityImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -115,8 +120,6 @@ final class ReadabilityImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -132,7 +135,11 @@ final class ReadabilityImportTest extends TestCase
         $res = $readabilityImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 3], $readabilityImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 3,
+        ], $readabilityImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -149,8 +156,6 @@ final class ReadabilityImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -166,7 +171,11 @@ final class ReadabilityImportTest extends TestCase
         $res = $readabilityImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 3], $readabilityImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 3,
+        ], $readabilityImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('readability'));
     }
@@ -199,7 +208,7 @@ final class ReadabilityImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getReadabilityImport($unsetUser = false, $dispatched = 0)
+    private function getReadabilityImport(bool $unsetUser = false, int $dispatched = 0): ReadabilityImport
     {
         $this->user = new User();
 

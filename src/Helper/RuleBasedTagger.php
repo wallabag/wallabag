@@ -78,9 +78,7 @@ class RuleBasedTagger
 
                 foreach ($rule->getTags() as $label) {
                     // avoid new tag duplicate by manually caching them
-                    if (!isset($tagsCache[$label])) {
-                        $tagsCache[$label] = $this->getTag($label);
-                    }
+                    $tagsCache[$label] ??= $this->getTag($label);
 
                     $tag = $tagsCache[$label];
 
@@ -119,7 +117,7 @@ class RuleBasedTagger
      *
      * @return list<TaggingRule>
      */
-    private function getRulesForUser(User $user)
+    private function getRulesForUser(User $user): array
     {
         $rules = [];
 

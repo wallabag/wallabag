@@ -56,7 +56,9 @@ class IgnoreOriginInstanceRuleControllerTest extends WallabagTestCase
         $ignoreOriginInstanceRule = $client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(IgnoreOriginInstanceRule::class)
-            ->findOneBy(['rule' => 'host = "' . $createdHost . '"']);
+            ->findOneBy([
+                'rule' => 'host = "' . $createdHost . '"',
+            ]);
 
         \assert($ignoreOriginInstanceRule instanceof IgnoreOriginInstanceRule);
 

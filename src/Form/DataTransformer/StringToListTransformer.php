@@ -52,6 +52,6 @@ class StringToListTransformer implements DataTransformerInterface
             throw new UnexpectedTypeException($string, 'string');
         }
 
-        return array_values(array_filter(array_map('trim', explode($this->separator, $string))));
+        return array_values(array_filter(array_map(trim(...), explode($this->separator, $string))));
     }
 }

@@ -6,10 +6,10 @@ use Doctrine\Common\EventSubscriber;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 
-class SchemaAdapterSubscriber implements EventSubscriber
+readonly class SchemaAdapterSubscriber implements EventSubscriber
 {
     public function __construct(
-        private readonly string $databaseTablePrefix,
+        private string $databaseTablePrefix,
     ) {
     }
 

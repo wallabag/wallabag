@@ -7,11 +7,11 @@ use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class AdministrationMenuBuilder
+readonly class AdministrationMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
     ) {
     }
 

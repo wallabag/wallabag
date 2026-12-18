@@ -17,7 +17,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isArchived' => false]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isArchived' => false,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -45,7 +48,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
             ->get(EntityManagerInterface::class);
         $entry = $entityManager
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isArchived' => false]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isArchived' => false,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -73,7 +79,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isArchived' => false]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isArchived' => false,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -88,7 +97,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'url' => 'http://0.0.0.0/entry2']);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'url' => 'http://0.0.0.0/entry2',
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -107,7 +119,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isArchived' => false]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isArchived' => false,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -148,7 +163,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId('bob'), 'isArchived' => false]);
+            ->findOneBy([
+                'user' => $this->getUserId('bob'),
+                'isArchived' => false,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -455,7 +473,11 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetStarredEntriesWithBadSort(): void
     {
-        $this->client->request('GET', '/api/entries', ['starred' => 1, 'sort' => 'updated', 'order' => 'unknown']);
+        $this->client->request('GET', '/api/entries', [
+            'starred' => 1,
+            'sort' => 'updated',
+            'order' => 'unknown',
+        ]);
 
         $this->assertSame(400, $this->client->getResponse()->getStatusCode());
 
@@ -464,7 +486,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetStarredEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['starred' => 1, 'sort' => 'updated']);
+        $this->client->request('GET', '/api/entries', [
+            'starred' => 1,
+            'sort' => 'updated',
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -492,7 +517,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetArchiveEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['archive' => 1]);
+        $this->client->request('GET', '/api/entries', [
+            'archive' => 1,
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -519,7 +546,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetNotParsedEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['notParsed' => 1]);
+        $this->client->request('GET', '/api/entries', [
+            'notParsed' => 1,
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -546,7 +575,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetParsedEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['notParsed' => 0]);
+        $this->client->request('GET', '/api/entries', [
+            'notParsed' => 0,
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -573,7 +604,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetTaggedEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['tags' => 'foo,bar']);
+        $this->client->request('GET', '/api/entries', [
+            'tags' => 'foo,bar',
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -603,14 +636,18 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testGetTaggedEntriesWithBadParams(): void
     {
-        $this->client->request('GET', '/api/entries', ['tags' => ['foo', 'bar']]);
+        $this->client->request('GET', '/api/entries', [
+            'tags' => ['foo', 'bar'],
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
     }
 
     public function testGetDatedEntries(): void
     {
-        $this->client->request('GET', '/api/entries', ['since' => 1443274283]);
+        $this->client->request('GET', '/api/entries', [
+            'since' => 1443274283,
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -638,7 +675,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
     public function testGetDatedSupEntries(): void
     {
         $future = new \DateTime(date('Y-m-d H:i:s'));
-        $this->client->request('GET', '/api/entries', ['since' => $future->getTimestamp() + 1000]);
+        $this->client->request('GET', '/api/entries', [
+            'since' => $future->getTimestamp() + 1000,
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -785,6 +824,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertContains('bob', $content['published_by']);
         $this->assertContains('helen', $content['published_by']);
         $this->assertTrue($content['is_public'], 'A public link has been generated for that entry');
+
+        // decoded as object, to tell an empty JSON array from an empty JSON object
+        $this->assertSame([], json_decode($this->client->getResponse()->getContent())->annotations);
     }
 
     public function testPostSameEntry(): void
@@ -1145,7 +1187,11 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $tags = [];
 
         foreach ($entry->getTags() as $tag) {
-            $tags[] = ['id' => $tag->getId(), 'label' => $tag->getLabel(), 'slug' => $tag->getSlug()];
+            $tags[] = [
+                'id' => $tag->getId(),
+                'label' => $tag->getLabel(),
+                'slug' => $tag->getSlug(),
+            ];
         }
 
         $this->client->request('GET', '/api/entries/' . $entry->getId() . '/tags');
@@ -1168,7 +1214,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $newTags = 'tag1,tag2,tag3';
 
-        $this->client->request('POST', '/api/entries/' . $entry->getId() . '/tags', ['tags' => $newTags]);
+        $this->client->request('POST', '/api/entries/' . $entry->getId() . '/tags', [
+            'tags' => $newTags,
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -1225,7 +1273,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isArchived' => true]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isArchived' => true,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -1247,7 +1298,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isStarred' => true]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isStarred' => true,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -1270,7 +1324,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isArchived' => true]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isArchived' => true,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -1297,7 +1354,10 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $entry = $this->client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findOneBy(['user' => $this->getUserId(), 'isStarred' => true]);
+            ->findOneBy([
+                'user' => $this->getUserId(),
+                'isStarred' => true,
+            ]);
 
         if (!$entry) {
             $this->markTestSkipped('No content found in db.');
@@ -1570,6 +1630,33 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertCount(0, $entry->getTags());
     }
 
+    public function testDeleteEntriesTagsListActionWithUnknownTag(): void
+    {
+        $em = $this->client->getContainer()->get(EntityManagerInterface::class);
+        $entry = new Entry($this->user);
+        $entry->setUrl('http://0.0.0.0/test-entry-unknown-tag');
+        $entry->addTag((new Tag())->setLabel('foo-tag'));
+        $entry->addTag((new Tag())->setLabel('bar-tag'));
+        $em->persist($entry);
+        $em->flush();
+
+        $this->client = $this->createAuthorizedClient();
+
+        $list = [
+            [
+                'url' => 'http://0.0.0.0/test-entry-unknown-tag',
+                'tags' => 'unknown-tag, foo-tag',
+            ],
+        ];
+
+        $this->client->request('DELETE', '/api/entries/tags/list?list=' . json_encode($list));
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $entry = $em->getRepository(Entry::class)->find($entry->getId());
+        \assert($entry instanceof Entry);
+        $this->assertSame(['bar-tag'], array_values($entry->getTags()->map(static fn (Tag $tag) => $tag->getLabel())->toArray()));
+    }
+
     public function testDeleteEntriesTagsListActionNoList(): void
     {
         $this->client->request('DELETE', '/api/entries/tags/list?list=' . json_encode([]));
@@ -1608,7 +1695,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
             'http://0.0.0.0/entry-from-body2',
         ];
 
-        $this->client->request('POST', '/api/entries/lists', ['urls' => json_encode($list)]);
+        $this->client->request('POST', '/api/entries/lists', [
+            'urls' => json_encode($list),
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -1623,7 +1712,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
     public function testPostEntriesListActionWithUrlsInJsonBody(): void
     {
-        $this->client->request('POST', '/api/entries/lists', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+        $this->client->request('POST', '/api/entries/lists', [], [], [
+            'CONTENT_TYPE' => 'application/json',
+        ], json_encode([
             'urls' => ['http://0.0.0.0/entry-from-json-body'],
         ]));
 
@@ -1655,7 +1746,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $repository = $this->client->getContainer()->get(EntityManagerInterface::class)->getRepository(Entry::class);
         $count = $repository->count([]);
 
-        $this->client->request('POST', '/api/entries/lists?' . http_build_query(['urls' => $urls]));
+        $this->client->request('POST', '/api/entries/lists?' . http_build_query([
+            'urls' => $urls,
+        ]));
 
         $this->assertSame(400, $this->client->getResponse()->getStatusCode());
         $this->assertStringContainsString('urls must be a JSON array of non-empty strings', $this->client->getResponse()->getContent());
@@ -1725,7 +1818,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
             'http://0.0.0.0/test-entry-not-exist',
         ];
 
-        $this->client->request('DELETE', '/api/entries/list', ['urls' => json_encode($list)]);
+        $this->client->request('DELETE', '/api/entries/list', [
+            'urls' => json_encode($list),
+        ]);
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
 
@@ -1747,7 +1842,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
 
         $this->client = $this->createAuthorizedClient();
 
-        $this->client->request('DELETE', '/api/entries/list', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+        $this->client->request('DELETE', '/api/entries/list', [], [], [
+            'CONTENT_TYPE' => 'application/json',
+        ], json_encode([
             'urls' => ['http://0.0.0.0/entry-to-delete-from-json-body'],
         ]));
 
@@ -1768,7 +1865,9 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $repository = $this->client->getContainer()->get(EntityManagerInterface::class)->getRepository(Entry::class);
         $count = $repository->count([]);
 
-        $this->client->request('DELETE', '/api/entries/list?' . http_build_query(['urls' => $urls]));
+        $this->client->request('DELETE', '/api/entries/list?' . http_build_query([
+            'urls' => $urls,
+        ]));
 
         $this->assertSame(400, $this->client->getResponse()->getStatusCode());
         $this->assertStringContainsString('urls must be a JSON array of non-empty strings', $this->client->getResponse()->getContent());
@@ -1780,8 +1879,12 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $repository = $this->client->getContainer()->get(EntityManagerInterface::class)->getRepository(Entry::class);
         $count = $repository->count([]);
 
-        $this->client->request('DELETE', '/api/entries/list', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
-            'urls' => [['url' => 'http://0.0.0.0/entry1']],
+        $this->client->request('DELETE', '/api/entries/list', [], [], [
+            'CONTENT_TYPE' => 'application/json',
+        ], json_encode([
+            'urls' => [[
+                'url' => 'http://0.0.0.0/entry1',
+            ]],
         ]));
 
         $this->assertSame(400, $this->client->getResponse()->getStatusCode());

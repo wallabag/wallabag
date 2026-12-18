@@ -163,8 +163,6 @@ class Config
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -173,8 +171,6 @@ class Config
     }
 
     /**
-     * Set itemsPerPage.
-     *
      * @param int $itemsPerPage
      */
     public function setItemsPerPage($itemsPerPage): static
@@ -185,8 +181,6 @@ class Config
     }
 
     /**
-     * Get itemsPerPage.
-     *
      * @return int
      */
     public function getItemsPerPage()
@@ -195,8 +189,6 @@ class Config
     }
 
     /**
-     * Set language.
-     *
      * @param string $language
      */
     public function setLanguage($language): static
@@ -207,8 +199,6 @@ class Config
     }
 
     /**
-     * Get language.
-     *
      * @return string
      */
     public function getLanguage()
@@ -216,9 +206,6 @@ class Config
         return $this->language;
     }
 
-    /**
-     * Set user.
-     */
     public function setUser(?User $user = null): static
     {
         $this->user = $user;
@@ -227,8 +214,6 @@ class Config
     }
 
     /**
-     * Get user.
-     *
      * @return User
      */
     public function getUser()
@@ -237,8 +222,6 @@ class Config
     }
 
     /**
-     * Set feed Token.
-     *
      * @param string|null $feedToken
      */
     public function setFeedToken($feedToken): static
@@ -249,8 +232,6 @@ class Config
     }
 
     /**
-     * Get feedToken.
-     *
      * @return string|null
      */
     public function getFeedToken()
@@ -259,8 +240,6 @@ class Config
     }
 
     /**
-     * Set Feed Limit.
-     *
      * @param int $feedLimit
      */
     public function setFeedLimit($feedLimit): static
@@ -271,8 +250,6 @@ class Config
     }
 
     /**
-     * Get Feed Limit.
-     *
      * @return int
      */
     public function getFeedLimit()
@@ -293,8 +270,6 @@ class Config
     }
 
     /**
-     * Set readingSpeed.
-     *
      * @param float $readingSpeed
      */
     public function setReadingSpeed($readingSpeed): static
@@ -305,8 +280,6 @@ class Config
     }
 
     /**
-     * Get readingSpeed.
-     *
      * @return float
      */
     public function getReadingSpeed()

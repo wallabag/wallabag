@@ -19,7 +19,9 @@ class FeedItemRepository extends ServiceEntityRepository
         parent::__construct($registry, FeedItem::class);
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function findKnownHashes(FeedUrl $feed): array
     {
         $results = $this->createQueryBuilder('item')
@@ -31,7 +33,11 @@ class FeedItemRepository extends ServiceEntityRepository
         return array_column($results, 'urlHash');
     }
 
-    /** @return list<FeedItem> */
+    /**
+     * @phpstan-impure
+     *
+     * @return list<FeedItem>
+     */
     public function findPending(FeedUrl $feed): array
     {
         return $this->findBy(['feed' => $feed, 'isTrashed' => false], [
@@ -53,7 +59,9 @@ class FeedItemRepository extends ServiceEntityRepository
             ->execute();
     }
 
-    /** @return list<int> */
+    /**
+     * @return list<int>
+     */
     public function findPendingFeedIds(User $user): array
     {
         $rows = $this->createQueryBuilder('item')
@@ -64,7 +72,7 @@ class FeedItemRepository extends ServiceEntityRepository
             ->getQuery()
             ->getScalarResult();
 
-        return array_map('intval', array_column($rows, 'feedId'));
+        return array_map(intval(...), array_column($rows, 'feedId'));
     }
 
     public function getPendingCountBuilder(User $user): QueryBuilder
@@ -76,7 +84,9 @@ class FeedItemRepository extends ServiceEntityRepository
             ->andWhere('item.isTrashed = false');
     }
 
-    /** @param list<string> $currentHashes */
+    /**
+     * @param list<string> $currentHashes
+     */
     public function prune(FeedUrl $feed, array $currentHashes, int $kept): int
     {
         $cutoff = $this->createQueryBuilder('item')

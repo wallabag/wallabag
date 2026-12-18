@@ -135,7 +135,9 @@ final class ContentProxyTest extends TestCase
         $this->assertSame($this->fetchingErrorMessage, $entry->getContent());
         $this->assertTrue($entry->isNotParsed());
         $this->assertTrue($handler->hasWarningThatContains('Error while fetching entry content.'));
-        $this->assertSame(['exception_type' => \RuntimeException::class], $handler->getRecords()[0]['context']);
+        $this->assertSame([
+            'exception_type' => \RuntimeException::class,
+        ], $handler->getRecords()[0]['context']);
     }
 
     /**
@@ -151,7 +153,9 @@ final class ContentProxyTest extends TestCase
         if ($fetchThrows) {
             $fetch->willThrowException(new \RuntimeException('transport failed'));
         } else {
-            $fetch->willReturn(['html' => $this->fetchingErrorMessage]);
+            $fetch->willReturn([
+                'html' => $this->fetchingErrorMessage,
+            ]);
         }
 
         $proxy = new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
@@ -185,11 +189,15 @@ final class ContentProxyTest extends TestCase
             ->getMock();
         $graby->expects($this->never())->method('setContentAsPrefetched');
         $graby->expects($this->once())->method('fetchContent')
-            ->willReturn(['html' => $this->fetchingErrorMessage]);
+            ->willReturn([
+                'html' => $this->fetchingErrorMessage,
+            ]);
 
         $proxy = new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
         $entry = (new Entry(new User()))->setNotParsed(true);
-        $proxy->updateEntry($entry, 'https://example.com/article', ['html' => $this->fetchingErrorMessage . $suffix]);
+        $proxy->updateEntry($entry, 'https://example.com/article', [
+            'html' => $this->fetchingErrorMessage . $suffix,
+        ]);
 
         $this->assertSame($this->fetchingErrorMessage, $entry->getContent());
         $this->assertTrue($entry->isNotParsed());
@@ -609,7 +617,10 @@ final class ContentProxyTest extends TestCase
         $this->assertContains('Jeremy', $entry->getPublishedBy());
         $this->assertContains('Nico', $entry->getPublishedBy());
         $this->assertContains('Thomas', $entry->getPublishedBy());
-        $this->assertNotNull($entry->getHeaders(), 'Headers are stored, so value is not null');
+        $this->assertSame([
+            'cache-control' => 'no-cache',
+            'content-type' => 'text/html',
+        ], $entry->getHeaders());
         $this->assertContains('no-cache', $entry->getHeaders());
         $this->assertFalse($entry->isNotParsed());
     }
@@ -743,7 +754,7 @@ final class ContentProxyTest extends TestCase
     /**
      * @dataProvider dataForCrazyHtml
      */
-    public function testWithCrazyHtmlContent($html, $escapedString): void
+    public function testWithCrazyHtmlContent(string $html, string $escapedString): void
     {
         $tagger = $this->getTaggerMock();
         $tagger->expects($this->once())
@@ -852,11 +863,15 @@ final class ContentProxyTest extends TestCase
     {
         $html = static fn ($marker, $author): string => '<html lang="en"><head><meta charset="utf-8"><title>' . $marker . '</title><meta name="author" content="' . $author . '"></head><body><p>' . str_repeat($marker . ' article content. ', 30) . '</p></body></html>';
         $httpClient = new MockClient();
-        $httpClient->addResponse(new Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html('Second article', 'Bob')));
+        $httpClient->addResponse(new Response(200, [
+            'Content-Type' => 'text/html; charset=utf-8',
+        ], $html('Second article', 'Bob')));
         $proxy = new ContentProxy(new Graby([], $httpClient), $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
 
         $first = new Entry(new User());
-        $proxy->updateEntry($first, 'https://1.1.1.1/first', ['html' => $html('First article', 'Alice')], $disableContentUpdate);
+        $proxy->updateEntry($first, 'https://1.1.1.1/first', [
+            'html' => $html('First article', 'Alice'),
+        ], $disableContentUpdate);
         $this->assertStringContainsString('First article', $first->getContent());
         $this->assertCount(0, $httpClient->getRequests());
 
@@ -887,7 +902,9 @@ final class ContentProxyTest extends TestCase
             'title' => 'Page unavailable',
             'url' => 'https://example.com/missing',
             'status' => '404',
-            'headers' => ['content-type' => 'text/html'],
+            'headers' => [
+                'content-type' => 'text/html',
+            ],
         ]);
         $proxy = new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
         $entry = new Entry(new User());
@@ -1310,7 +1327,7 @@ final class ContentProxyTest extends TestCase
     /**
      * @dataProvider dataForChangedUrl
      */
-    public function testWithChangedUrl($entry_url, $origin_url, $content_url, $expected_entry_url, $expected_origin_url, $expected_domain, $processor_result): void
+    public function testWithChangedUrl(string $entry_url, ?string $origin_url, string $content_url, string $expected_entry_url, ?string $expected_origin_url, string $expected_domain, bool $processor_result): void
     {
         $tagger = $this->getTaggerMock();
         $tagger->expects($this->once())
@@ -1346,10 +1363,8 @@ final class ContentProxyTest extends TestCase
 
     /**
      * https://stackoverflow.com/a/18506801.
-     *
-     * @return string
      */
-    private function strToHex($string)
+    private function strToHex($string): string
     {
         $hex = '';
 
@@ -1369,7 +1384,7 @@ final class ContentProxyTest extends TestCase
      *
      * @return string
      */
-    private function hexToStr($hex)
+    private function hexToStr(string $hex)
     {
         $string = '';
 
@@ -1396,12 +1411,12 @@ final class ContentProxyTest extends TestCase
             ->getMock();
     }
 
-    private function getLogger()
+    private function getLogger(): NullLogger
     {
         return new NullLogger();
     }
 
-    private function getValidator($withDefaultMock = true)
+    private function getValidator(bool $withDefaultMock = true)
     {
         $mock = $this->getMockBuilder(RecursiveValidator::class)
             ->onlyMethods(['validate'])

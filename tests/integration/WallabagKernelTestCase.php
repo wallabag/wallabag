@@ -33,7 +33,9 @@ abstract class WallabagKernelTestCase extends KernelTestCase
 
     protected function getUser(string $username): User
     {
-        $user = $this->getEntityManager()->getRepository(User::class)->findOneBy(['username' => $username]);
+        $user = $this->getEntityManager()->getRepository(User::class)->findOneBy([
+            'username' => $username,
+        ]);
         \assert($user instanceof User);
 
         return $user;

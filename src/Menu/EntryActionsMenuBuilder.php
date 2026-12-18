@@ -8,14 +8,17 @@ use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
 
-class EntryActionsMenuBuilder
+readonly class EntryActionsMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry_actions')]
     public function createMenu(array $options): ItemInterface
     {

@@ -9,15 +9,18 @@ use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
 
-class ExportMenuBuilder
+readonly class ExportMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry_exports')]
     public function createEntryMenu(array $options): ItemInterface
     {
@@ -36,6 +39,9 @@ class ExportMenuBuilder
         return $menu;
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_list_exports')]
     public function createListMenu(array $options): ItemInterface
     {

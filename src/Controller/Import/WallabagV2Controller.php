@@ -31,7 +31,7 @@ class WallabagV2Controller extends WallabagController
         return parent::indexAction($request, $translator);
     }
 
-    protected function getImportService()
+    protected function getImportService(): WallabagV2Import
     {
         if ($this->craueConfig->get('import_with_rabbitmq')) {
             $this->wallabagImport->setProducer($this->rabbitMqProducer);

@@ -5,14 +5,18 @@ namespace Wallabag\Tests\Unit\Menu;
 use Craue\ConfigBundle\Util\Config;
 use Knp\Menu\MenuFactory;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Menu\EntryShareMenuBuilder;
 
 final class EntryShareMenuBuilderTest extends TestCase
 {
-    /** @dataProvider availability */
+    /**
+     * @dataProvider availability
+     */
     public function testSettingsPermissionsAndPublicUid(array $enabled, array $grants, bool $public, array $expected): void
     {
         $entry = new Entry(new User());
@@ -27,12 +31,16 @@ final class EntryShareMenuBuilderTest extends TestCase
         $authorization->method('isGranted')->willReturnCallback(static fn ($permission): bool => \in_array($permission, $grants, true));
         $settings = $this->createMock(Config::class);
         $settings->method('get')->willReturnCallback(static fn ($name): string => \in_array($name, $enabled, true) ? '1' : '0');
-        $menu = (new EntryShareMenuBuilder(new MenuFactory(), $authorization, $settings))->createMenu(['entry' => $entry]);
+        $menu = (new EntryShareMenuBuilder(new MenuFactory(), $authorization, $settings, new EntriesList(new RequestStack())))->createMenu([
+            'entry' => $entry,
+        ]);
 
         $this->assertSame($expected, array_keys($menu->getChildren()));
     }
 
-    /** @dataProvider shaarliOriginUrls */
+    /**
+     * @dataProvider shaarliOriginUrls
+     */
     public function testShaarliOriginUrl(bool $shareOrigin, ?string $origin, string $expectedQuery): void
     {
         $entry = new Entry(new User());
@@ -45,7 +53,9 @@ final class EntryShareMenuBuilderTest extends TestCase
             ['shaarli_url', 'https://shaarli.example.com'],
             ['shaarli_share_origin_url', $shareOrigin ? '1' : '0'],
         ]);
-        $menu = (new EntryShareMenuBuilder(new MenuFactory(), $authorization, $settings))->createMenu(['entry' => $entry]);
+        $menu = (new EntryShareMenuBuilder(new MenuFactory(), $authorization, $settings, new EntriesList(new RequestStack())))->createMenu([
+            'entry' => $entry,
+        ]);
 
         $this->assertSame(
             'https://shaarli.example.com/index.php?post=https%3A%2F%2Fexample.com%2Farticle&title=&tags=' . $expectedQuery,
@@ -79,6 +89,7 @@ final class EntryShareMenuBuilderTest extends TestCase
             new MenuFactory(),
             $this->createMock(AuthorizationCheckerInterface::class),
             $this->createMock(Config::class),
+            new EntriesList(new RequestStack()),
         );
 
         $this->expectException(\InvalidArgumentException::class);

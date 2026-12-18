@@ -11,14 +11,19 @@ use Wallabag\Menu\EntryActionsMenuBuilder;
 
 final class EntryActionsMenuBuilderTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testActionsAreOnlyAddedWhenGranted(array $grants, array $expected): void
     {
         $entry = new Entry(new User());
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturnCallback(static fn ($permission, $subject): bool => $subject === $entry && \in_array($permission, $grants, true));
         $builder = new EntryActionsMenuBuilder(new MenuFactory(), $authorization);
-        $menu = $builder->createMenu(['entry' => $entry, 'redirect' => '/search?search_entry[term]=hello&page=2']);
+        $menu = $builder->createMenu([
+            'entry' => $entry,
+            'redirect' => '/search?search_entry[term]=hello&page=2',
+        ]);
 
         $this->assertSame($expected, array_keys($menu->getChildren()));
 
@@ -28,7 +33,9 @@ final class EntryActionsMenuBuilderTest extends TestCase
         }
     }
 
-    /** @dataProvider states */
+    /**
+     * @dataProvider states
+     */
     public function testActionLabelsDescribeTheAvailableAction(bool $archived, bool $starred, string $archiveLabel, string $starLabel): void
     {
         $entry = new Entry(new User());
@@ -36,7 +43,10 @@ final class EntryActionsMenuBuilderTest extends TestCase
         $entry->setStarred($starred);
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn(true);
-        $menu = (new EntryActionsMenuBuilder(new MenuFactory(), $authorization))->createMenu(['entry' => $entry, 'redirect' => '/view/1']);
+        $menu = (new EntryActionsMenuBuilder(new MenuFactory(), $authorization))->createMenu([
+            'entry' => $entry,
+            'redirect' => '/view/1',
+        ]);
 
         $this->assertSame($archiveLabel, $menu->getChild('archive')->getLabel());
         $this->assertSame($archiveLabel, $menu->getChild('archive')->getLinkAttribute('title'));
@@ -72,6 +82,8 @@ final class EntryActionsMenuBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');
 
-        $builder->createMenu(['entry' => new Entry(new User())]);
+        $builder->createMenu([
+            'entry' => new Entry(new User()),
+        ]);
     }
 }

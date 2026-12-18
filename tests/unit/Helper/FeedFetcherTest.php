@@ -45,7 +45,11 @@ final class FeedFetcherTest extends TestCase
     public function testRabbitMqReceivesTheHistoricalMessageAndTheItemIsRecorded(): void
     {
         $this->rabbit->expects(self::once())->method('publish')->with(self::callback(static function (string $message): bool {
-            self::assertSame(['url' => self::ARTICLE_URL, 'title' => 'Example', 'userId' => 42], json_decode($message, true));
+            self::assertSame([
+                'url' => self::ARTICLE_URL,
+                'title' => 'Example',
+                'userId' => 42,
+            ], json_decode($message, true));
 
             return true;
         }));
@@ -76,7 +80,9 @@ final class FeedFetcherTest extends TestCase
         }
     }
 
-    /** @dataProvider processingModes */
+    /**
+     * @dataProvider processingModes
+     */
     public function testSelectsConfiguredTransport(bool $rabbit, bool $redis, ?string $expected): void
     {
         $producer = match ($expected) {
@@ -110,7 +116,10 @@ final class FeedFetcherTest extends TestCase
         $entry->method('getLink')->willReturn(self::ARTICLE_URL);
         $entry->method('getTitle')->willReturn('Example');
         $reader = $this->createMock(FeedReader::class);
-        $reader->method('read')->willReturn(['url' => $this->feed->getUrl(), 'entries' => [$entry]]);
+        $reader->method('read')->willReturn([
+            'url' => $this->feed->getUrl(),
+            'entries' => [$entry],
+        ]);
         $items = $this->createMock(FeedItemRepository::class);
 
         return new FeedFetcher(

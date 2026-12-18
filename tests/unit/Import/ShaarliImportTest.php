@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -54,8 +53,6 @@ final class ShaarliImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createStub(Entry::class);
-
         $titles = [];
         $this->contentProxy
             ->expects($this->exactly(2))
@@ -67,7 +64,11 @@ final class ShaarliImportTest extends TestCase
         $res = $shaarliImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $shaarliImport->getSummary());
         $this->assertSame([
             'The Legacy of Firefox OS. In the two years or so since Mozilla… | by Ben Francis | Medium',
             'JO Paris 2024 : Où courir dans la capitale maintenant que les quais sont fermés ?',
@@ -108,7 +109,11 @@ final class ShaarliImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $shaarliImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -125,8 +130,6 @@ final class ShaarliImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -142,7 +145,11 @@ final class ShaarliImportTest extends TestCase
         $res = $shaarliImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $shaarliImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -159,8 +166,6 @@ final class ShaarliImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -176,7 +181,11 @@ final class ShaarliImportTest extends TestCase
         $res = $shaarliImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $shaarliImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('shaarli'));
     }
@@ -209,7 +218,7 @@ final class ShaarliImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getShaarliImport($unsetUser = false, $dispatched = 0)
+    private function getShaarliImport(bool $unsetUser = false, int $dispatched = 0): ShaarliImport
     {
         $this->user = new User();
 

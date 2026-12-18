@@ -57,8 +57,6 @@ final class InstapaperImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->exactly(4))
             ->method('updateEntry');
@@ -73,7 +71,11 @@ final class InstapaperImportTest extends TestCase
         $res = $instapaperImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 4, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 4,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportNewFormat(): void
@@ -100,7 +102,7 @@ final class InstapaperImportTest extends TestCase
         $this->tagsAssigner
             ->expects($this->exactly(3))
             ->method('assignTagsToEntry')
-            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags) {
+            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags): array {
                 $assignedTags[] = $tags;
 
                 return [];
@@ -121,7 +123,11 @@ final class InstapaperImportTest extends TestCase
         $this->assertTrue($res);
         $this->assertSame([['test_tag', 'politics', 'twitter', 'news'], ['social'], ['react', 'javascript']], $assignedTags);
         $this->assertSame([1700000003, 1700000002, 1700000001, null], $createdAt);
-        $this->assertSame(['skipped' => 0, 'imported' => 4, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 4,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -157,7 +163,11 @@ final class InstapaperImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 3, 'imported' => 1, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 3,
+            'imported' => 1,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -174,8 +184,6 @@ final class InstapaperImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -191,7 +199,11 @@ final class InstapaperImportTest extends TestCase
         $res = $instapaperImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 4], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 4,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -208,8 +220,6 @@ final class InstapaperImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -225,7 +235,11 @@ final class InstapaperImportTest extends TestCase
         $res = $instapaperImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 4], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 4,
+        ], $instapaperImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('instapaper'));
     }
@@ -258,7 +272,7 @@ final class InstapaperImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getInstapaperImport($unsetUser = false, $dispatched = 0)
+    private function getInstapaperImport(bool $unsetUser = false, int $dispatched = 0): InstapaperImport
     {
         $this->user = new User();
 

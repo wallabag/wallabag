@@ -32,9 +32,12 @@ final class DownloadImagesTest extends TestCase
     /**
      * @dataProvider dataForSuccessImage
      */
-    public function testProcessHtml($html, $url): void
+    public function testProcessHtml(string $html, string $url): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -49,7 +52,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessHtmlWithBadImage(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse('', ['response_headers' => ['Content-Type: application/json']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse('', [
+                'response_headers' => ['Content-Type: application/json'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -84,7 +90,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessSingleImageSkipsRedirectToPrivateNetwork(): void
     {
-        $client = new NoPrivateNetworkHttpClient(new MockHttpClient(new MockResponse('', ['http_code' => 302, 'redirect_url' => 'http://127.0.0.1/image.jpg'])));
+        $client = new NoPrivateNetworkHttpClient(new MockHttpClient(new MockResponse('', [
+            'http_code' => 302,
+            'redirect_url' => 'http://127.0.0.1/image.jpg',
+        ])));
         $download = new DownloadImages($client, sys_get_temp_dir() . '/wallabag_test', 'http://wallabag.io/', new Logger('test'));
 
         $this->assertFalse($download->processSingleImage(123, 'https://example.com/image.jpg', 'https://example.com/article'));
@@ -104,9 +113,12 @@ final class DownloadImagesTest extends TestCase
     /**
      * @dataProvider singleImage
      */
-    public function testProcessSingleImage($header, $extension): void
+    public function testProcessSingleImage(string $header, string $extension): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: ' . $header]])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: ' . $header],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -119,7 +131,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessSingleImageWithBadUrl(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse('', ['http_code' => 404])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse('', [
+                'http_code' => 404,
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -158,7 +173,10 @@ final class DownloadImagesTest extends TestCase
     public function testProcessSingleImageSkipsBlockedRedirect(): void
     {
         $innerClient = new MockHttpClient([
-            new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://blocked.example/image.jpg']),
+            new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://blocked.example/image.jpg',
+            ]),
             new MockResponse('must not be requested'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
@@ -175,7 +193,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessSingleImageWithBadImage(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse('', ['response_headers' => ['Content-Type: image/png']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse('', [
+                'response_headers' => ['Content-Type: image/png'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -188,7 +209,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessSingleImageFailAbsolute(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -201,7 +225,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessHtmlWithUnparsableImageUrl(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -217,7 +244,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessHtmlWithUnparsableAndValidImageUrls(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -293,9 +323,15 @@ final class DownloadImagesTest extends TestCase
     public function testProcessImageWithNumericHtmlEntitySeparator(): void
     {
         $mockHttpClient = new MockHttpClient([
-            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/image-no-content-type.jpg'), ['response_headers' => ['Content-Type: image/jpeg']]),
-            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/image-no-content-type.jpg'), ['response_headers' => ['Content-Type: image/jpeg']]),
-            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/image-no-content-type.jpg'), ['response_headers' => ['Content-Type: image/jpeg']]),
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/image-no-content-type.jpg'), [
+                'response_headers' => ['Content-Type: image/jpeg'],
+            ]),
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/image-no-content-type.jpg'), [
+                'response_headers' => ['Content-Type: image/jpeg'],
+            ]),
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/image-no-content-type.jpg'), [
+                'response_headers' => ['Content-Type: image/jpeg'],
+            ]),
         ]);
 
         $logHandler = new TestHandler();
@@ -328,8 +364,12 @@ final class DownloadImagesTest extends TestCase
     public function testEnsureOnlyFirstOccurrenceIsReplaced(): void
     {
         $mockHttpClient = new MockHttpClient([
-            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']]),
-            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']]),
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ]),
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ]),
         ]);
 
         $logHandler = new TestHandler();
@@ -347,7 +387,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessSingleImageWithSvg(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/modal-content.svg'), ['response_headers' => ['Content-Type: image/svg+xml']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/modal-content.svg'), [
+                'response_headers' => ['Content-Type: image/svg+xml'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -360,7 +403,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testProcessSingleImageWithBadSvg(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/svg+xml']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/svg+xml'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -374,7 +420,10 @@ final class DownloadImagesTest extends TestCase
     public function testProcessSingleImageWithSvgOutsideSvgNamespace(): void
     {
         $svg = '<svg xmlns="http://www.w3.org/1999/xhtml"><form action="javascript:alert(1)"><button>x</button></form></svg>';
-        $mockHttpClient = new MockHttpClient([new MockResponse($svg, ['response_headers' => ['Content-Type: image/svg+xml']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse($svg, [
+                'response_headers' => ['Content-Type: image/svg+xml'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -387,7 +436,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testRemoveImages(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ])]);
 
         $logHandler = new TestHandler();
         $logger = new Logger('test', [$logHandler]);
@@ -422,7 +474,10 @@ final class DownloadImagesTest extends TestCase
 
     public function testFetchImageRecreatesTheImageWithoutStoringIt(): void
     {
-        $mockHttpClient = new MockHttpClient([new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), ['response_headers' => ['Content-Type: image/png']])]);
+        $mockHttpClient = new MockHttpClient([
+            new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+                'response_headers' => ['Content-Type: image/png'],
+            ])]);
 
         $download = new DownloadImages($mockHttpClient, sys_get_temp_dir() . '/wallabag_test_fetch', 'http://wallabag.io/', new Logger('test', [new TestHandler()]));
         $image = $download->fetchImage('http://wallabag.io/cover.png');

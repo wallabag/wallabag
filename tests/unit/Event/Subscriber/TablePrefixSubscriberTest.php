@@ -41,14 +41,16 @@ final class TablePrefixSubscriberTest extends TestCase
     /**
      * @dataProvider dataForPrefix
      */
-    public function testPrefix($prefix, $entityName, $tableName, $tableNameExpected, $finalTableName, $finalTableNameQuoted, $platform): void
+    public function testPrefix(string $prefix, $entityName, string $tableName, string $tableNameExpected, string $finalTableName, string $finalTableNameQuoted, PostgreSQLPlatform|MySQLPlatform|SqlitePlatform $platform): void
     {
         $em = $this->createStub(EntityManager::class);
 
         $subscriber = new TablePrefixSubscriber($prefix);
 
         $metaClass = new ClassMetadata($entityName);
-        $metaClass->setPrimaryTable(['name' => $tableName]);
+        $metaClass->setPrimaryTable([
+            'name' => $tableName,
+        ]);
 
         $metaDataEvent = new LoadClassMetadataEventArgs($metaClass, $em);
 
@@ -63,12 +65,14 @@ final class TablePrefixSubscriberTest extends TestCase
     /**
      * @dataProvider dataForPrefix
      */
-    public function testSubscribedEvents($prefix, $entityName, $tableName, $tableNameExpected, $finalTableName, $finalTableNameQuoted, $platform): void
+    public function testSubscribedEvents(string $prefix, $entityName, string $tableName, string $tableNameExpected, string $finalTableName, string $finalTableNameQuoted, PostgreSQLPlatform|MySQLPlatform|SqlitePlatform $platform): void
     {
         $em = $this->createStub(EntityManager::class);
 
         $metaClass = new ClassMetadata($entityName);
-        $metaClass->setPrimaryTable(['name' => $tableName]);
+        $metaClass->setPrimaryTable([
+            'name' => $tableName,
+        ]);
 
         $metaDataEvent = new LoadClassMetadataEventArgs($metaClass, $em);
 
@@ -90,10 +94,15 @@ final class TablePrefixSubscriberTest extends TestCase
         $subscriber = new TablePrefixSubscriber('yo_');
 
         $metaClass = new ClassMetadata(Entry::class);
-        $metaClass->setPrimaryTable(['name' => 'entry']);
+        $metaClass->setPrimaryTable([
+            'name' => 'entry',
+        ]);
         $metaClass->mapManyToMany([
             'fieldName' => 'tags',
-            'joinTable' => ['name' => null, 'schema' => null],
+            'joinTable' => [
+                'name' => null,
+                'schema' => null,
+            ],
             'targetEntity' => 'Tag',
             'mappedBy' => null,
             'inversedBy' => 'entries',

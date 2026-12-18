@@ -83,8 +83,6 @@ class Annotation
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -93,8 +91,6 @@ class Annotation
     }
 
     /**
-     * Set text.
-     *
      * @param string $text
      */
     public function setText($text): static
@@ -105,8 +101,6 @@ class Annotation
     }
 
     /**
-     * Get text.
-     *
      * @return string
      */
     public function getText()
@@ -135,8 +129,6 @@ class Annotation
     }
 
     /**
-     * Get quote.
-     *
      * @return string
      */
     public function getQuote()
@@ -145,8 +137,6 @@ class Annotation
     }
 
     /**
-     * Set quote.
-     *
      * @param string $quote
      */
     public function setQuote($quote): static
@@ -157,8 +147,6 @@ class Annotation
     }
 
     /**
-     * Get ranges.
-     *
      * @return array
      */
     public function getRanges()
@@ -167,8 +155,6 @@ class Annotation
     }
 
     /**
-     * Set ranges.
-     *
      * @param array $ranges
      */
     public function setRanges($ranges): static
@@ -179,8 +165,6 @@ class Annotation
     }
 
     /**
-     * Set user.
-     *
      * @param User $user
      */
     public function setUser($user): static
@@ -191,8 +175,6 @@ class Annotation
     }
 
     /**
-     * Get user.
-     *
      * @return User
      */
     public function getUser()
@@ -208,8 +190,6 @@ class Annotation
     }
 
     /**
-     * Set entry.
-     *
      * @param Entry $entry
      */
     public function setEntry($entry): static
@@ -221,8 +201,6 @@ class Annotation
     }
 
     /**
-     * Get entry.
-     *
      * @return Entry
      */
     public function getEntry()

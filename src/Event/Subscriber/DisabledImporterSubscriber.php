@@ -9,7 +9,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 class DisabledImporterSubscriber implements EventSubscriberInterface
 {
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private readonly array $disabledRoutes;
 
     /**
@@ -17,7 +19,7 @@ class DisabledImporterSubscriber implements EventSubscriberInterface
      */
     public function __construct(array $disabledImporters = [])
     {
-        $this->disabledRoutes = array_map(static fn ($alias) => 'import_' . trim((string) $alias), $disabledImporters);
+        $this->disabledRoutes = array_map(static fn (?string $alias): string => 'import_' . trim((string) $alias), $disabledImporters);
     }
 
     public static function getSubscribedEvents(): array

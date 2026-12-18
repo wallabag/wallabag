@@ -202,3 +202,11 @@ The SynoCommunity provides a package to install wallabag on your Synology NAS.
 Nife is an application platform for deploying and operating workloads across cloud, edge and private infrastructure from one control plane. wallabag is packaged in Nife's OpenHub one-click catalog and can be deployed in one click.
 
 [Deploy wallabag on Nife](https://launch.nife.io/marketplace/Wallabag?autodeploy=true)
+
+### Selfhost.dev
+
+Deploy your own wallabag instance in one click on a dedicated cloud server. Selfhost.dev takes care of the initial setup, Docker configuration, persistent storage and HTTPS, so you can start using wallabag without dealing with server administration.
+
+Get full root access, your own public IP and predictable pay-as-you-go pricing with no monthly commitments.
+
+[Install wallabag on Selfhost.dev](https://selfhost.dev/deploy/wallabag/?utm_source=wallabag&utm_medium=docs&utm_campaign=oss_partnerships)

@@ -61,7 +61,7 @@ class SiteCredential
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'siteCredentials')]
-    private $user;
+    private User $user;
 
     /*
      * @param User     $user
@@ -72,8 +72,6 @@ class SiteCredential
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -82,8 +80,6 @@ class SiteCredential
     }
 
     /**
-     * Set host.
-     *
      * @param string $host
      */
     public function setHost($host): static
@@ -94,8 +90,6 @@ class SiteCredential
     }
 
     /**
-     * Get host.
-     *
      * @return string
      */
     public function getHost()
@@ -104,8 +98,6 @@ class SiteCredential
     }
 
     /**
-     * Set username.
-     *
      * @param string $username
      */
     public function setUsername($username): static
@@ -116,8 +108,6 @@ class SiteCredential
     }
 
     /**
-     * Get username.
-     *
      * @return string
      */
     public function getUsername()
@@ -126,8 +116,6 @@ class SiteCredential
     }
 
     /**
-     * Set password.
-     *
      * @param string $password
      */
     public function setPassword($password): static
@@ -138,8 +126,6 @@ class SiteCredential
     }
 
     /**
-     * Get password.
-     *
      * @return string
      */
     public function getPassword()
@@ -148,8 +134,6 @@ class SiteCredential
     }
 
     /**
-     * Set createdAt.
-     *
      * @param \DateTime $createdAt
      */
     public function setCreatedAt($createdAt): static
@@ -160,8 +144,6 @@ class SiteCredential
     }
 
     /**
-     * Get createdAt.
-     *
      * @return \DateTime
      */
     public function getCreatedAt()
@@ -170,8 +152,6 @@ class SiteCredential
     }
 
     /**
-     * Get updatedAt.
-     *
      * @return \DateTime|null
      */
     public function getUpdatedAt()
@@ -179,10 +159,7 @@ class SiteCredential
         return $this->updatedAt;
     }
 
-    /**
-     * @return User
-     */
-    public function getUser()
+    public function getUser(): User
     {
         return $this->user;
     }

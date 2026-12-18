@@ -7,15 +7,19 @@ use Knp\Menu\ItemInterface;
 use Knp\Menu\MenuFactory;
 use Knp\Menu\Provider\MenuProviderInterface;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Menu\EntryMenuBuilder;
 use Wallabag\Twig\WallabagExtension;
 
 final class EntryMenuBuilderTest extends TestCase
 {
-    /** @dataProvider availability */
+    /**
+     * @dataProvider availability
+     */
     public function testReaderSpecificActions(array $grants, bool $print, array $expected): void
     {
         $entry = new Entry(new User());
@@ -29,7 +33,10 @@ final class EntryMenuBuilderTest extends TestCase
         $provider->method('get')->willReturnCallback(static fn (): ItemInterface => $factory->createItem('child'));
         $extension = $this->createMock(WallabagExtension::class);
         $extension->method('generateArticleReportingUrl')->willReturn('mailto:report@example.com');
-        $menu = (new EntryMenuBuilder($factory, $authorization, $settings, $provider, $extension))->createMenu(['entry' => $entry, 'redirect' => '/view/1']);
+        $menu = (new EntryMenuBuilder($factory, $authorization, $settings, $provider, $extension, new EntriesList(new RequestStack())))->createMenu([
+            'entry' => $entry,
+            'redirect' => '/view/1',
+        ]);
 
         foreach (['reload', 'random', 'print'] as $name) {
             $this->assertSame(\in_array($name, $expected, true), null !== $menu->getChild($name), $name);
@@ -54,11 +61,14 @@ final class EntryMenuBuilderTest extends TestCase
             $this->createMock(Config::class),
             $this->createMock(MenuProviderInterface::class),
             $this->createMock(WallabagExtension::class),
+            new EntriesList(new RequestStack()),
         );
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');
 
-        $builder->createMenu(['entry' => new Entry(new User())]);
+        $builder->createMenu([
+            'entry' => new Entry(new User()),
+        ]);
     }
 }

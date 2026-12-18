@@ -17,9 +17,9 @@ class DownloadImages
 {
     public const REGENERATE_PICTURES_QUALITY = 80;
 
-    private ?MimeTypes $mimeTypes = null;
+    private MimeTypes $mimeTypes;
 
-    private ?string $wallabagUrl = null;
+    private string $wallabagUrl;
 
     public function __construct(
         private readonly HttpClientInterface $client,
@@ -45,7 +45,7 @@ class DownloadImages
      *
      * @return string[]
      */
-    public static function extractImagesUrlsFromHtml($html)
+    public static function extractImagesUrlsFromHtml($html): array
     {
         $crawler = new Crawler($html);
         $imagesCrawler = $crawler->filterXpath('//img');
@@ -108,15 +108,13 @@ class DownloadImages
      *
      * @return string|false Relative url to access the image from the web
      */
-    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null)
+    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null): string|false
     {
         if (null === $imagePath) {
             return false;
         }
 
-        if (null === $relativePath) {
-            $relativePath = $this->getRelativePath($entryId);
-        }
+        $relativePath ??= $this->getRelativePath($entryId);
 
         $this->logger->debug('DownloadImages: working on image');
 
@@ -329,7 +327,7 @@ class DownloadImages
                 $pattern = "/(?:[^\"'\s]+\s*(?:\d+[wx])+)/";
                 preg_match_all($pattern, $srcsetAttribute, $matches);
 
-                $srcset = \call_user_func_array('array_merge', $matches);
+                $srcset = \call_user_func_array(array_merge(...), $matches);
                 $srcsetUrls = array_map(static fn ($src): string => trim(explode(' ', (string) $src, 2)[0]), $srcset);
                 $urls = array_merge($srcsetUrls, $urls);
             }

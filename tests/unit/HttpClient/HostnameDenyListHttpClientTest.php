@@ -45,14 +45,19 @@ final class HostnameDenyListHttpClientTest extends TestCase
         try {
             $client->request('GET', 'https://test-user:test-password@example.com/private?access_token=test-query#test-fragment', [
                 'auth_bearer' => 'test-token',
-                'headers' => ['Cookie' => 'session=test-cookie'],
+                'headers' => [
+                    'Cookie' => 'session=test-cookie',
+                ],
             ]);
             $this->fail('The blocked request should throw a transport exception.');
         } catch (TransportException) {
         }
 
         $this->assertTrue($handler->hasWarningThatContains('Blocked HTTP request to denied hostname.'));
-        $this->assertSame(['hostname' => 'example.com', 'phase' => 'initial'], $handler->getRecords()[0]['context']);
+        $this->assertSame([
+            'hostname' => 'example.com',
+            'phase' => 'initial',
+        ], $handler->getRecords()[0]['context']);
     }
 
     public function testUrlPortsAreIgnoredWhenMatching(): void
@@ -78,7 +83,9 @@ final class HostnameDenyListHttpClientTest extends TestCase
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
 
         $response = $client->request('POST', 'https://allowed.example/path', [
-            'headers' => ['X-Test' => 'preserved'],
+            'headers' => [
+                'X-Test' => 'preserved',
+            ],
             'user_data' => 'value',
         ]);
 
@@ -91,18 +98,25 @@ final class HostnameDenyListHttpClientTest extends TestCase
         $innerClient = $this->createMock(HttpClientInterface::class);
         $innerClient->expects($this->once())
             ->method('request')
-            ->with('GET', '/relative', ['extra' => 'untouched'])
+            ->with('GET', '/relative', [
+                'extra' => 'untouched',
+            ])
             ->willReturn($response)
         ;
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList([]));
 
-        $this->assertSame($response, $client->request('GET', '/relative', ['extra' => 'untouched']));
+        $this->assertSame($response, $client->request('GET', '/relative', [
+            'extra' => 'untouched',
+        ]));
     }
 
     public function testBlocksRedirectBeforeInvokingRedirectedRequest(): void
     {
         $innerClient = new MockHttpClient([
-            new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://test-user:test-password@blocked.example/private?access_token=test-query#test-fragment']),
+            new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://test-user:test-password@blocked.example/private?access_token=test-query#test-fragment',
+            ]),
             new MockResponse('must not be requested'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
@@ -122,7 +136,10 @@ final class HostnameDenyListHttpClientTest extends TestCase
 
         $this->assertSame(1, $innerClient->getRequestsCount());
         $this->assertTrue($handler->hasWarningThatContains('Blocked HTTP request to denied hostname.'));
-        $this->assertSame(['hostname' => 'blocked.example', 'phase' => 'redirect'], $handler->getRecords()[0]['context']);
+        $this->assertSame([
+            'hostname' => 'blocked.example',
+            'phase' => 'redirect',
+        ], $handler->getRecords()[0]['context']);
     }
 
     public function testActivePolicyDoesNotConsumeTheResponseDuringRequest(): void
@@ -148,10 +165,17 @@ final class HostnameDenyListHttpClientTest extends TestCase
      */
     public function testChecksRedirectsWithThePrivateNetworkGuardEnabled(string $redirectUrl, string $expectedMessage): void
     {
-        $transport = new MockHttpClient(new MockResponse('', ['http_code' => 302, 'redirect_url' => $redirectUrl]));
+        $transport = new MockHttpClient(new MockResponse('', [
+            'http_code' => 302,
+            'redirect_url' => $redirectUrl,
+        ]));
         $client = new HostnameDenyListHttpClient(new NoPrivateNetworkHttpClient($transport), new HostnameDenyList(['blocked.example']));
 
-        $response = $client->request('GET', 'https://allowed.example/start', ['resolve' => ['allowed.example' => '8.8.8.8']]);
+        $response = $client->request('GET', 'https://allowed.example/start', [
+            'resolve' => [
+                'allowed.example' => '8.8.8.8',
+            ],
+        ]);
 
         try {
             $response->getStatusCode();
@@ -171,8 +195,14 @@ final class HostnameDenyListHttpClientTest extends TestCase
     public function testFollowsAllowedRedirectChain(): void
     {
         $innerClient = new MockHttpClient([
-            new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/two']),
-            new MockResponse('', ['http_code' => 301, 'redirect_url' => 'https://allowed.example/three']),
+            new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/two',
+            ]),
+            new MockResponse('', [
+                'http_code' => 301,
+                'redirect_url' => 'https://allowed.example/three',
+            ]),
             new MockResponse('done'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
@@ -217,12 +247,24 @@ final class HostnameDenyListHttpClientTest extends TestCase
     public function testAppliesQueryOptionsOnlyToTheInitialRequest(bool $useDefaults): void
     {
         $innerClient = new MockHttpClient([
-            $first = new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/next?source=redirect']),
-            $second = new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/final']),
+            $first = new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/next?source=redirect',
+            ]),
+            $second = new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/final',
+            ]),
             $third = new MockResponse('done'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
-        $options = ['base_uri' => 'https://allowed.example', 'query' => ['source' => 'request', 'extra' => 'initial']];
+        $options = [
+            'base_uri' => 'https://allowed.example',
+            'query' => [
+                'source' => 'request',
+                'extra' => 'initial',
+            ],
+        ];
 
         if ($useDefaults) {
             $client = $client->withOptions($options);
@@ -244,13 +286,21 @@ final class HostnameDenyListHttpClientTest extends TestCase
     public function testHonorsRedirectLimit(): void
     {
         $innerClient = new MockHttpClient([
-            new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/two']),
-            new MockResponse('stopped', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/three']),
+            new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/two',
+            ]),
+            new MockResponse('stopped', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/three',
+            ]),
             new MockResponse('must not be requested'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
 
-        $response = $client->request('GET', 'https://allowed.example/one', ['max_redirects' => 1]);
+        $response = $client->request('GET', 'https://allowed.example/one', [
+            'max_redirects' => 1,
+        ]);
 
         $this->assertSame('stopped', $response->getContent(false));
         $this->assertSame(302, $response->getStatusCode());
@@ -261,12 +311,17 @@ final class HostnameDenyListHttpClientTest extends TestCase
     public function testLeavesRedirectsUntouchedWhenFollowingIsDisabled(): void
     {
         $innerClient = new MockHttpClient([
-            new MockResponse('stopped', ['http_code' => 302, 'redirect_url' => 'https://blocked.example/secret']),
+            new MockResponse('stopped', [
+                'http_code' => 302,
+                'redirect_url' => 'https://blocked.example/secret',
+            ]),
             new MockResponse('must not be requested'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
 
-        $response = $client->request('GET', 'https://allowed.example/start', ['max_redirects' => 0]);
+        $response = $client->request('GET', 'https://allowed.example/start', [
+            'max_redirects' => 0,
+        ]);
 
         $this->assertSame('stopped', $response->getContent(false));
         $this->assertSame(302, $response->getStatusCode());
@@ -285,7 +340,10 @@ final class HostnameDenyListHttpClientTest extends TestCase
             if (1 === $requestCount) {
                 $this->assertSame($initialMethod, $method);
 
-                return new MockResponse('', ['http_code' => $statusCode, 'redirect_url' => 'https://allowed.example/result']);
+                return new MockResponse('', [
+                    'http_code' => $statusCode,
+                    'redirect_url' => 'https://allowed.example/result',
+                ]);
             }
 
             $this->assertSame($redirectMethod, $method);
@@ -299,8 +357,12 @@ final class HostnameDenyListHttpClientTest extends TestCase
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
 
         $response = $client->withOptions([
-            'json' => ['key' => 'value'],
-            'headers' => ['Transfer-Encoding' => 'identity'],
+            'json' => [
+                'key' => 'value',
+            ],
+            'headers' => [
+                'Transfer-Encoding' => 'identity',
+            ],
         ])->request($initialMethod, 'https://allowed.example/submit');
 
         $this->assertSame('converted', $response->getContent());
@@ -324,7 +386,10 @@ final class HostnameDenyListHttpClientTest extends TestCase
             ++$requestCount;
 
             if (1 === $requestCount) {
-                return new MockResponse('', ['http_code' => $statusCode, 'redirect_url' => 'https://allowed.example/result']);
+                return new MockResponse('', [
+                    'http_code' => $statusCode,
+                    'redirect_url' => 'https://allowed.example/result',
+                ]);
             }
 
             $this->assertSame('POST', $method);
@@ -337,7 +402,9 @@ final class HostnameDenyListHttpClientTest extends TestCase
 
         $response = $client->request('POST', 'https://allowed.example/submit', [
             'body' => 'payload',
-            'headers' => ['Content-Type' => 'text/plain'],
+            'headers' => [
+                'Content-Type' => 'text/plain',
+            ],
         ]);
 
         $this->assertSame('preserved', $response->getContent());
@@ -358,8 +425,14 @@ final class HostnameDenyListHttpClientTest extends TestCase
         fwrite($body, 'prefix:payload');
         fseek($body, 7);
         $responses = [
-            new MockResponse('', ['http_code' => $statusCode, 'redirect_url' => 'https://allowed.example/next']),
-            new MockResponse('', ['http_code' => $statusCode, 'redirect_url' => 'https://allowed.example/final']),
+            new MockResponse('', [
+                'http_code' => $statusCode,
+                'redirect_url' => 'https://allowed.example/next',
+            ]),
+            new MockResponse('', [
+                'http_code' => $statusCode,
+                'redirect_url' => 'https://allowed.example/final',
+            ]),
             new MockResponse('done'),
         ];
 
@@ -374,7 +447,9 @@ final class HostnameDenyListHttpClientTest extends TestCase
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
 
         try {
-            $this->assertSame('done', $client->request('POST', 'https://allowed.example/start', ['body' => $body])->getContent());
+            $this->assertSame('done', $client->request('POST', 'https://allowed.example/start', [
+                'body' => $body,
+            ])->getContent());
             $this->assertSame(3, $innerClient->getRequestsCount());
         } finally {
             fclose($body);
@@ -386,14 +461,19 @@ final class HostnameDenyListHttpClientTest extends TestCase
         $innerClient = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
             $this->assertSame('payload', $options['body'](128));
 
-            return new MockResponse('', ['http_code' => 307, 'redirect_url' => 'https://allowed.example/next']);
+            return new MockResponse('', [
+                'http_code' => 307,
+                'redirect_url' => 'https://allowed.example/next',
+            ]);
         });
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
         $body = static function (): \Generator {
             yield 'payload';
         };
 
-        $response = $client->request('POST', 'https://allowed.example/start', ['body' => $body]);
+        $response = $client->request('POST', 'https://allowed.example/start', [
+            'body' => $body,
+        ]);
 
         try {
             $response->getContent();
@@ -410,7 +490,10 @@ final class HostnameDenyListHttpClientTest extends TestCase
     public function testForwardsSensitiveHeadersOnlyToTheInitialOrigin(string $initialUrl, string $redirectUrl, bool $sameOrigin): void
     {
         $innerClient = new MockHttpClient([
-            $first = new MockResponse('', ['http_code' => 302, 'redirect_url' => $redirectUrl]),
+            $first = new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => $redirectUrl,
+            ]),
             $second = new MockResponse('done'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
@@ -449,14 +532,20 @@ final class HostnameDenyListHttpClientTest extends TestCase
             $headers = implode("\n", $options['headers']);
 
             if (1 === $requestCount) {
-                return new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example:8443/result']);
+                return new MockResponse('', [
+                    'http_code' => 302,
+                    'redirect_url' => 'https://allowed.example:8443/result',
+                ]);
             }
 
             if (2 === $requestCount) {
                 $this->assertStringNotContainsString('Authorization:', $headers);
                 $this->assertStringNotContainsString('Cookie:', $headers);
 
-                return new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/final']);
+                return new MockResponse('', [
+                    'http_code' => 302,
+                    'redirect_url' => 'https://allowed.example/final',
+                ]);
             }
 
             $this->assertStringContainsString('Authorization: Bearer secret', $headers);
@@ -480,7 +569,10 @@ final class HostnameDenyListHttpClientTest extends TestCase
     {
         $progressCalls = 0;
         $innerClient = new MockHttpClient([
-            new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/result']),
+            new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/result',
+            ]),
             new MockResponse('done'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
@@ -502,7 +594,7 @@ final class HostnameDenyListHttpClientTest extends TestCase
             ++$requestCount;
 
             if (1 === $requestCount) {
-                $this->assertSame(1.0, $options['max_duration']);
+                $this->assertEqualsWithDelta(1.0, $options['max_duration'], \PHP_FLOAT_EPSILON);
 
                 return new MockResponse('', [
                     'http_code' => 302,
@@ -511,13 +603,15 @@ final class HostnameDenyListHttpClientTest extends TestCase
                 ]);
             }
 
-            $this->assertSame(0.25, $options['max_duration']);
+            $this->assertEqualsWithDelta(0.25, $options['max_duration'], \PHP_FLOAT_EPSILON);
 
             return new MockResponse('done');
         });
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
 
-        $response = $client->request('GET', 'https://allowed.example/start', ['max_duration' => 1]);
+        $response = $client->request('GET', 'https://allowed.example/start', [
+            'max_duration' => 1,
+        ]);
 
         $this->assertSame('done', $response->getContent());
     }
@@ -541,14 +635,24 @@ final class HostnameDenyListHttpClientTest extends TestCase
     public function testStreamsRedirectingResponsesWithoutSharingState(): void
     {
         $innerClient = new MockHttpClient([
-            new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/one-final']),
-            new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://allowed.example/two-final']),
+            new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/one-final',
+            ]),
+            new MockResponse('', [
+                'http_code' => 302,
+                'redirect_url' => 'https://allowed.example/two-final',
+            ]),
             new MockResponse('one'),
             new MockResponse('two'),
         ]);
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
-        $firstResponse = $client->request('GET', 'https://allowed.example/one', ['max_redirects' => 1]);
-        $secondResponse = $client->request('GET', 'https://allowed.example/two', ['max_redirects' => 1]);
+        $firstResponse = $client->request('GET', 'https://allowed.example/one', [
+            'max_redirects' => 1,
+        ]);
+        $secondResponse = $client->request('GET', 'https://allowed.example/two', [
+            'max_redirects' => 1,
+        ]);
         $content = [
             spl_object_id($firstResponse) => '',
             spl_object_id($secondResponse) => '',
@@ -560,7 +664,9 @@ final class HostnameDenyListHttpClientTest extends TestCase
             }
         }
 
+        $this->assertArrayHasKey(spl_object_id($firstResponse), $content, 'Existing keys are: ' . implode(', ', array_keys($content)));
         $this->assertSame('one', $content[spl_object_id($firstResponse)]);
+        $this->assertArrayHasKey(spl_object_id($secondResponse), $content, 'Existing keys are: ' . implode(', ', array_keys($content)));
         $this->assertSame('two', $content[spl_object_id($secondResponse)]);
         $this->assertSame(1, $firstResponse->getInfo('redirect_count'));
         $this->assertSame(1, $secondResponse->getInfo('redirect_count'));
@@ -598,7 +704,11 @@ final class HostnameDenyListHttpClientTest extends TestCase
             return new MockResponse('configured');
         });
         $client = new HostnameDenyListHttpClient($innerClient, new HostnameDenyList(['blocked.example']));
-        $configuredClient = $client->withOptions(['headers' => ['X-Default' => 'retained']]);
+        $configuredClient = $client->withOptions([
+            'headers' => [
+                'X-Default' => 'retained',
+            ],
+        ]);
 
         $this->assertSame('configured', $configuredClient->request('GET', 'https://allowed.example')->getContent());
 

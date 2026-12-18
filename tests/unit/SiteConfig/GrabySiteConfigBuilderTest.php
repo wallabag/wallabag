@@ -42,7 +42,10 @@ final class GrabySiteConfigBuilderTest extends TestCase
         $siteCrentialRepo->expects($this->once())
             ->method('findOneByHostsAndUser')
             ->with(['api.example.com', '.example.com'], 1)
-            ->willReturn(['username' => 'foo', 'password' => 'bar']);
+            ->willReturn([
+                'username' => 'foo',
+                'password' => 'bar',
+            ]);
 
         $user = $this->createMock(User::class);
         $user->expects($this->once())
@@ -68,7 +71,9 @@ final class GrabySiteConfigBuilderTest extends TestCase
         $this->assertSame('http://api.example.com/login', $config->getLoginUri());
         $this->assertSame('login', $config->getUsernameField());
         $this->assertSame('password', $config->getPasswordField());
-        $this->assertSame(['field' => 'value'], $config->getExtraFields());
+        $this->assertSame([
+            'field' => 'value',
+        ], $config->getExtraFields());
         $this->assertSame('//div[@class="need-login"]', $config->getNotLoggedInXpath());
         $this->assertSame('foo', $config->getUsername());
         $this->assertSame('bar', $config->getPassword());
@@ -148,7 +153,10 @@ final class GrabySiteConfigBuilderTest extends TestCase
         $siteCrentialRepo->expects($this->once())
             ->method('findOneByHostsAndUser')
             ->with(['example.com', '.com'], 1)
-            ->willReturn(['username' => 'foo', 'password' => 'bar']);
+            ->willReturn([
+                'username' => 'foo',
+                'password' => 'bar',
+            ]);
 
         $user = $this->createMock(User::class);
         $user->expects($this->once())

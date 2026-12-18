@@ -8,3 +8,4 @@ validator:
     item_per_page_too_low: Tato hodnota by měla být větší nebo rovna 1.
     feed_limit_too_low: Tato hodnota by měla být větší nebo rovna 1.
     captcha_invalid: Bezpečnostní kód je neplatný nebo expiroval. Zkuste to prosím znovu.
+'The CSRF token is invalid. Please try to resubmit the form.': Váš požadavek nemůže být z bezpečnostních důvodů ověřen. Zkuste to prosím znovu.

@@ -13,10 +13,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  *
  * @see http://symfony.com/doc/current/bundles/FOSUserBundle/controller_events.html
  */
-class PasswordResettingListener implements EventSubscriberInterface
+readonly class PasswordResettingListener implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly UrlGeneratorInterface $router,
+        private UrlGeneratorInterface $router,
     ) {
     }
 

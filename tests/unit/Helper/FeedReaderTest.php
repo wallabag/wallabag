@@ -13,14 +13,16 @@ use Wallabag\Helper\FeedReader;
 
 final class FeedReaderTest extends TestCase
 {
-    /** @dataProvider formats */
+    /**
+     * @dataProvider formats
+     */
     public function testRecognizesDirectFeed(string $xml): void
     {
         $url = 'https://8.8.8.8/feed';
         $client = new MockHttpClient(static function ($method, $url, $options) use ($xml): MockResponse {
             self::assertSame('GET', $method);
-            self::assertSame(20.0, $options['timeout']);
-            self::assertSame(20.0, $options['max_duration']);
+            self::assertEqualsWithDelta(20.0, $options['timeout'], \PHP_FLOAT_EPSILON);
+            self::assertEqualsWithDelta(20.0, $options['max_duration'], \PHP_FLOAT_EPSILON);
             self::assertContains('User-Agent: wallabag-test', $options['headers']);
             self::assertArrayNotHasKey('authorization', $options['normalized_headers']);
             self::assertArrayNotHasKey('cookie', $options['normalized_headers']);
@@ -33,7 +35,10 @@ final class FeedReaderTest extends TestCase
 
     public function testDiscoversAtomRelativeToFinalPageBeforeRss(): void
     {
-        $redirect = new MockResponse('', ['http_code' => 302, 'redirect_url' => 'https://8.8.8.8:8443/blog/']);
+        $redirect = new MockResponse('', [
+            'http_code' => 302,
+            'redirect_url' => 'https://8.8.8.8:8443/blog/',
+        ]);
         $page = <<<'HTML'
             <html><head>
                 <link rel="stylesheet" type="text/css" href="/site.css">
@@ -49,7 +54,7 @@ final class FeedReaderTest extends TestCase
 
         self::assertSame('https://8.8.8.8:8443/blog/atom', $result['url']);
         self::assertSame($result['url'], $candidate->getRequestUrl());
-        self::assertSame(20.0, $candidate->getRequestOptions()['max_duration']);
+        self::assertEqualsWithDelta(20.0, $candidate->getRequestOptions()['max_duration'], \PHP_FLOAT_EPSILON);
         self::assertSame(3, $client->getRequestsCount());
     }
 
@@ -70,7 +75,9 @@ final class FeedReaderTest extends TestCase
     public function testDoesNotDiscoverFromAnUnsuccessfulHttpResponse(): void
     {
         $page = '<html><head><link rel="alternate" type="application/rss+xml" href="/rss"></head></html>';
-        $client = new MockHttpClient(new MockResponse($page, ['http_code' => 404]));
+        $client = new MockHttpClient(new MockResponse($page, [
+            'http_code' => 404,
+        ]));
 
         $this->expectException(ClientExceptionInterface::class);
 
@@ -84,7 +91,10 @@ final class FeedReaderTest extends TestCase
     public function testReadsArticlesAndRecordsTheFinalFeedUrl(): void
     {
         $url = 'https://8.8.8.8/feed.xml';
-        $redirect = new MockResponse('', ['http_code' => 302, 'redirect_url' => $url]);
+        $redirect = new MockResponse('', [
+            'http_code' => 302,
+            'redirect_url' => $url,
+        ]);
         $rss = <<<'XML'
             <rss version="2.0"><channel>
                 <title>Example</title>
@@ -119,7 +129,9 @@ final class FeedReaderTest extends TestCase
         }
     }
 
-    /** @dataProvider responsesWithoutFeeds */
+    /**
+     * @dataProvider responsesWithoutFeeds
+     */
     public function testRejectsResponsesWithoutAFeed(string $body): void
     {
         $reader = new FeedReader('wallabag', new MockHttpClient(new MockResponse($body)));
@@ -143,7 +155,10 @@ final class FeedReaderTest extends TestCase
 
     public function testRejectsRedirectToPrivateDestination(): void
     {
-        $response = new MockResponse('', ['http_code' => 302, 'redirect_url' => 'http://127.0.0.1/']);
+        $response = new MockResponse('', [
+            'http_code' => 302,
+            'redirect_url' => 'http://127.0.0.1/',
+        ]);
         $this->expectException(TransportExceptionInterface::class);
         (new FeedReader('wallabag', new MockHttpClient($response)))->resolve('https://8.8.8.8/');
     }

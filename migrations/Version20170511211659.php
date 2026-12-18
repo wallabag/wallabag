@@ -79,7 +79,6 @@ EOD,
         switch (true) {
             case $platform instanceof SqlitePlatform:
                 throw new SkipMigration('Too complex ...');
-                break;
             case $platform instanceof MySQLPlatform:
                 $this->addSql('ALTER TABLE ' . $tableName . ' MODIFY quote VARCHAR(255) NOT NULL');
                 break;

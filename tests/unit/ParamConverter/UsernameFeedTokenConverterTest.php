@@ -43,7 +43,9 @@ final class UsernameFeedTokenConverterTest extends TestCase
 
         $registry->expects($this->once())
             ->method('getManagers')
-            ->willReturn(['default' => null]);
+            ->willReturn([
+                'default' => null,
+            ]);
 
         $params = new ParamConverter([]);
         $converter = new UsernameFeedTokenConverter($registry);
@@ -70,14 +72,18 @@ final class UsernameFeedTokenConverterTest extends TestCase
 
         $registry->expects($this->once())
             ->method('getManagers')
-            ->willReturn(['default' => null]);
+            ->willReturn([
+                'default' => null,
+            ]);
 
         $registry->expects($this->once())
             ->method('getManagerForClass')
             ->with('superclass')
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => 'superclass']);
+        $params = new ParamConverter([
+            'class' => 'superclass',
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
 
         $this->assertFalse($converter->supports($params));
@@ -102,14 +108,18 @@ final class UsernameFeedTokenConverterTest extends TestCase
 
         $registry->expects($this->once())
             ->method('getManagers')
-            ->willReturn(['default' => null]);
+            ->willReturn([
+                'default' => null,
+            ]);
 
         $registry->expects($this->once())
             ->method('getManagerForClass')
             ->with(User::class)
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => User::class]);
+        $params = new ParamConverter([
+            'class' => User::class,
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
 
         $this->assertTrue($converter->supports($params));
@@ -151,9 +161,14 @@ final class UsernameFeedTokenConverterTest extends TestCase
             ->with(User::class)
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => User::class]);
+        $params = new ParamConverter([
+            'class' => User::class,
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
-        $request = new Request([], [], ['username' => 'test', 'token' => 'test']);
+        $request = new Request([], [], [
+            'username' => 'test',
+            'token' => 'test',
+        ]);
 
         $converter->apply($request, $params);
     }
@@ -183,9 +198,15 @@ final class UsernameFeedTokenConverterTest extends TestCase
             ->with(User::class)
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => User::class, 'name' => 'user']);
+        $params = new ParamConverter([
+            'class' => User::class,
+            'name' => 'user',
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
-        $request = new Request([], [], ['username' => 'test', 'token' => 'test']);
+        $request = new Request([], [], [
+            'username' => 'test',
+            'token' => 'test',
+        ]);
 
         $converter->apply($request, $params);
 

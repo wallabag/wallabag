@@ -56,7 +56,6 @@ class Version20161214094402 extends WallabagMigration
         switch (true) {
             case $platform instanceof SqlitePlatform:
                 throw new SkipMigrationException('Too complex ...');
-                break;
             case $platform instanceof MySQLPlatform:
                 $this->addSql('ALTER TABLE ' . $this->getTable('entry') . ' CHANGE uid uuid VARCHAR(23)');
                 break;

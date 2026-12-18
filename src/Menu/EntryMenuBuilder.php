@@ -9,19 +9,24 @@ use Knp\Menu\ItemInterface;
 use Knp\Menu\Provider\MenuProviderInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Twig\WallabagExtension;
 
-class EntryMenuBuilder
+readonly class EntryMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
-        private readonly MenuProviderInterface $menus,
-        private readonly WallabagExtension $extension,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
+        private MenuProviderInterface $menus,
+        private WallabagExtension $extension,
+        private EntriesList $entriesList,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry')]
     public function createMenu(array $options): ItemInterface
     {
@@ -38,12 +43,12 @@ class EntryMenuBuilder
             'data-controller' => 'materialize--sidenav materialize--collapsible leftbar',
         ]);
 
+        $lastList = $this->entriesList->getLast();
         $menu->addChild('back', [
-            'route' => 'homepage',
             'label' => 'entry.view.left_menu.back_to_homepage',
             'attributes' => ['class' => 'border-bottom hide-on-med-and-down'],
             'extras' => ['icon' => 'arrow_back'],
-        ]);
+        ] + (null === $lastList ? ['route' => 'homepage'] : ['uri' => $lastList]));
         $menu->addChild('original', [
             'uri' => $entry->getUrl(),
             'label' => 'entry.view.left_menu.view_original_article',
@@ -60,7 +65,7 @@ class EntryMenuBuilder
         if ($this->authorization->isGranted('RELOAD', $entry)) {
             $menu->addChild('reload', [
                 'route' => 'reload_entry',
-                'routeParameters' => ['id' => $entry->getId()],
+                'routeParameters' => ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => $this->entriesList->getFromQuery()],
                 'label' => 'entry.view.left_menu.re_fetch_content',
                 'linkAttributes' => ['title' => 'entry.view.left_menu.re_fetch_content'],
                 'extras' => [

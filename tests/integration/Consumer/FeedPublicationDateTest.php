@@ -17,7 +17,9 @@ use Wallabag\Tests\Integration\WallabagKernelTestCase;
 
 class FeedPublicationDateTest extends WallabagKernelTestCase
 {
-    /** @dataProvider transports */
+    /**
+     * @dataProvider transports
+     */
     public function testQueuedImportPreservesTheFeedPublicationDateAndAcceptsOlderMessages(string $transport): void
     {
         $em = $this->getEntityManager();
@@ -36,7 +38,10 @@ class FeedPublicationDateTest extends WallabagKernelTestCase
         $legacy->method('getLink')->willReturn($legacyUrl);
 
         $reader = $this->createMock(FeedReader::class);
-        $reader->method('read')->willReturn(['url' => $feed->getUrl(), 'entries' => [$dated, $legacy]]);
+        $reader->method('read')->willReturn([
+            'url' => $feed->getUrl(),
+            'entries' => [$dated, $legacy],
+        ]);
         $config = $this->createMock(Config::class);
         $config->method('get')->willReturnMap([
             ['import_with_rabbitmq', 'amqp' === $transport ? '1' : '0'],
@@ -87,11 +92,17 @@ class FeedPublicationDateTest extends WallabagKernelTestCase
         self::assertTrue($consume(json_encode($decoded, \JSON_THROW_ON_ERROR)));
 
         $repository = $em->getRepository(Entry::class);
-        $datedEntry = $repository->findOneBy(['user' => $owner->getId(), 'url' => $datedUrl]);
+        $datedEntry = $repository->findOneBy([
+            'user' => $owner->getId(),
+            'url' => $datedUrl,
+        ]);
         \assert($datedEntry instanceof Entry);
         self::assertSame($publishedAt->getTimestamp(), $datedEntry->getPublishedAt()->getTimestamp());
         self::assertNotSame($publishedAt->getTimestamp(), $datedEntry->getCreatedAt()->getTimestamp());
-        $legacyEntry = $repository->findOneBy(['user' => $owner->getId(), 'url' => $legacyUrl]);
+        $legacyEntry = $repository->findOneBy([
+            'user' => $owner->getId(),
+            'url' => $legacyUrl,
+        ]);
         \assert($legacyEntry instanceof Entry);
         self::assertSame($scrapedDate->getTimestamp(), $legacyEntry->getPublishedAt()->getTimestamp());
     }

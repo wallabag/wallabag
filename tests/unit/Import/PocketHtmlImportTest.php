@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -54,8 +53,6 @@ final class PocketHtmlImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
-        $entry = $this->createStub(Entry::class);
-
         $titles = [];
         $this->contentProxy
             ->expects($this->exactly(2))
@@ -67,7 +64,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $pocketHtmlImport->getSummary());
         $this->assertSame([
             'Tarn : Des lapins ravagent le terrain, le match de rugby doit être annulé',
             'JO Paris 2024 : Où courir dans la capitale maintenant que les quais sont fermés ?',
@@ -108,7 +109,11 @@ final class PocketHtmlImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $pocketHtmlImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -125,8 +130,6 @@ final class PocketHtmlImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -142,7 +145,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $pocketHtmlImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -159,8 +166,6 @@ final class PocketHtmlImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->createStub(Entry::class);
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
@@ -176,7 +181,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $pocketHtmlImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('pocket_html'));
     }
@@ -217,7 +226,11 @@ final class PocketHtmlImportTest extends TestCase
         $res = $pocketHtmlImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 1, 'queued' => 0], $pocketHtmlImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 1,
+            'queued' => 0,
+        ], $pocketHtmlImport->getSummary());
     }
 
     public function testImportUserNotDefined(): void
@@ -234,7 +247,7 @@ final class PocketHtmlImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getPocketHtmlImport($unsetUser = false, $dispatched = 0)
+    private function getPocketHtmlImport(bool $unsetUser = false, int $dispatched = 0): PocketHtmlImport
     {
         $this->user = new User();
 

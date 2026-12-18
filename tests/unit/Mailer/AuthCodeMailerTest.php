@@ -22,7 +22,9 @@ final class AuthCodeMailerTest extends TestCase
 {% block body_text %}text body {{ support_url }}{% endblock %}
 TWIG;
 
-        $this->twig = new Environment(new ArrayLoader(['TwoFactor/email_auth_code.html.twig' => $twigTemplate]));
+        $this->twig = new Environment(new ArrayLoader([
+            'TwoFactor/email_auth_code.html.twig' => $twigTemplate,
+        ]));
     }
 
     public function testSendEmail(): void
@@ -30,20 +32,18 @@ TWIG;
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects($this->once())
             ->method('send')
-            ->with($this->callback(function ($email) {
+            ->with($this->callback(function ($email): bool {
                 $this->assertSame('subject', $email->getSubject());
                 $this->assertSame('text body http://0.0.0.0/support', $email->getTextBody());
                 $this->assertSame('html body 666666', $email->getHtmlBody());
 
                 $this->assertCount(1, $email->getTo());
-                /** @var Address[] $addresses */
                 $addresses = $email->getTo();
                 $this->assertInstanceOf(Address::class, $addresses[0]);
                 $this->assertSame('', $addresses[0]->getName());
                 $this->assertSame('test@wallabag.io', $addresses[0]->getAddress());
 
                 $this->assertCount(1, $email->getFrom());
-                /** @var Address[] $addresses */
                 $addresses = $email->getFrom();
                 $this->assertInstanceOf(Address::class, $addresses[0]);
                 $this->assertSame('wallabag test', $addresses[0]->getName());

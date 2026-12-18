@@ -76,7 +76,7 @@ final class LocaleListenerTest extends TestCase
         $this->assertSame('fr', $request->getLocale());
     }
 
-    private function getEvent(Request $request)
+    private function getEvent(Request $request): RequestEvent
     {
         $kernel = $this->createMock(HttpKernelInterface::class);
 
