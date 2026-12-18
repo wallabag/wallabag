@@ -37,7 +37,9 @@ class PocketHtmlImport extends HtmlImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('Pocket HTML Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('Pocket HTML Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }

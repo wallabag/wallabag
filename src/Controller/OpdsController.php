@@ -74,7 +74,9 @@ class OpdsController extends AbstractController
             'shelves' => $shelves,
             'digestHref' => $digestHref,
             'digestDefault' => self::DIGEST_DEFAULT,
-        ], new Response('', 200, ['Content-Type' => 'application/atom+xml']));
+        ], new Response('', 200, [
+            'Content-Type' => 'application/atom+xml',
+        ]));
     }
 
     /**
@@ -118,7 +120,9 @@ class OpdsController extends AbstractController
             'user' => $user->getUsername(),
             'token' => $user->getConfig()->getFeedToken(),
             'version' => $this->version,
-        ], new Response('', 200, ['Content-Type' => 'application/atom+xml']));
+        ], new Response('', 200, [
+            'Content-Type' => 'application/atom+xml',
+        ]));
     }
 
     /**

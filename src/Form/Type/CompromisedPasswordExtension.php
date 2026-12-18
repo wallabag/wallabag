@@ -15,7 +15,9 @@ class CompromisedPasswordExtension extends AbstractTypeExtension
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $passwordOptions = $builder->get('plainPassword')->getOptions();
-        $passwordOptions['constraints'][] = new NotCompromisedPassword(['skipOnError' => true]);
+        $passwordOptions['constraints'][] = new NotCompromisedPassword([
+            'skipOnError' => true,
+        ]);
         $builder->add('plainPassword', RepeatedType::class, $passwordOptions);
     }
 

@@ -44,7 +44,9 @@ class ReadabilityImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('ReadabilityImport: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('ReadabilityImport: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }

@@ -117,9 +117,15 @@ class CreateApiClientCommand extends Command
             default:
                 $io->success('Client created');
                 $io->definitionList(
-                    ['client_id' => $client->getPublicId()],
-                    ['client_secret' => $client->getSecret()],
-                    ['name' => $client->getName()],
+                    [
+                        'client_id' => $client->getPublicId(),
+                    ],
+                    [
+                        'client_secret' => $client->getSecret(),
+                    ],
+                    [
+                        'name' => $client->getName(),
+                    ],
                 );
         }
 

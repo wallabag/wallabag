@@ -85,7 +85,11 @@ class MailCommand extends Command
             return $this->check($io);
         }
 
-        $limit = filter_var($input->getOption('limit'), \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $limit = filter_var($input->getOption('limit'), \FILTER_VALIDATE_INT, [
+            'options' => [
+                'min_range' => 1,
+            ],
+        ]);
 
         if (false === $limit) {
             $io->error('The limit must be a positive integer.');
@@ -183,7 +187,9 @@ class MailCommand extends Command
             return null;
         }
 
-        $config = $this->configRepository->findOneBy(['mailImportToken' => $token]);
+        $config = $this->configRepository->findOneBy([
+            'mailImportToken' => $token,
+        ]);
 
         if (null === $config || !$config->getUser()->isEnabled()) {
             return null;

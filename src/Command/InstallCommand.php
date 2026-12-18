@@ -112,7 +112,10 @@ class InstallCommand extends Command
 
         $this->io->text('Loading dev fixtures...');
 
-        $this->runCommand('doctrine:fixtures:load', ['--append' => true, '--no-interaction' => true]);
+        $this->runCommand('doctrine:fixtures:load', [
+            '--append' => true,
+            '--no-interaction' => true,
+        ]);
 
         $this->io->text('<info>Dev fixtures successfully loaded.</info>');
     }
@@ -246,15 +249,22 @@ class InstallCommand extends Command
         if (true === $this->defaultInput->getOption('reset')) {
             $this->io->text('Dropping database, creating database and schema');
 
-            $this->runCommand('doctrine:schema:drop', ['--force' => true, '--full-database' => true]);
+            $this->runCommand('doctrine:schema:drop', [
+                '--force' => true,
+                '--full-database' => true,
+            ]);
 
             if (!$databasePlatform instanceof PostgreSQLPlatform) {
-                $this->runCommand('doctrine:database:drop', ['--force' => true]);
+                $this->runCommand('doctrine:database:drop', [
+                    '--force' => true,
+                ]);
                 $this->runCommand('doctrine:database:create');
             }
 
             $this
-                ->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true])
+                ->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ])
             ;
 
             $this->io->newLine();
@@ -267,7 +277,9 @@ class InstallCommand extends Command
 
             $this
                 ->runCommand('doctrine:database:create')
-                ->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true])
+                ->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ])
             ;
 
             $this->io->newLine();
@@ -278,20 +290,29 @@ class InstallCommand extends Command
         if ($this->io->confirm('It appears that your database already exists. Would you like to reset it?', false)) {
             $this->io->text('Dropping database, creating database and schema...');
 
-            $this->runCommand('doctrine:schema:drop', ['--force' => true, '--full-database' => true]);
+            $this->runCommand('doctrine:schema:drop', [
+                '--force' => true,
+                '--full-database' => true,
+            ]);
 
             if (!$databasePlatform instanceof PostgreSQLPlatform) {
-                $this->runCommand('doctrine:database:drop', ['--force' => true]);
+                $this->runCommand('doctrine:database:drop', [
+                    '--force' => true,
+                ]);
                 $this->runCommand('doctrine:database:create');
             }
 
-            $this->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true]);
+            $this->runCommand('doctrine:migrations:migrate', [
+                '--no-interaction' => true,
+            ]);
         } elseif ($this->isSchemaPresent()) {
             if ($this->io->confirm('Seems like your database contains schema. Do you want to reset it?', false)) {
                 $this->io->text('Dropping schema and creating schema...');
 
                 $this->dropWallabagSchemaOnly();
-                $this->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true]);
+                $this->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ]);
             } else {
                 $this->schemaIsNew = false;
             }
@@ -299,7 +320,9 @@ class InstallCommand extends Command
             $this->io->text('Creating schema...');
 
             $this
-                ->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true])
+                ->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ])
             ;
         }
 
@@ -388,7 +411,9 @@ class InstallCommand extends Command
     private function runCommand(string $command, $parameters = []): static
     {
         $parameters = array_merge(
-            ['command' => $command],
+            [
+                'command' => $command,
+            ],
             $parameters,
             [
                 '--no-debug' => true,
@@ -397,7 +422,9 @@ class InstallCommand extends Command
         );
 
         if ($this->defaultInput->getOption('no-interaction')) {
-            $parameters = array_merge($parameters, ['--no-interaction' => true]);
+            $parameters = array_merge($parameters, [
+                '--no-interaction' => true,
+            ]);
         }
 
         $this->getApplication()->setAutoExit(false);
@@ -475,7 +502,9 @@ class InstallCommand extends Command
 
     private function dropWallabagSchemaOnly(): void
     {
-        $this->runCommand('doctrine:schema:drop', ['--force' => true]);
+        $this->runCommand('doctrine:schema:drop', [
+            '--force' => true,
+        ]);
 
         $connection = $this->entityManager->getConnection();
         $databasePlatform = $connection->getDatabasePlatform();

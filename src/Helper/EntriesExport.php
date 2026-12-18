@@ -240,7 +240,9 @@ class EntriesExport
                 '<dl>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.view.published_by')) . '</dt><dd>' . $this->escapeXml($authors) . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.published_on')) . '</dt><dd>' . $publishedDate . '</dd>' .
-                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time')) . '</dt><dd>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time_minutes_short', ['%readingTime%' => $readingTime])) . '</dd>' .
+                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time')) . '</dt><dd>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time_minutes_short', [
+                    '%readingTime%' => $readingTime,
+                ])) . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.added_on')) . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.address')) . '</dt><dd><a href="' . $this->escapeXml($entry->getUrl()) . '">' . $this->escapeXml($entry->getUrl()) . '</a></dd>' .
                 (!empty($tagLabels) ? '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.tags')) . '</dt><dd>' . $this->escapeXml(implode(', ', $tagLabels)) . '</dd>' : '') .
@@ -318,7 +320,9 @@ class EntriesExport
             $html = '<h1>' . $entry->getTitle() . '</h1>' .
                 '<dl>' .
                 '<dt>' . $this->translator->trans('entry.view.published_by') . '</dt><dd>' . $authors . '</dd>' .
-                '<dt>' . $this->translator->trans('entry.metadata.reading_time') . '</dt><dd>' . $this->translator->trans('entry.metadata.reading_time_minutes_short', ['%readingTime%' => $readingTime]) . '</dd>' .
+                '<dt>' . $this->translator->trans('entry.metadata.reading_time') . '</dt><dd>' . $this->translator->trans('entry.metadata.reading_time_minutes_short', [
+                    '%readingTime%' => $readingTime,
+                ]) . '</dd>' .
                 '<dt>' . $this->translator->trans('entry.metadata.added_on') . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
                 '<dt>' . $this->translator->trans('entry.metadata.address') . '</dt><dd><a href="' . $entry->getUrl() . '">' . $entry->getUrl() . '</a></dd>' .
                 (!empty($tagLabels) ? '<dt>' . $this->translator->trans('entry.metadata.tags') . '</dt><dd>' . implode(', ', $tagLabels) . '</dd>' : '') .
@@ -442,7 +446,10 @@ class EntriesExport
 
         foreach ($this->entries as $entry) {
             $content .= "\n\n" . $bar . "\n\n" . $entry->getTitle() . "\n\n" . $bar . "\n\n";
-            $html = new Html2Text($entry->getContent(), ['do_links' => 'none', 'width' => 100]);
+            $html = new Html2Text($entry->getContent(), [
+                'do_links' => 'none',
+                'width' => 100,
+            ]);
             $content .= $html->getText();
         }
 
@@ -543,7 +550,11 @@ class EntriesExport
         $localImage = $this->imageLocator->locate($previewPicture);
 
         if (null !== $localImage) {
-            return ['content' => file_get_contents($localImage['path']), 'extension' => $localImage['extension'], 'mimetype' => $localImage['mimetype']];
+            return [
+                'content' => file_get_contents($localImage['path']),
+                'extension' => $localImage['extension'],
+                'mimetype' => $localImage['mimetype'],
+            ];
         }
 
         return $this->downloadImages->fetchImage($previewPicture);

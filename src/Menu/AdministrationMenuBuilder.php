@@ -24,7 +24,9 @@ readonly class AdministrationMenuBuilder
             $menu->addChild('users', [
                 'route' => 'user_index',
                 'label' => 'menu.left.users_management',
-                'extras' => ['icon' => 'people'],
+                'extras' => [
+                    'icon' => 'people',
+                ],
             ]);
         }
 
@@ -32,7 +34,9 @@ readonly class AdministrationMenuBuilder
             $menu->addChild('settings', [
                 'route' => 'craue_config_settings_modify',
                 'label' => 'menu.left.internal_settings',
-                'extras' => ['icon' => 'settings'],
+                'extras' => [
+                    'icon' => 'settings',
+                ],
             ]);
         }
 
@@ -40,7 +44,9 @@ readonly class AdministrationMenuBuilder
             $menu->addChild('ignore_origin', [
                 'route' => 'ignore_origin_instance_rules_index',
                 'label' => 'menu.left.ignore_origin_instance_rules',
-                'extras' => ['icon' => 'build'],
+                'extras' => [
+                    'icon' => 'build',
+                ],
             ]);
         }
 

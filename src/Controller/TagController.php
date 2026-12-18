@@ -57,7 +57,10 @@ class TagController extends AbstractController
             ]);
             $this->addFlash('notice', $message);
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
+            return $this->redirect($this->generateUrl('view', [
+                'id' => $entry->getId(),
+                EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+            ]));
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -74,7 +77,10 @@ class TagController extends AbstractController
                 'flashes.tag.notice.tag_added',
             );
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId(), EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request)]));
+            return $this->redirect($this->generateUrl('view', [
+                'id' => $entry->getId(),
+                EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+            ]));
         }
 
         return $this->render('Tag/new_form.html.twig', [
@@ -102,7 +108,9 @@ class TagController extends AbstractController
 
         // remove orphan tag in case no entries are associated to it
         if (0 === \count($tag->getEntries()) && $this->security->isGranted('DELETE', $tag)) {
-            $tagEntriesPath = $this->generateUrl('tag_entries', ['slug' => $tag->getSlug()]);
+            $tagEntriesPath = $this->generateUrl('tag_entries', [
+                'slug' => $tag->getSlug(),
+            ]);
 
             $this->entityManager->remove($tag);
             $this->entityManager->flush();

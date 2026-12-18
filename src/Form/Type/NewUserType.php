@@ -28,15 +28,21 @@ class NewUserType extends AbstractType
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'invalid_message' => 'validator.password_must_match',
-                'first_options' => ['label' => 'user.form.password_label'],
-                'second_options' => ['label' => 'user.form.repeat_new_password_label'],
+                'first_options' => [
+                    'label' => 'user.form.password_label',
+                ],
+                'second_options' => [
+                    'label' => 'user.form.repeat_new_password_label',
+                ],
                 'constraints' => [
                     new Length([
                         'min' => 8,
                         'minMessage' => 'validator.password_too_short',
                     ]),
                     new NotBlank(),
-                    new NotCompromisedPassword(['skipOnError' => true]),
+                    new NotCompromisedPassword([
+                        'skipOnError' => true,
+                    ]),
                 ],
                 'label' => 'user.form.plain_password_label',
             ])

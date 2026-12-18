@@ -33,7 +33,9 @@ readonly class InternalSettingsTabsMenuBuilder
             $menu->addChild('section_' . $section, [
                 'uri' => '#set-' . $section,
                 'label' => (string) $section,
-                'extras' => ['translation_domain' => 'CraueConfigBundle'],
+                'extras' => [
+                    'translation_domain' => 'CraueConfigBundle',
+                ],
             ]);
         }
 

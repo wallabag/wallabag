@@ -47,7 +47,9 @@ readonly class GrabySiteConfigBuilder implements SiteConfigBuilder
         $credentials = $this->credentialRepository->findOneByHostsAndUser($hosts, $user->getId());
 
         if (null === $credentials) {
-            $this->logger->debug('Auth: no credentials available for host.', ['host' => $host]);
+            $this->logger->debug('Auth: no credentials available for host.', [
+                'host' => $host,
+            ]);
 
             return false;
         }
@@ -72,7 +74,10 @@ readonly class GrabySiteConfigBuilder implements SiteConfigBuilder
         $parameters['username'] = '**masked**';
         $parameters['password'] = '**masked**';
 
-        $this->logger->debug('Auth: add parameters.', ['host' => $host, 'parameters' => $parameters]);
+        $this->logger->debug('Auth: add parameters.', [
+            'host' => $host,
+            'parameters' => $parameters,
+        ]);
 
         return $config;
     }
