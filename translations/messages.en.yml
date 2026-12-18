@@ -770,6 +770,7 @@ feeds:
         dismiss: Dismiss
         edit: Edit feed
         fetch: Refresh
+        import_opml: Import OPML
         items: View articles
         purge: Clear articles
         save_article: Save article
@@ -780,6 +781,11 @@ feeds:
         confirm_purge: Dismiss all pending articles in this feed?
     automatic_mode: Automatic
     empty: You have no feed subscriptions.
+    import:
+        description: Import RSS or Atom subscriptions in batch from an OPML file exported by another feed reader.
+        how_to: Upload a standard .opml or .xml file. Duplicate feeds already in your subscriptions are skipped automatically.
+        page_title: Import OPML subscriptions
+        submit: Import OPML
     flash:
         already_processed: This article has already been processed.
         created: Feed subscription added.
@@ -789,6 +795,10 @@ feeds:
         fetch_error: Could not refresh the feed. Check its address and try again.
         fetched: Feed refreshed.
         no_pending_articles: No pending articles to dismiss.
+        opml_empty: No new feed subscriptions were found in the OPML file.
+        opml_imported: 'OPML import complete: %imported% feed(s) added, %skipped% skipped.'
+        opml_invalid: The uploaded file is not a valid OPML document.
+        opml_queued: 'OPML import queued: %queued% feed(s) queued, %skipped% skipped.'
         purged: Pending articles dismissed.
         save_error: Could not save the article. It is still pending.
         saved: Article is available in wallabag.
