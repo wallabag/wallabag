@@ -18,6 +18,11 @@
     {% set active_route = 'untagged' %}
 {% endif %}
 
+{% set random_entry_parameters = {type: active_route} %}
+{% if app.request.query.has('entry_filter') %}
+    {% set random_entry_parameters = random_entry_parameters|merge({entry_filter: app.request.query.all('entry_filter')}) %}
+{% endif %}
+
 {% set has_filters = form is not null %}
 {% set export_category = current_route == 'homepage' ? 'unread' : current_route %}
 {% set export_filters = {} %}
@@ -52,7 +57,7 @@
 {% block nav_panel_extra_actions %}
     {% if active_route %}
         <li>
-            <a class="waves-effect" data-controller="materialize--tooltip" data-materialize--tooltip-position-value="bottom" data-materialize--tooltip-enter-delay-value="50" data-tooltip="{{ 'menu.top.random_entry'|trans }}" href="{{ path('random_entry', {'type': active_route}) }}">
+            <a class="waves-effect" data-controller="materialize--tooltip" data-materialize--tooltip-position-value="bottom" data-materialize--tooltip-enter-delay-value="50" data-tooltip="{{ 'menu.top.random_entry'|trans }}" href="{{ path('random_entry', random_entry_parameters) }}">
                 <i class="material-icons">casino</i>
             </a>
         </li>
