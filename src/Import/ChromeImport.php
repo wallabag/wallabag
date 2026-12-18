@@ -32,7 +32,7 @@ class ChromeImport extends BrowserImport
             'title' => $entry['name'],
             'html' => false,
             'url' => $entry['url'],
-            'is_archived' => (int) $this->markAsRead,
+            'is_archived' => (int) ($this->markAsRead || ($entry['is_archived'] ?? false)),
             'is_starred' => false,
             'tags' => '',
             'created_at' => $this->convertChromeDateToUnixTimestamp($entry['date_added'] ?? null),

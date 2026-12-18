@@ -180,6 +180,41 @@ final class ChromeImportTest extends TestCase
         $this->assertNotEmpty($redisMock->lpop('chrome'));
     }
 
+    /**
+     * @dataProvider archivedStateProvider
+     */
+    public function testParseQueuedEntryPreservesArchivedState(array $archiveData, bool $expectedArchived): void
+    {
+        $import = $this->getChromeImport();
+
+        $entryRepo = $this->createMock(EntryRepository::class);
+        $entryRepo->expects($this->once())
+            ->method('findByUrlAndUserId')
+            ->willReturn(false);
+
+        $this->em
+            ->method('getRepository')
+            ->willReturn($entryRepo);
+
+        $bookmarks = json_decode(file_get_contents(__DIR__ . '/../../fixtures/Import/chrome-bookmarks'), true);
+        $queuedEntry = $bookmarks['roots']['bookmark_bar']['children'][0];
+        $queuedEntry += $archiveData;
+
+        $entry = $import->parseEntry($queuedEntry);
+
+        $this->assertNotNull($entry);
+        $this->assertSame($expectedArchived, (bool) $entry->isArchived());
+    }
+
+    public static function archivedStateProvider(): array
+    {
+        return [
+            'read' => [['is_archived' => 1], true],
+            'unread' => [['is_archived' => 0], false],
+            'missing state' => [[], false],
+        ];
+    }
+
     public function testImportBadFile(): void
     {
         $chromeImport = $this->getChromeImport();
