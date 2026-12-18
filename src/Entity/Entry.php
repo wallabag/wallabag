@@ -732,10 +732,8 @@ class Entry
 
     public function generateUid(): void
     {
-        if (null === $this->uid) {
-            // @see http://blog.kevingomez.fr/til/2015/07/26/why-is-uniqid-slow/ for true parameter
-            $this->uid = uniqid('', true);
-        }
+        // @see http://blog.kevingomez.fr/til/2015/07/26/why-is-uniqid-slow/ for true parameter
+        $this->uid ??= uniqid('', true);
     }
 
     public function cleanUid(): void
