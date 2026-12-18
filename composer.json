@@ -130,7 +130,7 @@
         "symfony/cache": "^5.4 || ^6.4.52",
         "symfony/cache-contracts": "^2.5 || ^3.8.1",
         "symfony/config": "^5.4.56",
-        "symfony/console": "^5.4.55",
+        "symfony/console": "^6.4.51",
         "symfony/dependency-injection": "^5.4.48",
         "symfony/deprecation-contracts": "^2.5 || ^3.8.1",
         "symfony/doctrine-bridge": "^5.4.57",
@@ -201,7 +201,6 @@
         "symfony/process": "^5.4.54",
         "symfony/var-dumper": "^5.4.57",
         "symfony/web-profiler-bundle": "^5.4.57",
-        "symfony/web-server-bundle": "^4.4.44",
         "vincentlanglet/twig-cs-fixer": "4.2.0"
     },
     "replace": {

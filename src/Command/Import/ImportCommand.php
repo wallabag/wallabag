@@ -6,6 +6,7 @@ use Doctrine\DBAL\Driver\Middleware;
 use Doctrine\DBAL\Logging\Middleware as LoggingMiddleware;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Config\Definition\Exception\Exception;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,6 +18,7 @@ use Wallabag\Entity\User;
 use Wallabag\Import\ImportChain;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:import', description: 'Import entries from a JSON export')]
 class ImportCommand extends Command
 {
     private const LEGACY_ALIASES = [
@@ -24,10 +26,6 @@ class ImportCommand extends Command
         'v2' => 'wallabag_v2',
         'pocket' => 'pocket_html',
     ];
-
-    protected static $defaultName = 'wallabag:import';
-
-    protected static $defaultDescription = 'Import entries from a JSON export';
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,

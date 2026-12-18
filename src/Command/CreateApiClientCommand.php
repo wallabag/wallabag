@@ -4,6 +4,7 @@ namespace Wallabag\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,13 +14,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Wallabag\Entity\Api\Client;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:api-client:create', description: 'Create an OAuth API client for an existing user')]
 class CreateApiClientCommand extends Command
 {
     private const ALLOWED_GRANT_TYPES = ['token', 'authorization_code', 'password', 'refresh_token'];
-
-    protected static $defaultName = 'wallabag:api-client:create';
-
-    protected static $defaultDescription = 'Create an OAuth API client for an existing user';
 
     public function __construct(
         private readonly UserRepository $userRepository,
