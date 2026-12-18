@@ -32,7 +32,7 @@ class FirefoxImport extends BrowserImport
             'title' => $entry['title'],
             'html' => false,
             'url' => $entry['uri'],
-            'is_archived' => (int) $this->markAsRead,
+            'is_archived' => (int) ($this->markAsRead || ($entry['is_archived'] ?? false)),
             'is_starred' => false,
             'tags' => '',
             'created_at' => substr((string) $entry['dateAdded'], 0, 10),
