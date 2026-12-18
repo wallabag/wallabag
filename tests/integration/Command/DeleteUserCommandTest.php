@@ -4,6 +4,8 @@ namespace Wallabag\Tests\Integration\Command;
 
 use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
+use Wallabag\Entity\Annotation;
+use Wallabag\Entity\Api\Client;
 use Wallabag\Entity\Config;
 use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
@@ -70,6 +72,32 @@ class DeleteUserCommandTest extends WallabagKernelTestCase
     {
         [$userId, $entryId] = $this->createUserWithEntry('wallace');
 
+        $em = $this->getEntityManager();
+
+        $user = $this->getUser('wallace');
+        $entry = $em->getRepository(Entry::class)->find($entryId);
+        \assert($entry instanceof Entry);
+
+        $annotation = new Annotation($user);
+        $annotation->setText('annotated');
+        $annotation->setQuote('annotated');
+        $annotation->setRanges([]);
+        $annotation->setEntry($entry);
+        $em->persist($annotation);
+
+        $apiClient = new Client($user);
+        $apiClient->setName('My app');
+        $apiClient->setAllowedGrantTypes(['password', 'refresh_token']);
+        $em->persist($apiClient);
+
+        $em->flush();
+
+        $configId = $user->getConfig()->getId();
+        $annotationId = $annotation->getId();
+        $apiClientId = $apiClient->getId();
+
+        $em->clear();
+
         $application = $this->createApplication();
 
         $command = $application->find('wallabag:user:delete');
@@ -90,6 +118,9 @@ class DeleteUserCommandTest extends WallabagKernelTestCase
 
         $this->assertNull($em->getRepository(User::class)->find($userId));
         $this->assertNull($em->getRepository(Entry::class)->find($entryId));
+        $this->assertNull($em->getRepository(Config::class)->find($configId));
+        $this->assertNull($em->getRepository(Annotation::class)->find($annotationId));
+        $this->assertNull($em->getRepository(Client::class)->find($apiClientId));
         $this->assertNotNull($em->getRepository(User::class)->findOneBy(['username' => 'admin']));
     }
 
