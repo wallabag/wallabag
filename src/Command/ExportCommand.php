@@ -3,6 +3,7 @@
 namespace Wallabag\Command;
 
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -12,12 +13,9 @@ use Wallabag\Helper\EntriesExport;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:export', description: 'Export all entries for an user')]
 class ExportCommand extends Command
 {
-    protected static $defaultName = 'wallabag:export';
-
-    protected static $defaultDescription = 'Export all entries for an user';
-
     public function __construct(
         private readonly EntryRepository $entryRepository,
         private readonly UserRepository $userRepository,

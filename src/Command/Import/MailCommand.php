@@ -4,6 +4,7 @@ namespace Wallabag\Command\Import;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\BrowserKit\HttpBrowser;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -23,14 +24,11 @@ use Wallabag\MailImport\MessageParser;
 use Wallabag\Repository\ConfigRepository;
 use Wallabag\Repository\EntryRepository;
 
+#[AsCommand(name: 'wallabag:import:mail', description: 'Save the links of the emails sent to the private addresses')]
 class MailCommand extends Command
 {
     public const REJECTED_RETENTION_DAYS = 30;
     public const DEFAULT_LIMIT = 50;
-
-    protected static $defaultName = 'wallabag:import:mail';
-
-    protected static $defaultDescription = 'Save the links of the emails sent to the private addresses';
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,

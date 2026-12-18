@@ -3,6 +3,7 @@
 namespace Wallabag\Command;
 
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -11,12 +12,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Wallabag\Entity\User;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:user:show', description: 'Show user details')]
 class ShowUserCommand extends Command
 {
-    protected static $defaultName = 'wallabag:user:show';
-
-    protected static $defaultDescription = 'Show user details';
-
     protected SymfonyStyle $io;
 
     public function __construct(
