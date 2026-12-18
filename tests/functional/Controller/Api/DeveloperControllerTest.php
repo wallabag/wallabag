@@ -32,7 +32,9 @@ class DeveloperControllerTest extends WallabagTestCase
         [$name, $clientId, $clientSecret] = $credentials;
         $this->assertSame('My app', $name);
 
-        $apiClient = $this->getEntityManager()->getRepository(Client::class)->findOneBy(['name' => 'My app']);
+        $apiClient = $this->getEntityManager()->getRepository(Client::class)->findOneBy([
+            'name' => 'My app',
+        ]);
         $this->assertNotNull($apiClient);
         $this->assertSame($apiClient->getPublicId(), $clientId);
         $this->assertSame('admin', $apiClient->getUser()->getUsername());
@@ -49,7 +51,9 @@ class DeveloperControllerTest extends WallabagTestCase
         $this->assertResponseStatusCodeSame(200);
         $tokens = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
 
-        $client->request('GET', '/api/entries.json', [], [], ['HTTP_AUTHORIZATION' => 'Bearer ' . $tokens['access_token']]);
+        $client->request('GET', '/api/entries.json', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $tokens['access_token'],
+        ]);
         $this->assertResponseStatusCodeSame(200);
     }
 
@@ -121,9 +125,13 @@ class DeveloperControllerTest extends WallabagTestCase
         ]);
         $this->assertResponseIsSuccessful();
         $tokens = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
-        $refreshTokenCriteria = ['token' => $tokens['refresh_token']];
+        $refreshTokenCriteria = [
+            'token' => $tokens['refresh_token'],
+        ];
         $this->assertNotNull($this->getEntityManager()->getRepository(RefreshToken::class)->findOneBy($refreshTokenCriteria));
-        $authorization = ['HTTP_AUTHORIZATION' => 'Bearer ' . $tokens['access_token']];
+        $authorization = [
+            'HTTP_AUTHORIZATION' => 'Bearer ' . $tokens['access_token'],
+        ];
         $client->request('GET', '/api/user.json', [], [], $authorization);
         $this->assertResponseIsSuccessful();
 

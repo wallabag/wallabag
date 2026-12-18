@@ -43,13 +43,17 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $this->assertEmailAddressContains($email, 'To', 'bigboss@wallabag.org');
         $this->assertEmailTextBodyContains($email, $code);
 
-        $client->submit($form, ['_auth_code' => 'invalid-code']);
+        $client->submit($form, [
+            '_auth_code' => 'invalid-code',
+        ]);
         $this->assertResponseRedirects('http://localhost/2fa');
         $this->assertBrowserNotHasCookie($rememberMeCookieName);
         $client->request('GET', '/config');
         $this->assertResponseRedirects('http://localhost/2fa');
 
-        $client->submit($this->getChallengeForm($client), ['_auth_code' => $code]);
+        $client->submit($this->getChallengeForm($client), [
+            '_auth_code' => $code,
+        ]);
         $this->assertResponseRedirects();
         $this->assertResponseHasCookie($rememberMeCookieName);
         $rememberMeCookie = $client->getCookieJar()->get($rememberMeCookieName);
@@ -89,10 +93,14 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         try {
             // Six-digit SHA-1 vectors for the fixture secret with a 30-second period.
             $this->logInAsUsingHttp('bob');
-            $client->submit($this->getChallengeForm($client), ['_auth_code' => '963784']);
+            $client->submit($this->getChallengeForm($client), [
+                '_auth_code' => '963784',
+            ]);
             $this->assertResponseRedirects('http://localhost/2fa');
 
-            $client->submit($this->getChallengeForm($client), ['_auth_code' => '327964']);
+            $client->submit($this->getChallengeForm($client), [
+                '_auth_code' => '327964',
+            ]);
             $this->assertResponseRedirects();
             $client->request('GET', '/config');
             $this->assertResponseIsSuccessful();
@@ -107,7 +115,9 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $this->enableTotpFor('bob', self::RECOVERY_CODE);
         $client = $this->getTestClient();
         $this->logInAsUsingHttp('bob');
-        $client->submit($this->getChallengeForm($client), ['_auth_code' => self::RECOVERY_CODE]);
+        $client->submit($this->getChallengeForm($client), [
+            '_auth_code' => self::RECOVERY_CODE,
+        ]);
         $this->assertResponseRedirects();
         $client->request('GET', '/config');
         $this->assertResponseIsSuccessful();
@@ -115,7 +125,9 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
 
         $client = $this->getNewClient();
         $this->logInAsUsingHttp('bob');
-        $client->submit($this->getChallengeForm($client), ['_auth_code' => self::RECOVERY_CODE]);
+        $client->submit($this->getChallengeForm($client), [
+            '_auth_code' => self::RECOVERY_CODE,
+        ]);
         $this->assertResponseRedirects('http://localhost/2fa');
         $client->request('GET', '/config');
         $this->assertResponseRedirects('http://localhost/2fa');

@@ -62,8 +62,20 @@ final class MainMenuBuilderTest extends TestCase
         $stack = new RequestStack();
         $voter = new RouteVoter($stack);
 
-        foreach (['homepage' => 'unread', 'unread' => 'unread', 'starred' => 'starred', 'archive' => 'archive', 'annotated' => 'annotated', 'all' => 'all', 'untagged' => null] as $route => $expected) {
-            $stack->push(new Request(['currentRoute' => $route], [], ['_route' => 'search']));
+        foreach ([
+            'homepage' => 'unread',
+            'unread' => 'unread',
+            'starred' => 'starred',
+            'archive' => 'archive',
+            'annotated' => 'annotated',
+            'all' => 'all',
+            'untagged' => null,
+        ] as $route => $expected) {
+            $stack->push(new Request([
+                'currentRoute' => $route,
+            ], [], [
+                '_route' => 'search',
+            ]));
 
             foreach ($menu->getChildren() as $name => $item) {
                 $this->assertSame($name === $expected ? true : null, $voter->matchItem($item), $route . ' / ' . $name);

@@ -61,8 +61,17 @@ class StaticControllerTest extends WallabagTestCase
 
     private function mockUpdateChecker(): void
     {
-        $releases = [['version' => '99.0.0', 'prerelease' => false, 'security' => true, 'php_min' => '8.2', 'notes_url' => 'https://wallabag.org/news/99', 'release_url' => 'https://example.org/99']];
-        $client = new MockHttpClient(new MockResponse(json_encode(['releases' => $releases])));
+        $releases = [[
+            'version' => '99.0.0',
+            'prerelease' => false,
+            'security' => true,
+            'php_min' => '8.2',
+            'notes_url' => 'https://wallabag.org/news/99',
+            'release_url' => 'https://example.org/99',
+        ]];
+        $client = new MockHttpClient(new MockResponse(json_encode([
+            'releases' => $releases,
+        ])));
 
         $this->getTestClient()->getContainer()->set(UpdateChecker::class, new UpdateChecker($client, new ArrayAdapter(), new NullLogger(), '2.7.0', true));
     }

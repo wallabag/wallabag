@@ -43,7 +43,9 @@ final class AccountEmailAuthenticationTest extends WallabagTestCase
     {
         $client = $this->getTestClient();
         $crawler = $client->request('GET', '/resetting/request');
-        $client->submit($crawler->filter('form.fos_user_resetting_request')->form(), ['username' => 'bob']);
+        $client->submit($crawler->filter('form.fos_user_resetting_request')->form(), [
+            'username' => 'bob',
+        ]);
         $this->assertResponseRedirects();
         $resetUrl = $this->getAccountEmailUrl('bobby@wallabag.org');
 

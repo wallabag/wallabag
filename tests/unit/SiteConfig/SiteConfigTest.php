@@ -20,7 +20,9 @@ final class SiteConfigTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Unknown property: "bad"');
 
-        new SiteConfig(['bad' => true]);
+        new SiteConfig([
+            'bad' => true,
+        ]);
     }
 
     public function testInitSiteConfigWillFullOptions(): void
@@ -45,7 +47,12 @@ final class SiteConfigTest extends TestCase
 
         $this->assertSame('example.com', $config->getHost());
         $this->assertTrue($config->requiresLogin());
-        $this->assertSame(['action' => 'login', 'foo' => 'bar'], $config->getExtraFields());
-        $this->assertSame(['user-agent' => 'Wallabag (Guzzle/5)'], $config->getHttpHeaders());
+        $this->assertSame([
+            'action' => 'login',
+            'foo' => 'bar',
+        ], $config->getExtraFields());
+        $this->assertSame([
+            'user-agent' => 'Wallabag (Guzzle/5)',
+        ], $config->getHttpHeaders());
     }
 }

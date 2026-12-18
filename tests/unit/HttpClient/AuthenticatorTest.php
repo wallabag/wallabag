@@ -17,7 +17,9 @@ final class AuthenticatorTest extends TestCase
     {
         $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => []]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -47,7 +49,11 @@ final class AuthenticatorTest extends TestCase
         $authenticator->expects($this->once())
             ->method('login');
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => ['requiresLogin' => true]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -89,12 +95,14 @@ final class AuthenticatorTest extends TestCase
                 return true;
             }));
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'loginUri' => 'http://example.com/login',
-            'username' => 'johndoe',
-            'password' => 'unkn0wn',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'loginUri' => 'http://example.com/login',
+                'username' => 'johndoe',
+                'password' => 'unkn0wn',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $this->assertTrue($subscriber->loginIfRequired('http://www.example.com/article'));
@@ -104,7 +112,9 @@ final class AuthenticatorTest extends TestCase
     {
         $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => []]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -138,10 +148,12 @@ final class AuthenticatorTest extends TestCase
             ->method('isLoginRequired')
             ->willReturn(false);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'notLoggedInXpath' => '//html',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'notLoggedInXpath' => '//html',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -182,10 +194,12 @@ final class AuthenticatorTest extends TestCase
         $authenticator->expects($this->once())
             ->method('login');
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'notLoggedInXpath' => '//html',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'notLoggedInXpath' => '//html',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -219,10 +233,12 @@ final class AuthenticatorTest extends TestCase
     {
         $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'notLoggedInXpath' => '//html',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'notLoggedInXpath' => '//html',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');

@@ -32,11 +32,21 @@ final class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -132,11 +142,21 @@ final class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -175,7 +195,12 @@ final class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])
@@ -225,11 +250,21 @@ final class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -251,11 +286,21 @@ final class LoginFormAuthenticatorTest extends TestCase
             'notLoggedInXpath' => '//h2[@class="title_reserve_article"]',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -280,7 +325,12 @@ final class LoginFormAuthenticatorTest extends TestCase
             ],
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])

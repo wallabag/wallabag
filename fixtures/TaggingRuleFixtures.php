@@ -15,13 +15,34 @@ class TaggingRuleFixtures extends Fixture implements DependentFixtureInterface
         $config = $this->getReference('dev-config', Config::class);
 
         $rules = [
-            ['rule' => 'title matches "wallabag"', 'tags' => ['wallabag']],
-            ['rule' => 'title matches "pocket"', 'tags' => ['pocket', 'migration']],
-            ['rule' => 'title matches "omnivore"', 'tags' => ['omnivore', 'migration']],
-            ['rule' => 'title matches "kobo"', 'tags' => ['ereader', 'kobo']],
-            ['rule' => 'readingTime <= 5', 'tags' => ['shortread']],
-            ['rule' => 'readingTime > 5', 'tags' => ['longread']],
-            ['rule' => 'domainName = "nicolas.loeuillet.org"', 'tags' => ['wallabag', 'news']],
+            [
+                'rule' => 'title matches "wallabag"',
+                'tags' => ['wallabag'],
+            ],
+            [
+                'rule' => 'title matches "pocket"',
+                'tags' => ['pocket', 'migration'],
+            ],
+            [
+                'rule' => 'title matches "omnivore"',
+                'tags' => ['omnivore', 'migration'],
+            ],
+            [
+                'rule' => 'title matches "kobo"',
+                'tags' => ['ereader', 'kobo'],
+            ],
+            [
+                'rule' => 'readingTime <= 5',
+                'tags' => ['shortread'],
+            ],
+            [
+                'rule' => 'readingTime > 5',
+                'tags' => ['longread'],
+            ],
+            [
+                'rule' => 'domainName = "nicolas.loeuillet.org"',
+                'tags' => ['wallabag', 'news'],
+            ],
         ];
 
         foreach ($rules as $item) {

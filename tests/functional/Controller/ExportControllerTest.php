@@ -335,7 +335,10 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertSame((int) $contentInDB->isStarred(), $content[0]['is_starred']);
         $this->assertSame($contentInDB->getTitle(), $content[0]['title']);
         $this->assertSame($contentInDB->getUrl(), $content[0]['url']);
-        $this->assertSame([['text' => 'This is my annotation /o/', 'quote' => 'content']], $content[0]['annotations']);
+        $this->assertSame([[
+            'text' => 'This is my annotation /o/',
+            'quote' => 'content',
+        ]], $content[0]['annotations']);
         $this->assertSame($contentInDB->getMimetype(), $content[0]['mimetype']);
         $this->assertSame($contentInDB->getLanguage(), $content[0]['language']);
         $this->assertSame($contentInDB->getReadingtime(), $content[0]['reading_time']);
@@ -454,7 +457,9 @@ class ExportControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
 
         $reference = new Entry($user);
         $reference->setUrl('http://same-domain-export.test/reference');
@@ -520,15 +525,29 @@ class ExportControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
 
         $entries = [];
 
         foreach ([
-            'starred-unread' => ['starred' => true, 'archived' => false],
-            'starred-archive' => ['starred' => true, 'archived' => true],
-            'unstarred-unread' => ['starred' => false, 'archived' => false],
-            'unstarred-archive' => ['starred' => false, 'archived' => true],
+            'starred-unread' => [
+                'starred' => true,
+                'archived' => false,
+            ],
+            'starred-archive' => [
+                'starred' => true,
+                'archived' => true,
+            ],
+            'unstarred-unread' => [
+                'starred' => false,
+                'archived' => false,
+            ],
+            'unstarred-archive' => [
+                'starred' => false,
+                'archived' => true,
+            ],
         ] as $key => $state) {
             $entry = new Entry($user);
             $entry->setUrl('http://search-export.test/' . $key);

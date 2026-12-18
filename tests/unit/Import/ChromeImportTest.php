@@ -60,7 +60,11 @@ final class ChromeImportTest extends TestCase
         $res = $chromeImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 1, 'queued' => 0], $chromeImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 1,
+            'queued' => 0,
+        ], $chromeImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -95,7 +99,11 @@ final class ChromeImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 0, 'imported' => 1, 'queued' => 0], $chromeImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 1,
+            'queued' => 0,
+        ], $chromeImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -127,7 +135,11 @@ final class ChromeImportTest extends TestCase
         $res = $chromeImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $chromeImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 1,
+        ], $chromeImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -159,7 +171,11 @@ final class ChromeImportTest extends TestCase
         $res = $chromeImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $chromeImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 1,
+        ], $chromeImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('chrome'));
     }

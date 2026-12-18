@@ -18,7 +18,11 @@ final class AccountEmailTestKernel extends \AppKernel
 
         // The FOSUserBundle translations insert the links into the email body.
         $loader->load(static function (ContainerBuilder $container): void {
-            $container->loadFromExtension('framework', ['translator' => ['enabled' => true]]);
+            $container->loadFromExtension('framework', [
+                'translator' => [
+                    'enabled' => true,
+                ],
+            ]);
         });
     }
 }

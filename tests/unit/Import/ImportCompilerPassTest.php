@@ -28,7 +28,9 @@ final class ImportCompilerPassTest extends TestCase
 
         $container
             ->register('foo')
-            ->addTag('wallabag.import', ['alias' => 'pocket'])
+            ->addTag('wallabag.import', [
+                'alias' => 'pocket',
+            ])
         ;
 
         $this->process($container);
@@ -50,7 +52,9 @@ final class ImportCompilerPassTest extends TestCase
         $container->register(ImportController::class)->setPublic(false);
 
         foreach (['pinboard', 'readability'] as $alias) {
-            $container->register('import.' . $alias)->addTag('wallabag.import', ['alias' => $alias]);
+            $container->register('import.' . $alias)->addTag('wallabag.import', [
+                'alias' => $alias,
+            ]);
         }
 
         $this->process($container);

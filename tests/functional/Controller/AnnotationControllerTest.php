@@ -105,12 +105,19 @@ class AnnotationControllerTest extends WallabagTestCase
             ->getRepository(Entry::class)
             ->findOneByUsernameAndNotArchived('admin');
 
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'my annotation',
             'quote' => 'my quote',
             'ranges' => [
-                ['start' => '', 'startOffset' => 24, 'end' => '', 'endOffset' => 31],
+                [
+                    'start' => '',
+                    'startOffset' => 24,
+                    'end' => '',
+                    'endOffset' => 31,
+                ],
             ],
         ]);
         $this->client->request('POST', $prefixUrl . '/' . $entry->getId() . '.json', [], [], $headers, $content);
@@ -141,12 +148,19 @@ class AnnotationControllerTest extends WallabagTestCase
             ->getRepository(Entry::class)
             ->findOneByUsernameAndNotArchived('admin');
 
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'my annotation',
             'quote' => null,
             'ranges' => [
-                ['start' => '', 'startOffset' => 24, 'end' => '', 'endOffset' => 31],
+                [
+                    'start' => '',
+                    'startOffset' => 24,
+                    'end' => '',
+                    'endOffset' => 31,
+                ],
             ],
         ]);
         $this->client->request('POST', '/api/annotations/' . $entry->getId() . '.json', [], [], $headers, $content);
@@ -170,11 +184,18 @@ class AnnotationControllerTest extends WallabagTestCase
             ->getRepository(Entry::class)
             ->findOneByUsernameAndNotArchived('admin');
 
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'my new annotation',
             'ranges' => [
-                ['start' => '', 'startOffset' => 25, 'end' => '', 'endOffset' => 32],
+                [
+                    'start' => '',
+                    'startOffset' => 25,
+                    'end' => '',
+                    'endOffset' => 32,
+                ],
             ],
         ]);
         $this->client->request('POST', '/api/annotations/' . $entry->getId() . '.json', [], [], $headers, $content);
@@ -206,12 +227,19 @@ class AnnotationControllerTest extends WallabagTestCase
             ->findOneByUsernameAndNotArchived('admin');
 
         $longQuote = str_repeat('a', 10001);
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'my annotation',
             'quote' => $longQuote,
             'ranges' => [
-                ['start' => '', 'startOffset' => 24, 'end' => '', 'endOffset' => 31],
+                [
+                    'start' => '',
+                    'startOffset' => 24,
+                    'end' => '',
+                    'endOffset' => 31,
+                ],
             ],
         ]);
         $this->client->request('POST', $prefixUrl . '/' . $entry->getId() . '.json', [], [], $headers, $content);
@@ -241,7 +269,9 @@ class AnnotationControllerTest extends WallabagTestCase
         $em->persist($annotation);
         $em->flush();
 
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'a modified annotation',
         ]);
@@ -282,7 +312,9 @@ class AnnotationControllerTest extends WallabagTestCase
             ->getRepository(Annotation::class)
             ->findLastAnnotationByUserId($entry->getId(), $otherUser->getId());
 
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'a modified annotation',
         ]);
@@ -316,7 +348,9 @@ class AnnotationControllerTest extends WallabagTestCase
             $this->logInAs('admin');
         }
 
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'a modified annotation',
         ]);
@@ -355,7 +389,9 @@ class AnnotationControllerTest extends WallabagTestCase
             $this->logInAs('admin');
         }
 
-        $headers = ['CONTENT_TYPE' => 'application/json'];
+        $headers = [
+            'CONTENT_TYPE' => 'application/json',
+        ];
         $content = json_encode([
             'text' => 'a modified annotation',
         ]);

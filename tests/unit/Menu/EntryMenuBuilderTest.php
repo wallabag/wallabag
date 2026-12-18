@@ -33,7 +33,10 @@ final class EntryMenuBuilderTest extends TestCase
         $provider->method('get')->willReturnCallback(static fn (): ItemInterface => $factory->createItem('child'));
         $extension = $this->createMock(WallabagExtension::class);
         $extension->method('generateArticleReportingUrl')->willReturn('mailto:report@example.com');
-        $menu = (new EntryMenuBuilder($factory, $authorization, $settings, $provider, $extension, new EntriesList(new RequestStack())))->createMenu(['entry' => $entry, 'redirect' => '/view/1']);
+        $menu = (new EntryMenuBuilder($factory, $authorization, $settings, $provider, $extension, new EntriesList(new RequestStack())))->createMenu([
+            'entry' => $entry,
+            'redirect' => '/view/1',
+        ]);
 
         foreach (['reload', 'random', 'print'] as $name) {
             $this->assertSame(\in_array($name, $expected, true), null !== $menu->getChild($name), $name);
@@ -64,6 +67,8 @@ final class EntryMenuBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');
 
-        $builder->createMenu(['entry' => new Entry(new User())]);
+        $builder->createMenu([
+            'entry' => new Entry(new User()),
+        ]);
     }
 }

@@ -60,7 +60,11 @@ final class PocketCsvImportTest extends TestCase
         $res = $pocketCsvImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 7, 'queued' => 0], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 7,
+            'queued' => 0,
+        ], $pocketCsvImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -97,7 +101,11 @@ final class PocketCsvImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 6, 'imported' => 1, 'queued' => 0], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 6,
+            'imported' => 1,
+            'queued' => 0,
+        ], $pocketCsvImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -129,7 +137,11 @@ final class PocketCsvImportTest extends TestCase
         $res = $pocketCsvImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 7], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 7,
+        ], $pocketCsvImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -161,7 +173,11 @@ final class PocketCsvImportTest extends TestCase
         $res = $pocketCsvImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 7], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 7,
+        ], $pocketCsvImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('pocket_csv'));
     }

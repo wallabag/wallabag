@@ -71,7 +71,11 @@ final class InstapaperImportTest extends TestCase
         $res = $instapaperImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 4, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 4,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportNewFormat(): void
@@ -119,7 +123,11 @@ final class InstapaperImportTest extends TestCase
         $this->assertTrue($res);
         $this->assertSame([['test_tag', 'politics', 'twitter', 'news'], ['social'], ['react', 'javascript']], $assignedTags);
         $this->assertSame([1700000003, 1700000002, 1700000001, null], $createdAt);
-        $this->assertSame(['skipped' => 0, 'imported' => 4, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 4,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -155,7 +163,11 @@ final class InstapaperImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 3, 'imported' => 1, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 3,
+            'imported' => 1,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -187,7 +199,11 @@ final class InstapaperImportTest extends TestCase
         $res = $instapaperImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 4], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 4,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -219,7 +235,11 @@ final class InstapaperImportTest extends TestCase
         $res = $instapaperImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 4], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 4,
+        ], $instapaperImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('instapaper'));
     }

@@ -14,7 +14,9 @@ class ConfigFixtures extends Fixture implements DependentFixtureInterface
     {
         $user = $this->getReference('dev-user', User::class);
 
-        $config = $manager->getRepository(Config::class)->findOneBy(['user' => $user]);
+        $config = $manager->getRepository(Config::class)->findOneBy([
+            'user' => $user,
+        ]);
 
         if (!$config) {
             $config = new Config($user);

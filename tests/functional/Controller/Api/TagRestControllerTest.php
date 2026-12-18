@@ -113,7 +113,9 @@ class TagRestControllerTest extends WallabagApiTestCase
         if ($useQueryString) {
             $this->client->request('DELETE', '/api/tag/label.json?tag=' . $tag->getLabel());
         } else {
-            $this->client->request('DELETE', '/api/tag/label.json', ['tag' => $tag->getLabel()]);
+            $this->client->request('DELETE', '/api/tag/label.json', [
+                'tag' => $tag->getLabel(),
+            ]);
         }
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
@@ -134,14 +136,18 @@ class TagRestControllerTest extends WallabagApiTestCase
 
     public function testDeleteTagByLabelNotFound(): void
     {
-        $this->client->request('DELETE', '/api/tag/label.json', ['tag' => 'does not exist']);
+        $this->client->request('DELETE', '/api/tag/label.json', [
+            'tag' => 'does not exist',
+        ]);
 
         $this->assertSame(404, $this->client->getResponse()->getStatusCode());
     }
 
     public function testDeleteTagByLabelOtherUser(): void
     {
-        $this->client->request('DELETE', '/api/tag/label.json', ['tag' => $this->otherUserTagLabel]);
+        $this->client->request('DELETE', '/api/tag/label.json', [
+            'tag' => $this->otherUserTagLabel,
+        ]);
 
         $this->assertSame(404, $this->client->getResponse()->getStatusCode());
     }
@@ -176,7 +182,9 @@ class TagRestControllerTest extends WallabagApiTestCase
         if ($useQueryString) {
             $this->client->request('DELETE', '/api/tags/label.json?tags=' . $tag->getLabel() . ',' . $tag2->getLabel());
         } else {
-            $this->client->request('DELETE', '/api/tags/label.json', ['tags' => $tag->getLabel() . ',' . $tag2->getLabel()]);
+            $this->client->request('DELETE', '/api/tags/label.json', [
+                'tags' => $tag->getLabel() . ',' . $tag2->getLabel(),
+            ]);
         }
 
         $this->assertSame(200, $this->client->getResponse()->getStatusCode());
@@ -210,14 +218,18 @@ class TagRestControllerTest extends WallabagApiTestCase
 
     public function testDeleteTagsByLabelNotFound(): void
     {
-        $this->client->request('DELETE', '/api/tags/label.json', ['tags' => 'does not exist']);
+        $this->client->request('DELETE', '/api/tags/label.json', [
+            'tags' => 'does not exist',
+        ]);
 
         $this->assertSame(404, $this->client->getResponse()->getStatusCode());
     }
 
     public function testDeleteTagsByLabelOtherUser(): void
     {
-        $this->client->request('DELETE', '/api/tags/label.json', ['tags' => $this->otherUserTagLabel]);
+        $this->client->request('DELETE', '/api/tags/label.json', [
+            'tags' => $this->otherUserTagLabel,
+        ]);
 
         $this->assertSame(404, $this->client->getResponse()->getStatusCode());
     }

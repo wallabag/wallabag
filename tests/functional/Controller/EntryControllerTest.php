@@ -117,7 +117,9 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertCount(5, $crawler->filter($this->entryDataTestAttribute));
 
         // Good URL
-        $client->request('GET', '/bookmarklet', ['url' => $this->url]);
+        $client->request('GET', '/bookmarklet', [
+            'url' => $this->url,
+        ]);
         $this->assertSame(302, $client->getResponse()->getStatusCode());
         $client->followRedirect();
         $client->request('GET', '/');
@@ -887,7 +889,9 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertSame('/archive/list', $crawler->filter('.left-bar li.border-bottom a')->attr('href'));
         $this->assertCount(1, $crawler->filter('nav a[href="/archive/list"] i:contains("arrow_back")'));
 
-        $client->submit($crawler->filter('form[name=tag]')->form(), ['tag[label]' => 'back-button']);
+        $client->submit($crawler->filter('form[name=tag]')->form(), [
+            'tag[label]' => 'back-button',
+        ]);
         $this->assertSame($viewUrl, $client->getResponse()->headers->get('Location'));
 
         $crawler = $client->request('GET', $viewUrl);
@@ -1869,7 +1873,9 @@ class EntryControllerTest extends WallabagTestCase
         $crawler = $client->request('GET', '/unread/list');
 
         $form = $crawler->filter('form[name=search]')->form();
-        $crawler = $client->submit($form, ['search_entry[term]' => 'QWERTYuiop']);
+        $crawler = $client->submit($form, [
+            'search_entry[term]' => 'QWERTYuiop',
+        ]);
 
         $this->assertCount(1, $crawler->filter($this->entryDataTestAttribute));
         $this->assertStringContainsString('/view/' . $entry->getId(), $crawler->filter($this->entryDataTestAttribute)->html());
@@ -2296,7 +2302,9 @@ class EntryControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
         $user->getConfig()->setDefaultHomepage($defaultHomepage);
         $em->flush();
 

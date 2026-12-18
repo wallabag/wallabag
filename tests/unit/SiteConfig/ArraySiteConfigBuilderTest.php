@@ -10,7 +10,9 @@ final class ArraySiteConfigBuilderTest extends TestCase
 {
     public function testItReturnsSiteConfigThatExists(): void
     {
-        $builder = new ArraySiteConfigBuilder(['example.com' => []]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [],
+        ]);
         $res = $builder->buildForHost('www.example.com');
 
         $this->assertInstanceOf(SiteConfig::class, $res);
@@ -18,7 +20,9 @@ final class ArraySiteConfigBuilderTest extends TestCase
 
     public function testItReturnsFalseOnAHostThatDoesNotExist(): void
     {
-        $builder = new ArraySiteConfigBuilder(['anotherexample.com' => []]);
+        $builder = new ArraySiteConfigBuilder([
+            'anotherexample.com' => [],
+        ]);
         $res = $builder->buildForHost('example.com');
 
         $this->assertfalse($res);

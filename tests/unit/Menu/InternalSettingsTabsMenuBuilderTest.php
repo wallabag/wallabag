@@ -10,7 +10,9 @@ final class InternalSettingsTabsMenuBuilderTest extends TestCase
 {
     public function testAvailableTabs(): void
     {
-        $menu = (new InternalSettingsTabsMenuBuilder(new MenuFactory()))->createMenu(['sortedSections' => ['first', null, 'last']]);
+        $menu = (new InternalSettingsTabsMenuBuilder(new MenuFactory()))->createMenu([
+            'sortedSections' => ['first', null, 'last'],
+        ]);
 
         $this->assertSame(['#set-first', '#set-', '#set-last'], array_values(array_map(static fn ($item): ?string => $item->getUri(), $menu->getChildren())));
     }

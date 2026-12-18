@@ -77,10 +77,18 @@ final class OAuthAuthenticationTest extends WallabagTestCase
 
     public static function rejectedPasswordGrantRequests(): iterable
     {
-        yield 'unknown client' => [['client_id' => '0_unknown_test_client'], ['password'], 'invalid_client'];
-        yield 'invalid client secret' => [['client_secret' => 'wrong-secret'], ['password'], 'invalid_client'];
-        yield 'invalid password' => [['password' => 'wrong-password'], ['password'], 'invalid_grant'];
-        yield 'unknown account' => [['username' => 'unknown-fixture-user'], ['password'], 'invalid_grant'];
+        yield 'unknown client' => [[
+            'client_id' => '0_unknown_test_client',
+        ], ['password'], 'invalid_client'];
+        yield 'invalid client secret' => [[
+            'client_secret' => 'wrong-secret',
+        ], ['password'], 'invalid_client'];
+        yield 'invalid password' => [[
+            'password' => 'wrong-password',
+        ], ['password'], 'invalid_grant'];
+        yield 'unknown account' => [[
+            'username' => 'unknown-fixture-user',
+        ], ['password'], 'invalid_grant'];
         yield 'password grant forbidden for client' => [[], ['refresh_token'], 'unauthorized_client'];
     }
 
@@ -145,7 +153,9 @@ final class OAuthAuthenticationTest extends WallabagTestCase
         $tokens = $this->issuedTokens();
 
         $em = $this->getEntityManager();
-        $token = $em->getRepository(AccessToken::class)->findOneBy(['token' => $tokens['access_token']]);
+        $token = $em->getRepository(AccessToken::class)->findOneBy([
+            'token' => $tokens['access_token'],
+        ]);
         $this->assertInstanceOf(AccessToken::class, $token);
         $token->setExpiresAt(time() - 60);
         $em->flush();
@@ -162,7 +172,9 @@ final class OAuthAuthenticationTest extends WallabagTestCase
         $tokens = $this->issuedTokens();
 
         $em = $this->getEntityManager();
-        $token = $em->getRepository(RefreshToken::class)->findOneBy(['token' => $tokens['refresh_token']]);
+        $token = $em->getRepository(RefreshToken::class)->findOneBy([
+            'token' => $tokens['refresh_token'],
+        ]);
         $this->assertInstanceOf(RefreshToken::class, $token);
         $token->setExpiresAt(time() - 60);
         $em->flush();
@@ -265,8 +277,12 @@ final class OAuthAuthenticationTest extends WallabagTestCase
         $em->flush();
         $em->clear();
 
-        $this->assertNull($em->getRepository(AccessToken::class)->findOneBy(['token' => $tokens['access_token']]));
-        $this->assertNull($em->getRepository(RefreshToken::class)->findOneBy(['token' => $tokens['refresh_token']]));
+        $this->assertNull($em->getRepository(AccessToken::class)->findOneBy([
+            'token' => $tokens['access_token'],
+        ]));
+        $this->assertNull($em->getRepository(RefreshToken::class)->findOneBy([
+            'token' => $tokens['refresh_token'],
+        ]));
         $this->assertNull($em->getRepository(AuthCode::class)->find($authCodeId));
         $this->assertNotNull($em->getRepository(AuthCode::class)->find($retainedAuthCodeId));
 
