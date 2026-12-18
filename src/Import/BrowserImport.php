@@ -175,16 +175,31 @@ abstract class BrowserImport extends AbstractFileImport
 
     /**
      * Parse entries and send them to the queue.
-     * It should just be a simple loop on all item, no call to the database should be done
-     * to speedup queuing.
-     *
-     * Faster parse entries for Producer.
-     * We don't care to make check at this time. They'll be done by the consumer.
+     * Roots and folders are walked in the same order as parseEntry() and only bookmarks
+     * passing validateEntry() are queued, one message per bookmark.
+     * No call to the database should be done to speedup queuing: other checks are done by the consumer.
      */
     protected function parseEntriesForProducer(array $entries): void
     {
         foreach ($entries as $importedEntry) {
             if ((array) $importedEntry !== $importedEntry) {
+                continue;
+            }
+
+            // queue the bookmarks of roots and folders, the consumer would drop the folders themselves
+            if ((!\array_key_exists('guid', $importedEntry) || (!\array_key_exists('id', $importedEntry))) && \is_array(reset($importedEntry))) {
+                $this->parseEntriesForProducer($importedEntry);
+
+                continue;
+            }
+
+            if (\array_key_exists('children', $importedEntry)) {
+                $this->parseEntriesForProducer($importedEntry['children']);
+
+                continue;
+            }
+
+            if (false === $this->validateEntry($importedEntry)) {
                 continue;
             }
 
