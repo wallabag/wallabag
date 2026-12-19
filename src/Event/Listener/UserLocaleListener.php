@@ -2,7 +2,6 @@
 
 namespace Wallabag\Event\Listener;
 
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
 use Wallabag\Entity\User;
 
@@ -16,18 +15,15 @@ use Wallabag\Entity\User;
  */
 readonly class UserLocaleListener
 {
-    public function __construct(
-        private SessionInterface $session,
-    ) {
-    }
-
     public function onInteractiveLogin(InteractiveLoginEvent $event): void
     {
         $user = $event->getAuthenticationToken()->getUser();
         \assert($user instanceof User);
 
-        if (null === $this->session->get('_locale')) {
-            $this->session->set('_locale', $user->getConfig()->getLanguage());
+        $session = $event->getRequest()->getSession();
+
+        if (null === $session->get('_locale')) {
+            $session->set('_locale', $user->getConfig()->getLanguage());
         }
     }
 }

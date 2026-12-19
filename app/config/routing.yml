@@ -34,7 +34,7 @@ fos_js_routing:
     path: /2fa
     methods: GET
     defaults:
-        _controller: "scheb_two_factor.form_controller:form"
+        _controller: "scheb_two_factor.form_controller::form"
 
 2fa_login_check:
     path: /2fa_check

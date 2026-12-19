@@ -151,6 +151,17 @@ class HostnameDenyListWiringTest extends WallabagKernelTestCase
         $this->assertSame(['first article', 'second article'], array_values($bodies));
     }
 
+    public function testWallabagClientFromContainerAcceptsOptions(): void
+    {
+        $transport = $this->mockArticleTransport([new MockResponse('article')]);
+
+        $client = static::getContainer()->get(WallabagClient::class)->withOptions(['timeout' => 4]);
+        $response = $client->request('GET', 'https://93.184.216.34/article');
+
+        $this->assertSame('article', $response->getContent());
+        $this->assertSame(1, $transport->getRequestsCount());
+    }
+
     private function mockArticleTransport(array $responses): MockHttpClient
     {
         $transport = new MockHttpClient($responses);
