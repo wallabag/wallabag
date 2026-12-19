@@ -142,6 +142,45 @@ class PocketCsvControllerTest extends WallabagCoreTestCase
         $this->assertCount(\count($expectedEntries), $matchedEntries, 'Should have 7 entries imported from pocket.csv');
     }
 
+    /**
+     * @group NetworkCalls
+     */
+    public function testImportPocketCsvEntryWithoutDate()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/import/pocket_csv');
+        $form = $crawler->filter('form[name=upload_import_file] > button[type=submit]')->form();
+
+        $file = new UploadedFile(__DIR__ . '/../fixtures/pocket-without-date.csv', 'Bookmarks');
+
+        $data = [
+            'upload_import_file[file]' => $file,
+        ];
+
+        // the database doesn't keep the microseconds
+        $importStart = new \DateTime('-1 second');
+        $client->submit($form, $data);
+        $importEnd = new \DateTime();
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        $entryRepository = $em->getRepository(Entry::class);
+
+        $entryWithoutDate = $entryRepository->findByUrlAndUserId('https://example.org/without-date', $this->getLoggedInUserId());
+        $this->assertInstanceOf(Entry::class, $entryWithoutDate);
+        $this->assertGreaterThanOrEqual($importStart, $entryWithoutDate->getCreatedAt());
+        $this->assertLessThanOrEqual($importEnd, $entryWithoutDate->getCreatedAt());
+
+        $entryWithDate = $entryRepository->findByUrlAndUserId('https://example.org/with-date', $this->getLoggedInUserId());
+        $this->assertInstanceOf(Entry::class, $entryWithDate);
+        $this->assertSame('2013-12-27 17:41:31', $entryWithDate->getCreatedAt()->format('Y-m-d H:i:s'));
+    }
+
     public function testImportWallabagWithEmptyFile()
     {
         $this->logInAs('admin');
