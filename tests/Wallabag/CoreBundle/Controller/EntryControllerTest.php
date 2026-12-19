@@ -811,6 +811,58 @@ class EntryControllerTest extends WallabagCoreTestCase
         $this->assertCount(1, $crawler->filter($this->entryDataTestAttribute));
     }
 
+    /**
+     * @dataProvider readingTimeFilterProvider
+     *
+     * @param list<string> $expectedTitles
+     */
+    public function testFilterOnReadingTimeUsesTheDisplayedValue(int $readingSpeed, string $from, string $to, array $expectedTitles)
+    {
+        $this->logInAs('empty');
+        $client = $this->getTestClient();
+        $em = $this->getEntityManager();
+
+        $user = $em->find(User::class, $this->getLoggedInUserId());
+        $user->getConfig()->setReadingSpeed($readingSpeed);
+
+        // reading time saved for 200 words per minute
+        foreach (range(1, 8) as $readingTime) {
+            $entry = new Entry($user);
+            $entry->setUrl($this->url . $readingTime);
+            $entry->setTitle('reading time ' . $readingTime);
+            $entry->setReadingTime($readingTime);
+            $em->persist($entry);
+        }
+
+        $em->flush();
+
+        $crawler = $client->request('GET', '/all/list?' . http_build_query(['entry_filter' => ['readingTime' => ['left_number' => $from, 'right_number' => $to]]]));
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        preg_match_all('/reading time \d/', $crawler->filter('ol.entries')->text(), $matches);
+        $titles = array_unique($matches[0]);
+        sort($titles);
+        $this->assertSame($expectedTitles, $titles);
+    }
+
+    public function readingTimeFilterProvider(): iterable
+    {
+        // displayed values: 1, 1, 2, 3, 3, 4, 5, 5
+        yield 'fast reader, both values' => [300, '2', '3', ['reading time 3', 'reading time 4', 'reading time 5']];
+        yield 'fast reader, only to' => [300, '', '1', ['reading time 1', 'reading time 2']];
+        yield 'fast reader, only from' => [300, '5', '', ['reading time 7', 'reading time 8']];
+        // displayed values: 2, 4, 6, 8, 10, 12, 14, 16
+        yield 'slow reader, both values' => [100, '5', '7', ['reading time 3']];
+        yield 'slow reader, only from' => [100, '15', '', ['reading time 8']];
+        yield 'default speed' => [200, '2', '3', ['reading time 2', 'reading time 3']];
+        yield 'default speed, decimal from' => [200, '2.1', '', ['reading time 3', 'reading time 4', 'reading time 5', 'reading time 6', 'reading time 7', 'reading time 8']];
+        yield 'default speed, decimal to' => [200, '', '2.9', ['reading time 1', 'reading time 2']];
+        // displayed values: 2, 4, 5, 7, 9, 11, 13, 14 (7 * 200 / 112 = 12.5 is rounded up)
+        yield 'cutoff on a half minute, only from' => [112, '13', '', ['reading time 7', 'reading time 8']];
+        yield 'cutoff on a half minute, only to' => [112, '', '12', ['reading time 1', 'reading time 2', 'reading time 3', 'reading time 4', 'reading time 5', 'reading time 6']];
+    }
+
     public function testFilterOnReadingTimeWithNegativeValue()
     {
         $this->logInAs('admin');

@@ -58,8 +58,11 @@ class EntryFilterType extends AbstractType
                         return;
                     }
 
-                    $min = (int) ($lower * $user->getConfig()->getReadingSpeed() / Utils::DEFAULT_WORDS_PER_MINUTE);
-                    $max = (int) ($upper * $user->getConfig()->getReadingSpeed() / Utils::DEFAULT_WORDS_PER_MINUTE);
+                    // the displayed reading time is a rounded number of minutes, see Entry::getUserReadingTime()
+                    // multiply before dividing, so the cutoff between two displayed values stays exact
+                    $readingSpeed = $user->getConfig()->getReadingSpeed();
+                    $min = null === $lower ? null : (int) ceil((ceil($lower) - 0.5) * $readingSpeed / Utils::DEFAULT_WORDS_PER_MINUTE);
+                    $max = null === $upper ? null : (int) ceil((floor($upper) + 0.5) * $readingSpeed / Utils::DEFAULT_WORDS_PER_MINUTE) - 1;
 
                     if (null === $lower && null !== $upper) {
                         // only lower value is defined: query all entries with reading LOWER THAN this value
