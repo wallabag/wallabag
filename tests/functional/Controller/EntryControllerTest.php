@@ -5,6 +5,7 @@ namespace Wallabag\Tests\Functional\Controller;
 use Craue\ConfigBundle\Util\Config;
 use Doctrine\ORM\EntityManagerInterface;
 use Graby\Graby;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Wallabag\Entity\Annotation;
 use Wallabag\Entity\Config as ConfigEntity;
@@ -625,6 +626,7 @@ class EntryControllerTest extends WallabagTestCase
         $client->submit($crawler->selectButton('entry.view.left_menu.re_fetch_content')->form());
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame(['flashes.entry.notice.entry_reloaded_failed'], $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice'));
 
         // force EntityManager to clear previous entity
         // otherwise, retrieve the same entity will retrieve change from the previous request :0
@@ -634,6 +636,40 @@ class EntryControllerTest extends WallabagTestCase
             ->find($entry->getId());
 
         $this->assertNotSame($client->getContainer()->getParameter('wallabag.fetching_error_message'), $newContent->getContent());
+    }
+
+    public function testReloadShowsOnlyTheReloadedMessage(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl('http://0.0.0.0/reloaded.html');
+        $this->getEntityManager()->persist($entry);
+        $this->getEntityManager()->flush();
+
+        $contentProxy = $this->getMockBuilder(ContentProxy::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['updateEntry'])
+            ->getMock();
+        $contentProxy->method('updateEntry')
+            ->willReturnCallback(static function (Entry $entry): void {
+                $entry->setTitle('Reloaded title');
+                $entry->setContent('<p>Reloaded content.</p>');
+                $entry->setDomainName('0.0.0.0');
+            });
+
+        $crawler = $client->request('GET', '/view/' . $entry->getId());
+        $form = $crawler->selectButton('entry.view.left_menu.re_fetch_content')->form();
+
+        $cookie = $client->getCookieJar()->all();
+        $client = $this->getNewClient();
+        $client->getCookieJar()->set($cookie[0]);
+        $client->getContainer()->set(ContentProxy::class, $contentProxy);
+        $client->submit($form);
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame(['flashes.entry.notice.entry_reloaded'], $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice'));
     }
 
     public function testEdit(): void
