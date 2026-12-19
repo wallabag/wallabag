@@ -772,6 +772,7 @@ class EntryControllerTest extends WallabagTestCase
             ->findOneById($entry->getId());
 
         $this->assertTrue($res->isStarred());
+        $this->assertNotNull($res->getStarredAt());
     }
 
     public function testDelete(): void
@@ -2146,12 +2147,16 @@ class EntryControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
+        // Older bulk actions could leave a date on an unstarred entry.
+        $previousStarredAt = new \DateTime('2020-01-01');
         $entry1 = new Entry($this->getLoggedInUser());
         $entry1->setUrl($this->url);
+        $entry1->setStarredAt($previousStarredAt);
         $this->getEntityManager()->persist($entry1);
 
         $entry2 = new Entry($this->getLoggedInUser());
         $entry2->setUrl($this->url);
+        $entry2->updateStar(true);
         $this->getEntityManager()->persist($entry2);
 
         $entry3 = new Entry($this->getLoggedInUser());
@@ -2210,13 +2215,15 @@ class EntryControllerTest extends WallabagTestCase
             ->find($entry1->getId());
 
         $this->assertTrue($res->isStarred());
+        $this->assertGreaterThan($previousStarredAt, $res->getStarredAt());
 
         $res = $client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
             ->find($entry2->getId());
 
-        $this->assertTrue($res->isStarred());
+        $this->assertFalse($res->isStarred());
+        $this->assertNull($res->getStarredAt());
 
         $crawler = $client->request('GET', '/all/list');
         $token = $crawler->filter('#form_mass_action input[name=token]')->attr('value');
