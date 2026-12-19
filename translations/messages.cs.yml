@@ -54,7 +54,7 @@ entry:
         published_by: Zveřejnil
         published_at: Datum zveřejnění
         created_at: Datum vytvoření
-        annotations_on_the_entry: '{0} Žádná anotace|{1} Jedna anotace|]1,4[ %count% anotace|]4,Inf[ %count% anotací'
+        annotations_on_the_entry: '{0} Žádná anotace|{1} Jedna anotace|[2,4] %count% anotace|]4,Inf[ %count% anotací'
         original_article: původní
         edit_title: Upravit název
     page_titles:
@@ -77,7 +77,7 @@ entry:
         original_article: původní
         reading_time_less_one_minute_short: '&lt; 1 min'
         reading_time_minutes_short: '%readingTime% min'
-        number_of_tags: '{1}a jeden jiný štítek|]1,4[a %count% jiné štítky|]4,Inf[a %count% jiných štítků'
+        number_of_tags: '{1}a jeden jiný štítek|[2,4]a %count% jiné štítky|]4,Inf[a %count% jiných štítků'
         reading_time_less_one_minute: 'odhadovaný čas čtení: &lt; 1 min'
         reading_time_minutes: 'odhadovaný čas čtení: %readingTime% min'
         reading_time: odhadovaný čas čtení
