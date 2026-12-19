@@ -675,7 +675,7 @@ class EntryRepository extends ServiceEntityRepository
             ->where('e.isNotParsed = true');
 
         if (null !== $userId) {
-            $qb->where('e.user = :userid')->setParameter(':userid', $userId);
+            $qb->andWhere('e.user = :userid')->setParameter(':userid', $userId);
         }
 
         return $qb->getQuery()->getArrayResult();
