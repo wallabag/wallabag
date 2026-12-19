@@ -64,7 +64,7 @@ class WallabagClient implements HttpClientInterface
         return $this->httpClient->stream($responses, $timeout);
     }
 
-    public function withOptions(array $options): static
+    public function withOptions(array $options): HttpClientInterface
     {
         $clone = clone $this;
         $clone->httpClient = $this->httpClient->withOptions($options);
