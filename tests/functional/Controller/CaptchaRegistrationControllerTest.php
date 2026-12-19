@@ -10,9 +10,22 @@ use Wallabag\Tests\Functional\WallabagTestCase;
 
 class CaptchaRegistrationControllerTest extends WallabagTestCase
 {
+    private const CAPTCHA_ENV = 'WALLABAG_CAPTCHA_ENABLED';
+
+    private string|false $originalGetenv;
+
+    private ?string $originalEnv;
+
+    private ?string $originalServer;
+
     protected function setUp(): void
     {
-        $this->setCaptchaEnabled(true);
+        $this->originalGetenv = getenv(self::CAPTCHA_ENV);
+        $this->originalEnv = $_ENV[self::CAPTCHA_ENV] ?? null;
+        $this->originalServer = $_SERVER[self::CAPTCHA_ENV] ?? null;
+
+        putenv(self::CAPTCHA_ENV . '=1');
+        $_ENV[self::CAPTCHA_ENV] = $_SERVER[self::CAPTCHA_ENV] = '1';
 
         parent::setUp();
     }
@@ -21,7 +34,19 @@ class CaptchaRegistrationControllerTest extends WallabagTestCase
     {
         parent::tearDown();
 
-        $this->setCaptchaEnabled(false);
+        putenv(false === $this->originalGetenv ? self::CAPTCHA_ENV : self::CAPTCHA_ENV . '=' . $this->originalGetenv);
+
+        if (null === $this->originalEnv) {
+            unset($_ENV[self::CAPTCHA_ENV]);
+        } else {
+            $_ENV[self::CAPTCHA_ENV] = $this->originalEnv;
+        }
+
+        if (null === $this->originalServer) {
+            unset($_SERVER[self::CAPTCHA_ENV]);
+        } else {
+            $_SERVER[self::CAPTCHA_ENV] = $this->originalServer;
+        }
     }
 
     public function testRegistrationAcceptsCaptcha(): void
@@ -133,13 +158,5 @@ class CaptchaRegistrationControllerTest extends WallabagTestCase
             ]);
 
         self::assertNull($user);
-    }
-
-    private function setCaptchaEnabled(bool $enabled): void
-    {
-        $value = $enabled ? '1' : '0';
-
-        putenv('WALLABAG_CAPTCHA_ENABLED=' . $value);
-        $_ENV['WALLABAG_CAPTCHA_ENABLED'] = $_SERVER['WALLABAG_CAPTCHA_ENABLED'] = $value;
     }
 }
