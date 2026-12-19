@@ -463,11 +463,16 @@ class EntriesExport
     private function produceMd(): Response
     {
         $content = '';
+        $separator = '';
         $converter = new HtmlConverter();
         $converter->getConfig()->setOption('strip_tags', true);
 
         foreach ($this->entries as $entry) {
-            $content .= $converter->convert('<h1>' . $entry->getTitle() . '</h1>' . $entry->getContent());
+            // titles can already contain HTML entities, keep them as they are
+            $title = htmlspecialchars((string) $entry->getTitle(), \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8', false);
+
+            $content .= $separator . $converter->convert('<h1>' . $title . '</h1>' . $entry->getContent());
+            $separator = "\n\n";
         }
 
         return new Response(
