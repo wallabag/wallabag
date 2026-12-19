@@ -38,6 +38,8 @@ class WallabagV2Import extends WallabagImport
             'headers' => [
                 'content-type' => $entry['mimetype'],
             ],
+            'authors' => $entry['published_by'] ?? [],
+            'date' => $entry['published_at'] ?? '',
             'is_archived' => (bool) ($entry['is_archived'] || $this->markAsRead),
             'is_starred' => (bool) $entry['is_starred'],
         ] + $entry;
