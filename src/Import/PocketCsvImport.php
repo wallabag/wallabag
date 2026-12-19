@@ -143,7 +143,7 @@ class PocketCsvImport extends AbstractFileImport
 
     protected function setEntryAsRead(array $importedEntry)
     {
-        $importedEntry['is_archived'] = 'archive';
+        $importedEntry['is_archived'] = true;
 
         return $importedEntry;
     }

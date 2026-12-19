@@ -90,7 +90,7 @@ final class PocketCsvImportTest extends TestCase
         $this->em
             ->method('persist')
             ->with($this->callback(static function ($persistedEntry): bool {
-                self::assertTrue((bool) $persistedEntry->isArchived());
+                self::assertTrue($persistedEntry->isArchived());
 
                 return true;
             }));
@@ -179,7 +179,7 @@ final class PocketCsvImportTest extends TestCase
             'queued' => 7,
         ], $pocketCsvImport->getSummary());
 
-        $this->assertNotEmpty($redisMock->lpop('pocket_csv'));
+        $this->assertTrue(json_decode($redisMock->lpop('pocket_csv'), true)['is_archived']);
     }
 
     public function testImportReadsColumnsByHeader(): void
