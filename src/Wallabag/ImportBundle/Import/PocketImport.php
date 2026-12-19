@@ -227,7 +227,7 @@ class PocketImport extends AbstractImport
             $entry->setCreatedAt((new \DateTime())->setTimestamp($importedEntry['time_added']));
         }
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;

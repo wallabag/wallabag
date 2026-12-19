@@ -140,7 +140,7 @@ abstract class BrowserImport extends AbstractImport
             $entry->setCreatedAt($dt->setTimestamp($data['created_at']));
         }
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;
@@ -170,7 +170,7 @@ abstract class BrowserImport extends AbstractImport
 
             // flush every 20 entries
             if (0 === ($i % 20)) {
-                $this->em->flush();
+                $this->flushImportedEntries();
 
                 foreach ($entryToBeFlushed as $entry) {
                     $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
@@ -181,7 +181,7 @@ abstract class BrowserImport extends AbstractImport
             ++$i;
         }
 
-        $this->em->flush();
+        $this->flushImportedEntries();
 
         if (!empty($entryToBeFlushed)) {
             foreach ($entryToBeFlushed as $entry) {
