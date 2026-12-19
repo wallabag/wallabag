@@ -80,7 +80,6 @@ class FeedPublicationDateTest extends WallabagKernelTestCase
         self::assertArrayNotHasKey('published_at', json_decode($messages[1], true, flags: \JSON_THROW_ON_ERROR));
 
         $consumer = $container->get('wallabag.consumer.' . $transport . '.feeds');
-        \assert(null !== $consumer);
         $consume = 'amqp' === $transport
             ? static fn (string $message) => $consumer->execute(new AMQPMessage($message))
             : static fn (string $message) => $consumer->manage($message);

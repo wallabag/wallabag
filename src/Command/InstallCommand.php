@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use FOS\UserBundle\Event\UserEvent;
 use FOS\UserBundle\FOSUserEvents;
 use FOS\UserBundle\Model\UserManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -25,12 +26,9 @@ use Wallabag\Entity\IgnoreOriginInstanceRule;
 use Wallabag\Entity\InternalSetting;
 use Wallabag\Entity\User;
 
+#[AsCommand(name: 'wallabag:install', description: 'wallabag installer.')]
 class InstallCommand extends Command
 {
-    protected static $defaultName = 'wallabag:install';
-
-    protected static $defaultDescription = 'wallabag installer.';
-
     private InputInterface $defaultInput;
 
     private SymfonyStyle $io;

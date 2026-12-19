@@ -28,22 +28,21 @@ security:
 
         api:
             pattern: /api/.*
-            fos_oauth: true
+            custom_authenticators:
+                - Wallabag\Security\OAuthAuthenticator
+            entry_point: fos_oauth_server.security.entry_point
             stateless: true
-            anonymous: true
             provider: fos_userbundle
 
         login_firewall:
             pattern: ^/login$
-            anonymous:  ~
 
         main:
             pattern: ^/
             form_login:
                 provider: fos_userbundle
-                csrf_token_generator: security.csrf.token_manager
+                enable_csrf: true
 
-            anonymous: true
             remember_me:
                 name: "%env(WALLABAG_REMEMBER_ME_COOKIE_NAME)%"
                 secret: "%env(not_empty:APP_SECRET)%"
@@ -61,21 +60,21 @@ security:
                 check_path: 2fa_login_check
 
     access_control:
-        - { path: ^/api/(doc|version|info|user), roles: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/login, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/api/(doc|version|info|user), roles: PUBLIC_ACCESS }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
         # force role for logout otherwise when 2fa enable, you won't be able to logout
         # https://github.com/scheb/two-factor-bundle/issues/168#issuecomment-430822478
-        - { path: ^/logout, roles: [IS_AUTHENTICATED_ANONYMOUSLY, IS_AUTHENTICATED_2FA_IN_PROGRESS] }
-        - { path: ^/_captcha, roles: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/register, role: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/resetting, role: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: /(unread|starred|archive|annotated|all).xml$, roles: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/locale, role: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: /tags/(.*).xml$, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/logout, roles: [PUBLIC_ACCESS, IS_AUTHENTICATED_2FA_IN_PROGRESS] }
+        - { path: ^/_captcha, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+        - { path: ^/resetting, roles: PUBLIC_ACCESS }
+        - { path: /(unread|starred|archive|annotated|all).xml$, roles: PUBLIC_ACCESS }
+        - { path: ^/locale, roles: PUBLIC_ACCESS }
+        - { path: /tags/(.*).xml$, roles: PUBLIC_ACCESS }
         - { path: ^/feed, roles: PUBLIC_ACCESS }
         - { path: ^/opds, roles: PUBLIC_ACCESS }
-        - { path: /(unread|starred|archive|annotated).xml$, roles: IS_AUTHENTICATED_ANONYMOUSLY } # For backwards compatibility
-        - { path: ^/share, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: /(unread|starred|archive|annotated).xml$, roles: PUBLIC_ACCESS } # For backwards compatibility
+        - { path: ^/share, roles: PUBLIC_ACCESS }
         - { path: ^/settings, roles: ROLE_SUPER_ADMIN }
-        - { path: ^/2fa, role: IS_AUTHENTICATED_2FA_IN_PROGRESS }
+        - { path: ^/2fa, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         - { path: ^/, roles: ROLE_USER }

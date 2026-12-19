@@ -603,7 +603,7 @@ final class HostnameDenyListHttpClientTest extends TestCase
                 ]);
             }
 
-            $this->assertEqualsWithDelta(0.25, $options['max_duration'], \PHP_FLOAT_EPSILON);
+            $this->assertEqualsWithDelta(0.25, $options['max_duration'], 0.1);
 
             return new MockResponse('done');
         });

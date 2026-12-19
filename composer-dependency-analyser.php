@@ -61,7 +61,6 @@ $config
         'symfony/debug-bundle',
         'symfony/maker-bundle',
         'symfony/web-profiler-bundle',
-        'symfony/web-server-bundle',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnPackages([
         'gedmo/doctrine-extensions',
