@@ -129,6 +129,13 @@ class DownloadImages
             return false;
         }
 
+        // Updating an entry can pass its previously downloaded images back to us.
+        $urlPrefix = $this->wallabagUrl . '/assets/images/' . $relativePath . '/';
+
+        if (null !== InstanceImageLocator::locateInFolder($absolutePath, $urlPrefix, $folderPath)) {
+            return $absolutePath;
+        }
+
         try {
             $res = $this->client->request(Request::METHOD_GET, $absolutePath);
             $ext = $this->getExtensionFromResponse($res, $imagePath);
@@ -146,7 +153,7 @@ class DownloadImages
 
         $hashImage = hash('crc32', $absolutePath);
         $localPath = $folderPath . '/' . $hashImage . '.' . $ext;
-        $urlPath = $this->wallabagUrl . '/assets/images/' . $relativePath . '/' . $hashImage . '.' . $ext;
+        $urlPath = $urlPrefix . $hashImage . '.' . $ext;
 
         // custom case for SVG (because GD doesn't support SVG)
         if ('svg' === $ext) {

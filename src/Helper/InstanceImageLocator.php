@@ -25,8 +25,14 @@ class InstanceImageLocator
             return null;
         }
 
-        $prefix = rtrim($this->wallabagUrl, '/') . '/assets/images/';
+        return self::locateInFolder($url, rtrim($this->wallabagUrl, '/') . '/assets/images/', $this->projectDir . '/web/assets/images');
+    }
 
+    /**
+     * @return array{path: string, extension: string, mimetype: string}|null
+     */
+    public static function locateInFolder(string $url, string $prefix, string $folder): ?array
+    {
         if (!str_starts_with($url, $prefix)) {
             return null;
         }
@@ -37,7 +43,7 @@ class InstanceImageLocator
             return null;
         }
 
-        $folder = realpath($this->projectDir . '/web/assets/images');
+        $folder = realpath($folder);
 
         if (false === $folder) {
             return null;
