@@ -119,8 +119,22 @@ abstract class WallabagImport extends AbstractImport
         $entry->setUrl($data['url']);
         $entry->setTitle($data['title']);
 
+        if ($this->isHttpUrl($data['origin_url'] ?? null)) {
+            $entry->setOriginUrl($data['origin_url']);
+        }
+
         // update entry with content (in case fetching failed, the given entry will be return)
         $this->fetchContent($entry, $data['url'], $data);
+
+        // fetchContent() doesn't save them when the content can't be refreshed
+        if (!empty($data['authors']) && \is_array($data['authors'])) {
+            $entry->setPublishedBy($data['authors']);
+        }
+
+        $publishedAt = $this->createDate($data['date'] ?? null);
+        if (null !== $publishedAt) {
+            $entry->setPublishedAt($publishedAt);
+        }
 
         if (\array_key_exists('tags', $data)) {
             $this->tagsAssigner->assignTagsToEntry(
@@ -135,7 +149,18 @@ abstract class WallabagImport extends AbstractImport
         }
 
         $entry->updateArchived($data['is_archived']);
-        $entry->setStarred($data['is_starred']);
+        $entry->updateStar($data['is_starred']);
+
+        // without a valid date, keep the date of the import
+        $archivedAt = $this->createDate($data['archived_at'] ?? null);
+        if ($entry->isArchived() && null !== $archivedAt) {
+            $entry->setArchivedAt($archivedAt);
+        }
+
+        $starredAt = $this->createDate($data['starred_at'] ?? null);
+        if ($entry->isStarred() && null !== $starredAt) {
+            $entry->setStarredAt($starredAt);
+        }
 
         if (!empty($data['created_at'])) {
             $entry->setCreatedAt(new \DateTime($data['created_at']));
@@ -155,4 +180,36 @@ abstract class WallabagImport extends AbstractImport
      * @return array
      */
     abstract protected function prepareEntry($entry = []);
+
+    /**
+     * The origin url is displayed as a link, so only keep http and https urls.
+     */
+    private function isHttpUrl($url): bool
+    {
+        if (!\is_string($url)) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+
+        return isset($parts['scheme'], $parts['host']) && \in_array(strtolower($parts['scheme']), ['http', 'https'], true);
+    }
+
+    /**
+     * @return \DateTime|null null when the date is missing or invalid
+     */
+    private function createDate($date): ?\DateTime
+    {
+        if (empty($date) || !\is_string($date)) {
+            return null;
+        }
+
+        try {
+            return new \DateTime($date);
+        } catch (\Exception $e) {
+            $this->logger->warning('Invalid date in the imported entry.', ['date' => $date]);
+
+            return null;
+        }
+    }
 }
