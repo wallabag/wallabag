@@ -24,7 +24,11 @@ class FirefoxController extends BrowserController
         parent::__construct($allowMimetypes, $resourceDir);
     }
 
-    #[Route(path: '/import/firefox', name: 'import_firefox', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/firefox',
+        name: 'import_firefox',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

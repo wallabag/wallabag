@@ -24,7 +24,11 @@ class ElcuratorController extends WallabagController
         parent::__construct($allowMimetypes, $resourceDir);
     }
 
-    #[Route(path: '/import/elcurator', name: 'import_elcurator', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/elcurator',
+        name: 'import_elcurator',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

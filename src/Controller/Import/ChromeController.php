@@ -24,7 +24,11 @@ class ChromeController extends BrowserController
         parent::__construct($allowMimetypes, $resourceDir);
     }
 
-    #[Route(path: '/import/chrome', name: 'import_chrome', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/chrome',
+        name: 'import_chrome',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

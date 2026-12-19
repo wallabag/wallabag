@@ -20,7 +20,11 @@ class ImportController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/import/', name: 'import', methods: ['GET'])]
+    #[Route(
+        path: '/import/',
+        name: 'import',
+        methods: ['GET'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function importAction(ImportChain $importChain)
     {

@@ -34,7 +34,11 @@ class SiteCredentialController extends AbstractController
     /**
      * Lists all User entities.
      */
-    #[Route(path: '/site-credentials', name: 'site_credentials_index', methods: ['GET'])]
+    #[Route(
+        path: '/site-credentials',
+        name: 'site_credentials_index',
+        methods: ['GET'],
+    )]
     #[IsGranted('LIST_SITE_CREDENTIALS')]
     public function indexAction(SiteCredentialRepository $repository)
     {
@@ -52,7 +56,11 @@ class SiteCredentialController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/site-credentials/new', name: 'site_credentials_new', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/site-credentials/new',
+        name: 'site_credentials_new',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('CREATE_SITE_CREDENTIALS')]
     public function newAction(Request $request)
     {
@@ -91,8 +99,15 @@ class SiteCredentialController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/site-credentials/{id}/edit', name: 'site_credentials_edit', methods: ['GET', 'POST'])]
-    #[IsGranted('EDIT', subject: 'siteCredential')]
+    #[Route(
+        path: '/site-credentials/{id}/edit',
+        name: 'site_credentials_edit',
+        methods: ['GET', 'POST'],
+    )]
+    #[IsGranted(
+        'EDIT',
+        subject: 'siteCredential',
+    )]
     public function editAction(Request $request, SiteCredential $siteCredential)
     {
         $this->isSiteCredentialsEnabled();
@@ -130,8 +145,15 @@ class SiteCredentialController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/site-credentials/{id}', name: 'site_credentials_delete', methods: ['DELETE'])]
-    #[IsGranted('DELETE', subject: 'siteCredential')]
+    #[Route(
+        path: '/site-credentials/{id}',
+        name: 'site_credentials_delete',
+        methods: ['DELETE'],
+    )]
+    #[IsGranted(
+        'DELETE',
+        subject: 'siteCredential',
+    )]
     public function deleteAction(Request $request, SiteCredential $siteCredential)
     {
         $this->isSiteCredentialsEnabled();

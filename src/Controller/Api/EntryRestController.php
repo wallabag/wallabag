@@ -87,7 +87,12 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/exists.{_format}', name: 'api_get_entries_exists', methods: ['GET'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/entries/exists.{_format}',
+        name: 'api_get_entries_exists',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function getEntriesExistsAction(Request $request, EntryRepository $entryRepository)
     {
@@ -316,7 +321,12 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries.{_format}', name: 'api_get_entries', methods: ['GET'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/entries.{_format}',
+        name: 'api_get_entries',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function getEntriesAction(Request $request, EntryRepository $entryRepository)
     {
@@ -422,8 +432,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/{entry}.{_format}', name: 'api_get_entry', methods: ['GET'], defaults: ['_format' => 'json'])]
-    #[IsGranted('VIEW', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}.{_format}',
+        name: 'api_get_entry',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'VIEW',
+        subject: 'entry',
+    )]
     public function getEntryAction(Request $request, Entry $entry)
     {
         $detail = strtolower($request->query->get('detail', 'full'));
@@ -474,8 +492,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return Response
      */
-    #[Route(path: '/api/entries/{entry}/export.{_format}', name: 'api_get_entry_export', methods: ['GET'], defaults: ['_format' => 'json'])]
-    #[IsGranted('VIEW', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}/export.{_format}',
+        name: 'api_get_entry_export',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'VIEW',
+        subject: 'entry',
+    )]
     public function getEntryExportAction(Entry $entry, Request $request, EntriesExport $entriesExport)
     {
         return $entriesExport
@@ -510,7 +536,12 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/list.{_format}', name: 'api_delete_entries_list', methods: ['DELETE'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/entries/list.{_format}',
+        name: 'api_delete_entries_list',
+        methods: ['DELETE'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('DELETE_ENTRIES')]
     public function deleteEntriesListAction(Request $request, EntryRepository $entryRepository, EventDispatcherInterface $eventDispatcher)
     {
@@ -586,7 +617,12 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/lists.{_format}', name: 'api_post_entries_list', methods: ['POST'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/entries/lists.{_format}',
+        name: 'api_post_entries_list',
+        methods: ['POST'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('CREATE_ENTRIES')]
     public function postEntriesListAction(Request $request, EntryRepository $entryRepository, EventDispatcherInterface $eventDispatcher, ContentProxy $contentProxy)
     {
@@ -780,7 +816,12 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries.{_format}', name: 'api_post_entries', methods: ['POST'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/entries.{_format}',
+        name: 'api_post_entries',
+        methods: ['POST'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('CREATE_ENTRIES')]
     public function postEntriesAction(
         Request $request,
@@ -953,8 +994,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/{entry}.{_format}', name: 'api_patch_entries', methods: ['PATCH'], defaults: ['_format' => 'json'])]
-    #[IsGranted('EDIT', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}.{_format}',
+        name: 'api_patch_entries',
+        methods: ['PATCH'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'EDIT',
+        subject: 'entry',
+    )]
     public function patchEntriesAction(Entry $entry, Request $request, ContentProxy $contentProxy, LoggerInterface $logger, TagsAssigner $tagsAssigner, EventDispatcherInterface $eventDispatcher)
     {
         $data = $this->retrieveValueFromRequest($request);
@@ -1024,8 +1073,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/{entry}/reload.{_format}', name: 'api_patch_entries_reload', methods: ['PATCH'], defaults: ['_format' => 'json'])]
-    #[IsGranted('RELOAD', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}/reload.{_format}',
+        name: 'api_patch_entries_reload',
+        methods: ['PATCH'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'RELOAD',
+        subject: 'entry',
+    )]
     public function patchEntriesReloadAction(Entry $entry, ContentProxy $contentProxy, LoggerInterface $logger, EventDispatcherInterface $eventDispatcher)
     {
         try {
@@ -1078,8 +1135,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/{entry}.{_format}', name: 'api_delete_entries', methods: ['DELETE'], defaults: ['_format' => 'json'])]
-    #[IsGranted('DELETE', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}.{_format}',
+        name: 'api_delete_entries',
+        methods: ['DELETE'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'DELETE',
+        subject: 'entry',
+    )]
     public function deleteEntriesAction(Entry $entry, Request $request, EventDispatcherInterface $eventDispatcher)
     {
         $expect = $request->query->get('expect', 'entry');
@@ -1131,8 +1196,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/{entry}/tags.{_format}', name: 'api_get_entries_tags', methods: ['GET'], defaults: ['_format' => 'json'])]
-    #[IsGranted('LIST_TAGS', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}/tags.{_format}',
+        name: 'api_get_entries_tags',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'LIST_TAGS',
+        subject: 'entry',
+    )]
     public function getEntriesTagsAction(Entry $entry)
     {
         return $this->sendResponse($entry->getTags());
@@ -1172,8 +1245,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/{entry}/tags.{_format}', name: 'api_post_entries_tags', methods: ['POST'], defaults: ['_format' => 'json'])]
-    #[IsGranted('TAG', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}/tags.{_format}',
+        name: 'api_post_entries_tags',
+        methods: ['POST'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'TAG',
+        subject: 'entry',
+    )]
     public function postEntriesTagsAction(Request $request, Entry $entry, TagsAssigner $tagsAssigner)
     {
         $tags = $request->request->get('tags', '');
@@ -1222,8 +1303,16 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/{entry}/tags/{tag}.{_format}', name: 'api_delete_entries_tags', methods: ['DELETE'], defaults: ['_format' => 'json'])]
-    #[IsGranted('UNTAG', subject: 'entry')]
+    #[Route(
+        path: '/api/entries/{entry}/tags/{tag}.{_format}',
+        name: 'api_delete_entries_tags',
+        methods: ['DELETE'],
+        defaults: ['_format' => 'json'],
+    )]
+    #[IsGranted(
+        'UNTAG',
+        subject: 'entry',
+    )]
     public function deleteEntriesTagsAction(Entry $entry, Tag $tag)
     {
         $entry->removeTag($tag);
@@ -1255,7 +1344,12 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/tags/list.{_format}', name: 'api_delete_entries_tags_list', methods: ['DELETE'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/entries/tags/list.{_format}',
+        name: 'api_delete_entries_tags_list',
+        methods: ['DELETE'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('DELETE_TAGS')]
     public function deleteEntriesTagsListAction(Request $request, TagRepository $tagRepository, EntryRepository $entryRepository)
     {
@@ -1321,7 +1415,12 @@ class EntryRestController extends WallabagRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/entries/tags/lists.{_format}', name: 'api_post_entries_tags_list', methods: ['POST'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/entries/tags/lists.{_format}',
+        name: 'api_post_entries_tags_list',
+        methods: ['POST'],
+        defaults: ['_format' => 'json'],
+    )]
     #[IsGranted('CREATE_TAGS')]
     public function postEntriesTagsListAction(Request $request, EntryRepository $entryRepository, TagsAssigner $tagsAssigner)
     {

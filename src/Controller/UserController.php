@@ -39,7 +39,11 @@ class UserController extends AbstractController
     /**
      * Creates a new User entity.
      */
-    #[Route(path: '/users/new', name: 'user_new', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/users/new',
+        name: 'user_new',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('CREATE_USERS')]
     public function newAction(Request $request, UserManagerInterface $userManager, EventDispatcherInterface $eventDispatcher)
     {
@@ -81,8 +85,15 @@ class UserController extends AbstractController
     /**
      * Displays a form to edit an existing User entity.
      */
-    #[Route(path: '/users/{id}/edit', name: 'user_edit', methods: ['GET', 'POST'])]
-    #[IsGranted('EDIT', subject: 'user')]
+    #[Route(
+        path: '/users/{id}/edit',
+        name: 'user_edit',
+        methods: ['GET', 'POST'],
+    )]
+    #[IsGranted(
+        'EDIT',
+        subject: 'user',
+    )]
     public function editAction(Request $request, User $user, UserManagerInterface $userManager, GoogleAuthenticatorInterface $googleAuthenticator)
     {
         $deleteForm = $this->createDeleteForm($user);
@@ -127,8 +138,15 @@ class UserController extends AbstractController
     /**
      * Deletes a User entity.
      */
-    #[Route(path: '/users/{id}', name: 'user_delete', methods: ['DELETE'])]
-    #[IsGranted('DELETE', subject: 'user')]
+    #[Route(
+        path: '/users/{id}',
+        name: 'user_delete',
+        methods: ['DELETE'],
+    )]
+    #[IsGranted(
+        'DELETE',
+        subject: 'user',
+    )]
     public function deleteAction(Request $request, User $user)
     {
         $form = $this->createDeleteForm($user);
@@ -154,7 +172,12 @@ class UserController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/users/list/{page}', name: 'user_index', methods: ['GET'], defaults: ['page' => 1])]
+    #[Route(
+        path: '/users/list/{page}',
+        name: 'user_index',
+        methods: ['GET'],
+        defaults: ['page' => 1],
+    )]
     #[IsGranted('LIST_USERS')] // Default parameter for page is hardcoded (in duplication of the defaults from the Route)
     public function searchFormAction(Request $request, UserRepository $userRepository, $page = 1)
     {

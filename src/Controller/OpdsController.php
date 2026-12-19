@@ -43,7 +43,12 @@ class OpdsController extends AbstractController
     /**
      * Root OPDS navigation feed: links to each shelf plus the digest acquisition.
      */
-    #[Route(path: '/opds/{username}/{token}', name: 'opds_root', methods: ['GET'], defaults: ['_format' => 'xml'])]
+    #[Route(
+        path: '/opds/{username}/{token}',
+        name: 'opds_root',
+        methods: ['GET'],
+        defaults: ['_format' => 'xml'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function rootAction(User $user)
@@ -82,7 +87,13 @@ class OpdsController extends AbstractController
     /**
      * Acquisition feed for a shelf (unread/starred/archive/all), paginated.
      */
-    #[Route(path: '/opds/{username}/{token}/{type}/{page}', name: 'opds_shelf', methods: ['GET'], requirements: ['type' => 'unread|starred|archive|all', 'page' => '\d+'], defaults: ['page' => 1, '_format' => 'xml'])]
+    #[Route(
+        path: '/opds/{username}/{token}/{type}/{page}',
+        name: 'opds_shelf',
+        methods: ['GET'],
+        requirements: ['type' => 'unread|starred|archive|all', 'page' => '\d+'],
+        defaults: ['page' => 1, '_format' => 'xml'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function shelfAction(User $user, string $type, int $page)
@@ -128,7 +139,11 @@ class OpdsController extends AbstractController
     /**
      * Digest: the N most recent unread entries bundled into a single EPUB.
      */
-    #[Route(path: '/opds/{username}/{token}/digest.epub', name: 'opds_digest', methods: ['GET'])]
+    #[Route(
+        path: '/opds/{username}/{token}/digest.epub',
+        name: 'opds_digest',
+        methods: ['GET'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function digestAction(Request $request, User $user)
@@ -160,7 +175,12 @@ class OpdsController extends AbstractController
      * The EXPORT voter does NOT run under PUBLIC_ACCESS, so ownership is enforced
      * here explicitly — return 404 (not 403) on mismatch to avoid leaking existence.
      */
-    #[Route(path: '/opds/{username}/{token}/entries/{id}.epub', name: 'opds_entry_export', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[Route(
+        path: '/opds/{username}/{token}/entries/{id}.epub',
+        name: 'opds_entry_export',
+        methods: ['GET'],
+        requirements: ['id' => '\d+'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function entryExportAction(User $user, int $id)

@@ -58,7 +58,11 @@ class ConfigController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/config', name: 'config', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/config',
+        name: 'config',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function indexAction(Request $request, Config $craueConfig, TaggingRuleRepository $taggingRuleRepository, IgnoreOriginUserRuleRepository $ignoreOriginUserRuleRepository, UserRepository $userRepository, ValidatorInterface $validator, MailImportSettings $mailImportSettings)
     {
@@ -289,7 +293,11 @@ class ConfigController extends AbstractController
     /**
      * Disable 2FA using email.
      */
-    #[Route(path: '/config/otp/email/disable', name: 'disable_otp_email', methods: ['POST'])]
+    #[Route(
+        path: '/config/otp/email/disable',
+        name: 'disable_otp_email',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function disableOtpEmailAction(Request $request)
     {
@@ -314,7 +322,11 @@ class ConfigController extends AbstractController
     /**
      * Enable 2FA using email.
      */
-    #[Route(path: '/config/otp/email', name: 'config_otp_email', methods: ['POST'])]
+    #[Route(
+        path: '/config/otp/email',
+        name: 'config_otp_email',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function otpEmailAction(Request $request)
     {
@@ -342,7 +354,11 @@ class ConfigController extends AbstractController
     /**
      * Disable 2FA using OTP app.
      */
-    #[Route(path: '/config/otp/app/disable', name: 'disable_otp_app', methods: ['POST'])]
+    #[Route(
+        path: '/config/otp/app/disable',
+        name: 'disable_otp_app',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function disableOtpAppAction(Request $request)
     {
@@ -370,7 +386,11 @@ class ConfigController extends AbstractController
     /**
      * Enable 2FA using OTP app, user will need to confirm the generated code from the app.
      */
-    #[Route(path: '/config/otp/app', name: 'config_otp_app', methods: ['POST'])]
+    #[Route(
+        path: '/config/otp/app',
+        name: 'config_otp_app',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function otpAppAction(Request $request, GoogleAuthenticatorInterface $googleAuthenticator)
     {
@@ -424,7 +444,11 @@ class ConfigController extends AbstractController
     /**
      * Validate OTP code.
      */
-    #[Route(path: '/config/otp/app/check', name: 'config_otp_app_check', methods: ['POST'])]
+    #[Route(
+        path: '/config/otp/app/check',
+        name: 'config_otp_app_check',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function otpAppCheckAction(Request $request, GoogleAuthenticatorInterface $googleAuthenticator)
     {
@@ -468,7 +492,11 @@ class ConfigController extends AbstractController
     /**
      * @return RedirectResponse|JsonResponse
      */
-    #[Route(path: '/generate-token', name: 'generate_token', methods: ['POST'])]
+    #[Route(
+        path: '/generate-token',
+        name: 'generate_token',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function generateTokenAction(Request $request)
     {
@@ -493,7 +521,11 @@ class ConfigController extends AbstractController
     /**
      * @return RedirectResponse|JsonResponse
      */
-    #[Route(path: '/revoke-token', name: 'revoke_token', methods: ['POST'])]
+    #[Route(
+        path: '/revoke-token',
+        name: 'revoke_token',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function revokeTokenAction(Request $request)
     {
@@ -515,7 +547,11 @@ class ConfigController extends AbstractController
         return $this->redirect($this->generateUrl('config') . '#set2');
     }
 
-    #[Route(path: '/generate-mail-import-token', name: 'generate_mail_import_token', methods: ['POST'])]
+    #[Route(
+        path: '/generate-mail-import-token',
+        name: 'generate_mail_import_token',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function generateMailImportTokenAction(Request $request, MailImportSettings $mailImportSettings): RedirectResponse
     {
@@ -541,7 +577,11 @@ class ConfigController extends AbstractController
         return $this->redirect($this->generateUrl('config') . '#set8');
     }
 
-    #[Route(path: '/revoke-mail-import-token', name: 'revoke_mail_import_token', methods: ['POST'])]
+    #[Route(
+        path: '/revoke-mail-import-token',
+        name: 'revoke_mail_import_token',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function revokeMailImportTokenAction(Request $request): RedirectResponse
     {
@@ -568,8 +608,16 @@ class ConfigController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/tagging-rule/delete/{taggingRule}', name: 'delete_tagging_rule', methods: ['POST'], requirements: ['taggingRule' => '\d+'])]
-    #[IsGranted('DELETE', subject: 'taggingRule')]
+    #[Route(
+        path: '/tagging-rule/delete/{taggingRule}',
+        name: 'delete_tagging_rule',
+        methods: ['POST'],
+        requirements: ['taggingRule' => '\d+'],
+    )]
+    #[IsGranted(
+        'DELETE',
+        subject: 'taggingRule',
+    )]
     public function deleteTaggingRuleAction(Request $request, TaggingRule $taggingRule)
     {
         if (!$this->isCsrfTokenValid('delete-tagging-rule', $request->request->get('token'))) {
@@ -592,8 +640,16 @@ class ConfigController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/tagging-rule/edit/{taggingRule}', name: 'edit_tagging_rule', methods: ['GET'], requirements: ['taggingRule' => '\d+'])]
-    #[IsGranted('EDIT', subject: 'taggingRule')]
+    #[Route(
+        path: '/tagging-rule/edit/{taggingRule}',
+        name: 'edit_tagging_rule',
+        methods: ['GET'],
+        requirements: ['taggingRule' => '\d+'],
+    )]
+    #[IsGranted(
+        'EDIT',
+        subject: 'taggingRule',
+    )]
     public function editTaggingRuleAction(TaggingRule $taggingRule)
     {
         return $this->redirect($this->generateUrl('config') . '?tagging-rule=' . $taggingRule->getId() . '#set5');
@@ -604,8 +660,16 @@ class ConfigController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/ignore-origin-user-rule/delete/{ignoreOriginUserRule}', name: 'delete_ignore_origin_rule', methods: ['POST'], requirements: ['ignoreOriginUserRule' => '\d+'])]
-    #[IsGranted('DELETE', subject: 'ignoreOriginUserRule')]
+    #[Route(
+        path: '/ignore-origin-user-rule/delete/{ignoreOriginUserRule}',
+        name: 'delete_ignore_origin_rule',
+        methods: ['POST'],
+        requirements: ['ignoreOriginUserRule' => '\d+'],
+    )]
+    #[IsGranted(
+        'DELETE',
+        subject: 'ignoreOriginUserRule',
+    )]
     public function deleteIgnoreOriginRuleAction(Request $request, IgnoreOriginUserRule $ignoreOriginUserRule)
     {
         if (!$this->isCsrfTokenValid('delete-ignore-origin-rule', $request->request->get('token'))) {
@@ -628,8 +692,16 @@ class ConfigController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/ignore-origin-user-rule/edit/{ignoreOriginUserRule}', name: 'edit_ignore_origin_rule', methods: ['GET'], requirements: ['ignoreOriginUserRule' => '\d+'])]
-    #[IsGranted('EDIT', subject: 'ignoreOriginUserRule')]
+    #[Route(
+        path: '/ignore-origin-user-rule/edit/{ignoreOriginUserRule}',
+        name: 'edit_ignore_origin_rule',
+        methods: ['GET'],
+        requirements: ['ignoreOriginUserRule' => '\d+'],
+    )]
+    #[IsGranted(
+        'EDIT',
+        subject: 'ignoreOriginUserRule',
+    )]
     public function editIgnoreOriginRuleAction(IgnoreOriginUserRule $ignoreOriginUserRule)
     {
         return $this->redirect($this->generateUrl('config') . '?ignore-origin-user-rule=' . $ignoreOriginUserRule->getId() . '#set6');
@@ -640,7 +712,12 @@ class ConfigController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/reset/{type}', name: 'config_reset', methods: ['POST'], requirements: ['id' => 'annotations|tags|entries|tagging_rules'])]
+    #[Route(
+        path: '/reset/{type}',
+        name: 'config_reset',
+        methods: ['POST'],
+        requirements: ['id' => 'annotations|tags|entries|tagging_rules'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function resetAction(Request $request, string $type, AnnotationRepository $annotationRepository, EntryRepository $entryRepository, TaggingRuleRepository $taggingRuleRepository)
     {
@@ -696,7 +773,11 @@ class ConfigController extends AbstractController
      * @throws AccessDeniedHttpException
      * @return RedirectResponse
      */
-    #[Route(path: '/account/delete', name: 'delete_account', methods: ['POST'])]
+    #[Route(
+        path: '/account/delete',
+        name: 'delete_account',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function deleteAccountAction(Request $request, UserRepository $userRepository, TokenStorageInterface $tokenStorage)
     {
@@ -726,7 +807,11 @@ class ConfigController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/config/view-mode', name: 'switch_view_mode', methods: ['POST'])]
+    #[Route(
+        path: '/config/view-mode',
+        name: 'switch_view_mode',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function changeViewModeAction(Request $request)
     {
@@ -752,7 +837,11 @@ class ConfigController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/locale/{language}', name: 'changeLocale', methods: ['POST'])]
+    #[Route(
+        path: '/locale/{language}',
+        name: 'changeLocale',
+        methods: ['POST'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     public function setLocaleAction(Request $request, ValidatorInterface $validator, $language = null)
     {
@@ -776,7 +865,11 @@ class ConfigController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/tagging-rule/export', name: 'export_tagging_rule', methods: ['GET'])]
+    #[Route(
+        path: '/tagging-rule/export',
+        name: 'export_tagging_rule',
+        methods: ['GET'],
+    )]
     #[IsGranted('EDIT_CONFIG')]
     public function exportTaggingRulesAction()
     {

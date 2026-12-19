@@ -22,7 +22,11 @@ abstract class HtmlController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/import/html', name: 'import_html', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/html',
+        name: 'import_html',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

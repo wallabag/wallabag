@@ -23,7 +23,11 @@ class UrlListController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/import/url_list', name: 'import_url_list', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/url_list',
+        name: 'import_url_list',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, UrlListImport $urlList, Config $craueConfig, TranslatorInterface $translator)
     {

@@ -39,8 +39,16 @@ class TagController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/new-tag/{entry}', name: 'new_tag', methods: ['POST'], requirements: ['entry' => '\d+'])]
-    #[IsGranted('TAG', subject: 'entry')]
+    #[Route(
+        path: '/new-tag/{entry}',
+        name: 'new_tag',
+        methods: ['POST'],
+        requirements: ['entry' => '\d+'],
+    )]
+    #[IsGranted(
+        'TAG',
+        subject: 'entry',
+    )]
     public function addTagFormAction(Request $request, Entry $entry, TranslatorInterface $translator)
     {
         $form = $this->createForm(NewTagType::class, new Tag());
@@ -93,8 +101,16 @@ class TagController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/remove-tag/{entry}/{tag}', name: 'remove_tag', methods: ['POST'], requirements: ['entry' => '\d+', 'tag' => '\d+'])]
-    #[IsGranted('UNTAG', subject: 'entry')]
+    #[Route(
+        path: '/remove-tag/{entry}/{tag}',
+        name: 'remove_tag',
+        methods: ['POST'],
+        requirements: ['entry' => '\d+', 'tag' => '\d+'],
+    )]
+    #[IsGranted(
+        'UNTAG',
+        subject: 'entry',
+    )]
     public function removeTagFromEntry(Request $request, Entry $entry, Tag $tag)
     {
         if (!$this->isCsrfTokenValid('remove-tag', $request->request->get('token'))) {
@@ -128,7 +144,11 @@ class TagController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/tag/list', name: 'tag', methods: ['GET'])]
+    #[Route(
+        path: '/tag/list',
+        name: 'tag',
+        methods: ['GET'],
+    )]
     #[IsGranted('LIST_TAGS')]
     public function showTagAction(TagRepository $tagRepository, EntryRepository $entryRepository)
     {
@@ -151,7 +171,11 @@ class TagController extends AbstractController
     /**
      * Returns the labels of the tags of the current user, used to suggest existing tags while typing.
      */
-    #[Route(path: '/tag/labels', name: 'tag_labels', methods: ['GET'])]
+    #[Route(
+        path: '/tag/labels',
+        name: 'tag_labels',
+        methods: ['GET'],
+    )]
     #[IsGranted('LIST_TAGS')]
     public function listTagLabelsAction(TagRepository $tagRepository): JsonResponse
     {
@@ -163,10 +187,18 @@ class TagController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/tag/list/{slug}/{page}', name: 'tag_entries', methods: ['GET'], defaults: ['page' => '1'])]
+    #[Route(
+        path: '/tag/list/{slug}/{page}',
+        name: 'tag_entries',
+        methods: ['GET'],
+        defaults: ['page' => '1'],
+    )]
     #[ParamConverter('tag', options: ['mapping' => ['slug' => 'slug']])]
     #[IsGranted('LIST_ENTRIES')]
-    #[IsGranted('VIEW', subject: 'tag')]
+    #[IsGranted(
+        'VIEW',
+        subject: 'tag',
+    )]
     public function showEntriesForTagAction(Tag $tag, EntryRepository $entryRepository, PreparePagerForEntries $preparePagerForEntries, $page, Request $request)
     {
         $request->getSession()->set(EntryController::LAST_ENTRIES_LIST_SESSION_KEY, $request->getRequestUri());
@@ -205,9 +237,16 @@ class TagController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/tag/rename/{slug}', name: 'tag_rename', methods: ['POST'])]
+    #[Route(
+        path: '/tag/rename/{slug}',
+        name: 'tag_rename',
+        methods: ['POST'],
+    )]
     #[ParamConverter('tag', options: ['mapping' => ['slug' => 'slug']])]
-    #[IsGranted('EDIT', subject: 'tag')]
+    #[IsGranted(
+        'EDIT',
+        subject: 'tag',
+    )]
     public function renameTagAction(Tag $tag, Request $request, TagRepository $tagRepository, EntryRepository $entryRepository)
     {
         $form = $this->createForm(RenameTagType::class, new Tag());
@@ -259,7 +298,11 @@ class TagController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/tag/search/{filter}', name: 'tag_this_search', methods: ['POST'])]
+    #[Route(
+        path: '/tag/search/{filter}',
+        name: 'tag_this_search',
+        methods: ['POST'],
+    )]
     #[IsGranted('CREATE_TAGS')]
     public function tagThisSearchAction($filter, Request $request, EntryRepository $entryRepository)
     {
@@ -298,9 +341,16 @@ class TagController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/tag/delete/{slug}', name: 'tag_delete', methods: ['POST'])]
+    #[Route(
+        path: '/tag/delete/{slug}',
+        name: 'tag_delete',
+        methods: ['POST'],
+    )]
     #[ParamConverter('tag', options: ['mapping' => ['slug' => 'slug']])]
-    #[IsGranted('DELETE', subject: 'tag')]
+    #[IsGranted(
+        'DELETE',
+        subject: 'tag',
+    )]
     public function removeTagAction(Tag $tag, Request $request, EntryRepository $entryRepository)
     {
         if (!$this->isCsrfTokenValid('tag-delete', $request->request->get('token'))) {

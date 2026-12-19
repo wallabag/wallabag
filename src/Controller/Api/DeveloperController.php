@@ -21,7 +21,11 @@ class DeveloperController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/developer', name: 'developer', methods: ['GET'])]
+    #[Route(
+        path: '/developer',
+        name: 'developer',
+        methods: ['GET'],
+    )]
     public function indexAction(ClientRepository $repo)
     {
         $clients = $repo->findByUser($this->getUser()->getId());
@@ -36,7 +40,11 @@ class DeveloperController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/developer/client/create', name: 'developer_create_client', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/developer/client/create',
+        name: 'developer_create_client',
+        methods: ['GET', 'POST'],
+    )]
     public function createClientAction(Request $request, EntityManagerInterface $entityManager, TranslatorInterface $translator)
     {
         $client = new Client($this->getUser());
@@ -72,7 +80,12 @@ class DeveloperController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/developer/client/delete/{id}', name: 'developer_delete_client', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[Route(
+        path: '/developer/client/delete/{id}',
+        name: 'developer_delete_client',
+        methods: ['POST'],
+        requirements: ['id' => '\d+'],
+    )]
     public function deleteClientAction(Request $request, Client $client, EntityManagerInterface $entityManager, TranslatorInterface $translator)
     {
         if (!$this->isCsrfTokenValid('delete-client', $request->request->get('token'))) {
@@ -101,7 +114,11 @@ class DeveloperController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/developer/howto/first-app', name: 'developer_howto_firstapp', methods: ['GET'])]
+    #[Route(
+        path: '/developer/howto/first-app',
+        name: 'developer_howto_firstapp',
+        methods: ['GET'],
+    )]
     public function howtoFirstAppAction()
     {
         return $this->render('Developer/howto_app.html.twig');

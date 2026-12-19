@@ -24,7 +24,11 @@ class WallabagV1Controller extends WallabagController
         parent::__construct($allowMimetypes, $resourceDir);
     }
 
-    #[Route(path: '/import/wallabag-v1', name: 'import_wallabag_v1', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/wallabag-v1',
+        name: 'import_wallabag_v1',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

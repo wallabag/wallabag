@@ -55,7 +55,12 @@ class WallabagRestController extends AbstractFOSRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/version.{_format}', name: 'api_get_version', methods: ['GET'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/version.{_format}',
+        name: 'api_get_version',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
     public function getVersionAction()
     {
         $json = $this->serializer->serialize($this->version, 'json');
@@ -76,7 +81,12 @@ class WallabagRestController extends AbstractFOSRestController
      *
      * @return JsonResponse
      */
-    #[Route(path: '/api/info.{_format}', name: 'api_get_info', methods: ['GET'], defaults: ['_format' => 'json'])]
+    #[Route(
+        path: '/api/info.{_format}',
+        name: 'api_get_info',
+        methods: ['GET'],
+        defaults: ['_format' => 'json'],
+    )]
     public function getInfoAction(Config $craueConfig)
     {
         $info = new ApplicationInfo(
