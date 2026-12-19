@@ -135,7 +135,7 @@ class PinboardImport extends AbstractImport
         $entry->setStarred($data['is_starred']);
         $entry->setCreatedAt(new \DateTime($data['created_at']));
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;

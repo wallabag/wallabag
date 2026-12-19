@@ -135,7 +135,7 @@ class DeliciousImport extends AbstractImport
         $entry->setStarred($data['is_starred']);
         $entry->setCreatedAt(\DateTime::createFromFormat('U', $data['created_at']));
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;

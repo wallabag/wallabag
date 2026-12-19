@@ -28,6 +28,13 @@ abstract class AbstractImport implements ImportInterface
     protected $importedEntries = 0;
     protected $queuedEntries = 0;
 
+    /**
+     * New tags of the entries persisted since the last flush, by label.
+     *
+     * @var array<string, Tag>
+     */
+    private $newTags = [];
+
     public function __construct(EntityManagerInterface $em, ContentProxy $contentProxy, TagsAssigner $tagsAssigner, EventDispatcherInterface $eventDispatcher, LoggerInterface $logger)
     {
         $this->em = $em;
@@ -105,6 +112,14 @@ abstract class AbstractImport implements ImportInterface
     }
 
     /**
+     * Forget the new tags of the persisted entries, once they are flushed or if the flush failed.
+     */
+    public function clearNewTags()
+    {
+        $this->newTags = [];
+    }
+
+    /**
      * Parse one entry.
      *
      * @return Entry
@@ -139,6 +154,42 @@ abstract class AbstractImport implements ImportInterface
     }
 
     /**
+     * Persist an imported entry with the new tags of the entries persisted before it in the same batch.
+     * A new tag can come from the imported file or from a tagging rule, each entry would create its own copy otherwise.
+     */
+    protected function persistImportedEntry(Entry $entry)
+    {
+        foreach ($entry->getTags()->toArray() as $tag) {
+            if (null !== $tag->getId()) {
+                continue;
+            }
+
+            $label = $tag->getLabel();
+
+            if (!isset($this->newTags[$label])) {
+                $this->newTags[$label] = $tag;
+            } elseif ($this->newTags[$label] !== $tag) {
+                $entry->removeTag($tag);
+                $entry->addTag($this->newTags[$label]);
+            }
+        }
+
+        $this->em->persist($entry);
+    }
+
+    /**
+     * Flush the persisted entries.
+     */
+    protected function flushImportedEntries()
+    {
+        try {
+            $this->em->flush();
+        } finally {
+            $this->clearNewTags();
+        }
+    }
+
+    /**
      * Parse and insert all given entries.
      */
     protected function parseEntries(array $entries)
@@ -168,7 +219,7 @@ abstract class AbstractImport implements ImportInterface
 
             // flush every 20 entries
             if (0 === ($i % 20)) {
-                $this->em->flush();
+                $this->flushImportedEntries();
 
                 foreach ($entryToBeFlushed as $entry) {
                     $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
@@ -183,7 +234,7 @@ abstract class AbstractImport implements ImportInterface
             ++$i;
         }
 
-        $this->em->flush();
+        $this->flushImportedEntries();
 
         if (!empty($entryToBeFlushed)) {
             foreach ($entryToBeFlushed as $entry) {
