@@ -136,7 +136,12 @@ class PocketCsvImport extends AbstractImport
         }
 
         $entry->updateArchived($importedEntry['is_archived']);
-        $entry->setCreatedAt(\DateTime::createFromFormat('U', $importedEntry['created_at']));
+
+        // without a date, the entry gets the date of the import when it's saved
+        $createdAt = \DateTime::createFromFormat('U', $importedEntry['created_at']);
+        if (false !== $createdAt) {
+            $entry->setCreatedAt($createdAt);
+        }
 
         $this->em->persist($entry);
         ++$this->importedEntries;
