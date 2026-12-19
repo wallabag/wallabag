@@ -145,6 +145,42 @@ class ReloadEntryCommandTest extends WallabagKernelTestCase
         $this->assertStringContainsString('Done', $tester->getDisplay());
     }
 
+    /**
+     * @group NetworkCalls
+     */
+    public function testRunReloadEntryWithNotParsedOptionAndUsername(): void
+    {
+        $this->adminEntry->setNotParsed(true);
+        $this->getEntityManager()->flush();
+
+        $application = $this->createApplication();
+
+        $command = $application->find('wallabag:entry:reload');
+        $tester = new CommandTester($command);
+        $tester->execute([
+            'username' => 'bob',
+            '--only-not-parsed' => true,
+        ], [
+            'interactive' => false,
+        ]);
+
+        $entryRepository = static::getContainer()->get(EntryRepository::class);
+
+        $adminEntry = $entryRepository->find($this->adminEntry->getId());
+        \assert($adminEntry instanceof Entry);
+        $this->assertEmpty($adminEntry->getContent());
+
+        $bobParsedEntry = $entryRepository->find($this->bobParsedEntry->getId());
+        \assert($bobParsedEntry instanceof Entry);
+        $this->assertEmpty($bobParsedEntry->getContent());
+
+        $reloadedBobNotParsedEntry = $entryRepository->find($this->bobNotParsedEntry->getId());
+        \assert($reloadedBobNotParsedEntry instanceof Entry);
+        $this->assertNotEmpty($reloadedBobNotParsedEntry->getContent());
+
+        $this->assertStringContainsString("You're going to reload 1 entries", $tester->getDisplay());
+    }
+
     public function testRunReloadEntrySkipsEntryRemovedBeforeItIsLoaded(): void
     {
         $container = static::getContainer();
