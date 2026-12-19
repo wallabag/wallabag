@@ -238,10 +238,22 @@ class WallabagV2ImportTest extends TestCase
             ->method('updateEntry')
             ->will($this->throwException(new \Exception()));
 
+        $persistedEntries = [];
+        $this->em
+            ->expects($this->exactly(2))
+            ->method('persist')
+            ->willReturnCallback(static function (Entry $entry) use (&$persistedEntries): void {
+                $persistedEntries[] = $entry;
+            });
+
         $res = $wallabagV2Import->import();
 
         $this->assertTrue($res);
         $this->assertSame(['skipped' => 4, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
+
+        // authors and publication date of the first entry of the file
+        $this->assertSame(['Editorial team'], $persistedEntries[0]->getPublishedBy());
+        $this->assertSame(strtotime('2016-09-01T10:00:00+02:00'), $persistedEntries[0]->getPublishedAt()->getTimestamp());
     }
 
     private function getWallabagV2Import($unsetUser = false, $dispatched = 0)
