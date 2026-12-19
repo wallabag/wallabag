@@ -81,6 +81,8 @@ abstract class AbstractConsumer
             $this->logger->warning('Unable to save entry', ['entry' => $storedEntry, 'exception' => $e]);
 
             return false;
+        } finally {
+            $this->import->clearNewTags();
         }
 
         $this->logger->info('Content with url imported! (' . $entry->getUrl() . ')');

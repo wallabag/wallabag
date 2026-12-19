@@ -138,7 +138,7 @@ class PocketCsvImport extends AbstractImport
         $entry->updateArchived($importedEntry['is_archived']);
         $entry->setCreatedAt(\DateTime::createFromFormat('U', $importedEntry['created_at']));
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;
