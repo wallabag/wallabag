@@ -150,7 +150,7 @@ class EntryOptionalFieldsTest extends WallabagApiTestCase
         $expected = $this->snapshot($entry);
         $expected['title'] = '0';
         $expected['authors'] = ['0'];
-        $expected['published_at'] = '1970-01-01 00:00:00';
+        $expected['published_at'] = date('Y-m-d H:i:s', 0);
         $this->mockExtraction('PATCH');
         $this->requestEntry('PATCH', $entry, [
             'title' => '0',

@@ -613,7 +613,7 @@ final class ContentProxyTest extends TestCase
         $this->assertSame('fr', $entry->getLanguage());
         $this->assertSame(4, $entry->getReadingTime());
         $this->assertSame('1.1.1.1', $entry->getDomainName());
-        $this->assertSame('24/03/2014', $entry->getPublishedAt()->format('d/m/Y'));
+        $this->assertSame(1395635872, $entry->getPublishedAt()->getTimestamp());
         $this->assertContains('Jeremy', $entry->getPublishedBy());
         $this->assertContains('Nico', $entry->getPublishedBy());
         $this->assertContains('Thomas', $entry->getPublishedBy());
@@ -660,7 +660,7 @@ final class ContentProxyTest extends TestCase
         $this->assertSame('fr', $entry->getLanguage());
         $this->assertSame(4, $entry->getReadingTime());
         $this->assertSame('1.1.1.1', $entry->getDomainName());
-        $this->assertSame('08/09/2016', $entry->getPublishedAt()->format('d/m/Y'));
+        $this->assertSame(strtotime('2016-09-08T11:55:58+0200'), $entry->getPublishedAt()->getTimestamp());
         $this->assertFalse($entry->isNotParsed());
     }
 
@@ -707,6 +707,27 @@ final class ContentProxyTest extends TestCase
 
         $this->assertCount(3, $records);
         $this->assertStringContainsString('Error while defining date', $records[0]['message']);
+    }
+
+    public static function dataForPublishedAtWithTimezone(): array
+    {
+        return [
+            'positive offset' => ['2026-03-03T10:00:00+05:30'],
+            'negative offset' => ['2026-03-02T20:30:00-08:00'],
+            'timestamp' => ['1772512200'],
+        ];
+    }
+
+    /**
+     * @dataProvider dataForPublishedAtWithTimezone
+     */
+    public function testUpdatePublishedAtUsesDefaultTimezone(string $date): void
+    {
+        $proxy = new ContentProxy(new Graby(), $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+        $entry = new Entry(new User());
+        $proxy->updatePublishedAt($entry, $date);
+
+        $this->assertSame(date('Y-m-d H:i:s', 1772512200), $entry->getPublishedAt()->format('Y-m-d H:i:s'));
     }
 
     public function testTaggerThrowException(): void
@@ -844,7 +865,7 @@ final class ContentProxyTest extends TestCase
         CONTENT;
 
         $this->assertSame(['wallabag user'], $entry->getPublishedBy());
-        $this->assertSame('2025-03-20 17:30:00', $entry->getPublishedAt()->format('Y-m-d H:i:s'));
+        $this->assertSame(strtotime('2025-03-20T17:30:00+00:00'), $entry->getPublishedAt()->getTimestamp());
         $this->assertSame($content, $entry->getContent());
         $this->assertSame('http://1.1.1.1', $entry->getUrl());
         $this->assertSame('Amazing article ‒ wallabag test', $entry->getTitle());
