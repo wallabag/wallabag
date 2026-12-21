@@ -2,5 +2,9 @@ auth_code:
     mailer:
         body:
             hello: Hej %user%,
+            first_para: Eftersom du kräver tvåfaktorsautentisering för ditt wallabag-konto och en ny enhet just använde det, skickar vi en kod för att verifiera anslutningen.
+            second_para: 'Här är koden:'
+            support: 'Kontakta oss gärna om du har några problem:'
+            signature: Wallabag-teamet
         subject: Wallabag autentiseringskod
     on: På
