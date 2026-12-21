@@ -1,1 +1,810 @@
-{}
+security:
+    login:
+        page_title: Välkommen till wallabag!
+        keep_logged_in: Håll mig inloggad
+        forgot_password: Glömt lösenordet?
+        submit: Logga in
+        register: Registrera dig
+        username: Användarnamn
+        password: Lösenord
+        cancel: Avbryt
+    resetting:
+        description: Ange din e-postadress nedan så skickar vi instruktioner för att återställa lösenordet.
+    register:
+        page_title: Skapa ett konto
+        go_to_account: Gå till ditt konto
+captcha:
+    label: Säkerhetskontroll
+    help: Ange tecknen som visas i bilden. Om du laddar om bilden blir det förra svaret ogiltigt.
+menu:
+    left:
+        unread: Olästa
+        starred: Stjärnmarkerade
+        archive: Arkiv
+        all_articles: Alla poster
+        with_annotations: Med anteckningar
+        config: Konfiguration
+        tags: Taggar
+        internal_settings: Interna inställningar
+        import: Importera
+        howto: Så här gör du
+        developer: Hantera API-klienter
+        logout: Logga ut
+        about: Om
+        search: Sök
+        save_link: Spara en länk
+        back_to_homepage: Tillbaka till startsidan
+        users_management: Hantera användare
+        site_credentials: Webbplatsuppgifter
+        ignore_origin_instance_rules: Globala regler för att ignorera ursprung
+        quickstart: Snabbstart
+    top:
+        add_new_entry: Lägg till en ny post
+        search: Sök
+        filter_entries: Filtrera poster
+        export: Exportera
+        random_entry: Gå till en slumpmässig post i listan
+        account: Mitt konto
+    search_form:
+        input_label: Ange din sökning här
+footer:
+    wallabag:
+        elsewhere: Ta med dig wallabag
+        social: Socialt
+        powered_by: drivs av
+        about: Om
+    stats: Sedan %user_creation% har du läst %nb_archives% artiklar. Det är ungefär %per_day% per dag!
+config:
+    page_title: Konfiguration
+    tab_menu:
+        settings: Inställningar
+        feed: Flöden
+        mail_import: Spara via e-post
+        user_info: Användaruppgifter
+        password: Lösenord
+        rules: Taggningsregler
+        new_user: Lägg till en användare
+        ignore_origin: Regler för att ignorera ursprung
+        reset: Återställningsområde
+        article_display: Artikelvisning
+    form:
+        save: Spara
+    form_settings:
+        items_per_page_label: Poster per sida
+        language_label: Språk
+        reading_speed:
+            label: Läshastighet
+            help_message: 'Du kan använda verktyg på nätet för att uppskatta din läshastighet:'
+            100_word: Jag läser cirka 100 ord per minut
+            200_word: Jag läser cirka 200 ord per minut
+            300_word: Jag läser cirka 300 ord per minut
+            400_word: Jag läser cirka 400 ord per minut
+        action_mark_as_read:
+            label: Vad ska hända när en artikel tas bort, stjärnmarkeras eller markeras som läst?
+            redirect_homepage: Gå till startsidan
+            redirect_current_page: Stanna på den aktuella sidan
+        default_homepage:
+            label: Förvald startsida
+            unread: Olästa
+            all: Alla artiklar
+            archive: Arkiv
+            starred: Stjärnmarkerade
+            tags: Taggar
+        android_configuration: Konfigurera Android-appen
+        android_instruction: Tryck här för att fylla i uppgifterna i Android-appen
+        help_default_homepage: Välj sidan som visas när du öppnar wallabag.
+        help_items_per_page: Du kan ändra antalet artiklar som visas på varje sida.
+        help_reading_speed: wallabag beräknar lästiden för varje artikel. Här kan du med hjälp av listan ange om du läser snabbt eller långsamt. wallabag beräknar då lästiden på nytt för varje artikel.
+        help_language: Du kan ändra språket i wallabags gränssnitt.
+        help_display_thumbnails: Du kan välja om artikelminiatyrer ska visas. Det är användbart vid långsamma anslutningar.
+        help_font: Du kan välja vilket typsnitt du vill använda.
+        help_fontsize: Du kan välja vilken teckenstorlek du vill använda.
+        help_lineheight: Du kan välja vilken radhöjd du vill använda.
+        help_maxwidth: Du kan välja vilken maximal bredd du vill använda.
+        display_thumbnails_label: Visa artikelminiatyrer (användbart vid långsamma anslutningar).
+        font_label: Typsnitt
+        fontsize_label: Teckenstorlek
+        lineheight_label: Radhöjd
+        maxwidth_label: Maximal bredd
+    form_feed:
+        description: Med wallabags Atom-flöden kan du läsa dina sparade artiklar i din favoritläsare för Atom. Du måste först skapa en token.
+        token_label: Flödestoken
+        no_token: Ingen token
+        token_create: Skapa din token
+        token_reset: Skapa en ny token
+        token_revoke: Återkalla token
+        feed_links: Flödeslänkar
+        feed_link:
+            unread: Olästa
+            starred: Stjärnmarkerade
+            archive: Arkiverade
+            all: Alla
+            opds: OPDS-katalog (e-boksläsare)
+        feed_limit: Antal poster i flödet
+    form_mail_import:
+        description: Spara en artikel genom att skicka dess länk till din privata e-postadress.
+        address_label: Din privata adress
+        no_address: Ingen adress
+        address_create: Skapa din adress
+        address_reset: Skapa en ny adress
+        address_revoke: Återkalla adressen
+        copy: Kopiera
+        howto_label: Så fungerar det
+        howto:
+            links: Lägg en eller flera länkar i mejlets brödtext. Varje länk blir en artikel (högst %max_links% per mejl).
+            ignored: Ämnesraden och bilagorna ignoreras. En länk som redan sparats läggs inte till igen.
+            private: Håll adressen privat. Alla som känner till den kan lägga till artiklar på ditt konto. Skapa en ny vid behov.
+    form_user:
+        two_factor_description: Om du aktiverar tvåfaktorsautentisering får du ett mejl med en kod vid varje ny anslutning som inte är betrodd.
+        login_label: Inloggningsnamn (kan inte ändras)
+        name_label: Namn
+        email_label: E-post
+        two_factor:
+            emailTwoFactor_label: Med e-post (få en kod via e-post)
+            googleTwoFactor_label: Med en OTP-app (öppna en app som Google Authenticator, Authy eller FreeOTP för att få en engångskod)
+            table_method: Metod
+            table_state: Status
+            table_action: Åtgärd
+            state_enabled: Aktiverad
+            state_disabled: Inaktiverad
+            action_email: Använd e-post
+            action_app: Använd OTP-app
+        delete:
+            title: Ta bort mitt konto (farlig zon)
+            description: Om du tar bort ditt konto tas ALLA dina artiklar, ALLA dina taggar, ALLA dina anteckningar och ditt konto bort PERMANENT (det KAN INTE ÅNGRAS). Du loggas sedan ut.
+            confirm: Är du verkligen säker? (DETTA KAN INTE ÅNGRAS)
+            button: Ta bort mitt konto
+    reset:
+        title: Återställningsområde (farlig zon)
+        description: Med knapparna nedan kan du ta bort viss information från ditt konto. Observera att dessa åtgärder INTE KAN ÅNGRAS.
+        annotations: Ta bort ALLA anteckningar
+        tags: Ta bort ALLA taggar
+        tagging_rules: Ta bort ALLA taggningsregler
+        entries: Ta bort ALLA poster
+        archived: Ta bort ALLA arkiverade poster
+        confirm: Är du verkligen säker? (DETTA KAN INTE ÅNGRAS)
+    form_password:
+        description: Här kan du ändra ditt lösenord. Det nya lösenordet måste vara minst 8 tecken långt.
+        old_password_label: Nuvarande lösenord
+        new_password_label: Nytt lösenord
+        repeat_new_password_label: Upprepa det nya lösenordet
+    form_rules:
+        if_label: om
+        then_tag_as_label: tagga då som
+        delete_rule_label: ta bort
+        edit_rule_label: redigera
+        rule_label: Regel
+        tags_label: Taggar
+        card:
+            new_tagging_rule: Skapa en taggningsregel
+            import_tagging_rules: Importera taggningsregler
+            import_tagging_rules_detail: Du måste välja JSON-filen som du exporterade tidigare.
+            export_tagging_rules: Exportera taggningsregler
+            export_tagging_rules_detail: Detta hämtar en JSON-fil som du kan använda för att importera taggningsregler på annat håll eller säkerhetskopiera dem.
+        file_label: JSON-fil
+        import_submit: Importera
+        export: Exportera
+        faq:
+            title: Vanliga frågor
+            tagging_rules_definition_title: Vad betyder ”taggningsregler”?
+            tagging_rules_definition_description: Det är regler som wallabag använder för att automatiskt tagga nya poster.<br />Varje gång en ny post läggs till används alla taggningsregler för att lägga till de taggar du har angett. Då slipper du klassificera posterna manuellt.
+            how_to_use_them_title: Hur använder jag dem?
+            how_to_use_them_description: 'Anta att du vill tagga nya poster som « <i>kort läsning</i> » när lästiden är under 3 minuter.<br />Då ska du ange « readingTime &lt;= 3 » i fältet <i>Regel</i> och « <i>kort läsning</i> » i fältet <i>Taggar</i>.<br />Flera taggar kan läggas till samtidigt genom att skilja dem åt med kommatecken: « <i>kort läsning, läsvärt</i> »<br />Komplexa regler kan skrivas med fördefinierade operatorer: om « <i>readingTime &gt;= 5 AND domainName = "www.php.net"</i> » taggas posten som « <i>lång läsning, php</i> »'
+            variables_available_title: Vilka variabler och operatorer kan jag använda för att skriva regler?
+            variables_available_description: 'Följande variabler och operatorer kan användas för att skapa taggningsregler:'
+            meaning: Betydelse
+            variable_description:
+                label: Variabel
+                title: Postens titel
+                url: Postens URL
+                isArchived: Om posten är arkiverad eller inte
+                isStarred: Om posten är stjärnmarkerad eller inte
+                content: Postens innehåll
+                language: Postens språk
+                mimetype: Postens medietyp
+                readingTime: Postens uppskattade lästid i minuter
+                domainName: Postens domännamn
+            operator_description:
+                label: Operator
+                less_than: Mindre än…
+                strictly_less_than: Strikt mindre än…
+                greater_than: Större än…
+                strictly_greater_than: Strikt större än…
+                equal_to: Lika med…
+                not_equal_to: Inte lika med…
+                or: En regel ELLER en annan
+                and: En regel OCH en annan
+                matches: 'Kontrollerar att ett <i>subjekt</i> matchar en <i>sökning</i> (utan hänsyn till skiftläge).<br />Exempel: <code>title matches "football"</code>'
+                notmatches: 'Kontrollerar att ett <i>subjekt</i> inte matchar en <i>sökning</i> (utan hänsyn till skiftläge).<br />Exempel: <code>title notmatches "football"</code>'
+    form_ignore_origin_rules:
+        faq:
+            title: Vanliga frågor
+            ignore_origin_rules_definition_title: Vad betyder ”regler för att ignorera ursprung”?
+            ignore_origin_rules_definition_description: wallabag använder dem för att automatiskt ignorera en ursprungsadress efter en omdirigering.<br />Om en omdirigering sker när en ny post hämtas används alla regler för att ignorera ursprung (<i>användar- och instansdefinierade</i>) för att ignorera ursprungsadressen.
+            how_to_use_them_title: Hur använder jag dem?
+            how_to_use_them_description: Anta att du vill ignorera ursprunget för en post som kommer från « <i>rss.example.com</i> » (<i>och att den faktiska adressen efter en omdirigering är example.com</i>).<br />Då ska du ange « host = "rss.example.com" » i fältet <i>Regel</i>.
+            variables_available_title: Vilka variabler och operatorer kan jag använda för att skriva regler?
+            variables_available_description: 'Följande variabler och operatorer kan användas för att skapa regler för att ignorera ursprung:'
+            meaning: Betydelse
+            variable_description:
+                label: Variabel
+                host: Adressens värd
+                _all: Fullständig adress, främst för mönstermatchning
+            operator_description:
+                label: Operator
+                equal_to: Lika med…
+                matches: 'Kontrollerar att ett <i>subjekt</i> matchar en <i>sökning</i> (utan hänsyn till skiftläge).<br />Exempel: <code>_all ~ "https?://rss.example.com/foobar/.*"</code>'
+    otp:
+        page_title: Tvåfaktorsautentisering
+        app:
+            two_factor_code_description_1: Du har just aktiverat tvåfaktorsautentisering med OTP. Öppna din OTP-app och använd den här koden för att få ett engångslösenord. Koden försvinner när sidan laddas om.
+            two_factor_code_description_2: 'Du kan skanna den här QR-koden med din app:'
+            two_factor_code_description_3: 'Spara också dessa reservkoder på ett säkert ställe. Du kan använda dem om du förlorar åtkomsten till din OTP-app:'
+            two_factor_code_description_4: 'Testa en OTP-kod från din konfigurerade app:'
+            two_factor_code_description_5: 'Om du inte kan se eller skanna QR-koden anger du följande hemlighet i appen:'
+            cancel: Avbryt
+            enable: Aktivera
+            qrcode_label: QR-kod
+entry:
+    action:
+        delete: Ta bort
+        set_as_read: Markera som läst
+        set_as_unread: Markera som oläst
+        star: Stjärnmarkera
+        unstar: Ta bort stjärnmarkering
+    default_title: Postens titel
+    page_titles:
+        unread: Olästa poster
+        starred: Stjärnmarkerade poster
+        archived: Arkiverade poster
+        filtered: Filtrerade poster
+        with_annotations: Poster med anteckningar
+        filtered_tags: 'Filtrerat efter taggar:'
+        filtered_search: 'Filtrerat efter sökning:'
+        untagged: otaggade poster
+        all: Alla poster
+        same_domain: Samma domän
+    list:
+        number_on_the_page: '{0} Det finns inga poster.|{1} Det finns en post.|]1,Inf[ Det finns %count% poster.'
+        reading_time: uppskattad lästid
+        reading_time_minutes: 'uppskattad lästid: %readingTime% min'
+        reading_time_less_one_minute: 'uppskattad lästid: &lt; 1 min'
+        number_of_tags: '{1}och en annan tagg|]1,Inf[och %count% andra taggar'
+        reading_time_minutes_short: '%readingTime% min'
+        reading_time_less_one_minute_short: '&lt; 1 min'
+        original_article: original
+        toogle_as_read: Växla läsmarkering
+        toogle_as_star: Växla stjärnmarkering
+        delete: Ta bort
+        export_title: Exportera
+        show_same_domain: Visa artiklar med samma domän
+        assign_search_tag: Tilldela den här sökningen som tagg till varje resultat
+        toggle_mass_action: Växla massåtgärd
+        mass_action_tags_input_placeholder: tagg1, tagg2, tagg3
+        add_tags: Lägg till taggar
+    filters:
+        title: Filter
+        status_label: Status
+        archived_label: Arkiverad
+        starred_label: Stjärnmarkerad
+        unread_label: Oläst
+        annotated_label: Med anteckningar
+        parsed_label: Kunde inte hämtas korrekt
+        preview_picture_label: Har förhandsbild
+        preview_picture_help: Förhandsbild
+        is_public_label: Har offentlig länk
+        is_public_help: Offentlig länk
+        language_label: Språk
+        http_status_label: HTTP-status
+        reading_time:
+            label: Lästid i minuter
+            from: från
+            to: till
+        domain_label: Domännamn
+        created_at:
+            label: Skapad den
+            from: från
+            to: till
+        action:
+            clear: Rensa
+            filter: Filtrera
+    view:
+        left_menu:
+            back_to_top: Till toppen
+            back_to_homepage: Tillbaka
+            view_original_article: Originalartikel
+            re_fetch_content: Hämta innehållet på nytt
+            add_a_tag: Lägg till en tagg
+            share_content: Dela
+            share_email_label: E-post
+            public_link: offentlig länk
+            delete_public_link: ta bort offentlig länk
+            export: Exportera
+            print: Skriv ut
+            theme_toggle: Växla tema
+            problem:
+                label: Problem?
+                description: Ser artikeln felaktig ut?
+        edit_title: Redigera titel
+        original_article: original
+        annotations_on_the_entry: '{0} Inga anteckningar|{1} En anteckning|]1,Inf[ %count% anteckningar'
+        created_at: Skapad den
+        published_at: Publicerad den
+        published_by: Publicerad av
+        provided_by: Tillhandahållen av
+    new:
+        page_title: Spara ny post
+        placeholder: http://website.com
+        form_new:
+            url_label: URL
+    search:
+        placeholder: Vad letar du efter?
+    edit:
+        page_title: Redigera en post
+        title_label: Titel
+        url_label: URL
+        origin_url_label: Ursprungs-URL (där du hittade posten)
+        save_label: Spara
+    public:
+        shared_by_wallabag: Den här artikeln har delats av %username% med <a href='%wallabag_instance%'>wallabag</a>
+    confirm:
+        delete: Är du säker på att du vill ta bort artikeln?
+        delete_tag: Är du säker på att du vill ta bort taggen från artikeln?
+        delete_entries: Är du säker på att du vill ta bort dessa artiklar?
+        reload: Är du säker på att du vill läsa in artikeln på nytt?
+    metadata:
+        reading_time: Uppskattad lästid
+        reading_time_minutes_short: '%readingTime% min'
+        address: Adress
+        added_on: Tillagd den
+        published_on: Publicerad den
+        tags: Taggar
+about:
+    page_title: Om
+    top_menu:
+        who_behind_wallabag: Vilka står bakom wallabag?
+        getting_help: Få hjälp
+        helping: Hjälpa wallabag
+        contributors: Bidragsgivare
+        third_party: Tredjepartsbibliotek
+    who_behind_wallabag:
+        developped_by: Utvecklad av
+        website: webbplats
+        many_contributors: Och många andra bidragsgivare ♥ <a href="https://github.com/wallabag/wallabag/graphs/contributors">på GitHub</a>
+        project_website: Projektets webbplats
+        license: Licens
+        version: Version
+    getting_help:
+        documentation: Dokumentation
+        bug_reports: Felrapporter
+        support: <a href="https://github.com/wallabag/wallabag/issues">på GitHub</a>
+    helping:
+        description: 'wallabag är fritt och har öppen källkod. Du kan hjälpa oss:'
+        by_paypal: via Liberapay
+    contributors:
+        description: Tack till alla som bidragit till wallabags webbapp
+    third_party:
+        description: 'Här är en lista över tredjepartsbiblioteken som används i wallabag (med deras licenser):'
+        package: Paket
+        license: Licens
+howto:
+    page_title: Så här gör du
+    tab_menu:
+        add_link: Lägg till en länk
+        shortcuts: Använd kortkommandon
+    page_description: 'Det finns flera sätt att spara en artikel:'
+    top_menu:
+        browser_addons: Webbläsartillägg
+        mobile_apps: Mobilappar
+        bookmarklet: Bokmärke med skript
+    form:
+        description: Med hjälp av det här formuläret
+    browser_addons:
+        firefox: Firefox-tillägg
+        chrome: Chrome-tillägg
+        opera: Opera-tillägg
+    mobile_apps:
+        android:
+            via_f_droid: via F-Droid
+            via_google_play: via Google Play
+        ios: i App Store
+        windows: i Microsoft Store
+    bookmarklet:
+        description: 'Dra och släpp den här länken i bokmärkesfältet:'
+    shortcuts:
+        page_description: Här är kortkommandona som finns i wallabag.
+        shortcut: Kortkommando
+        action: Åtgärd
+        all_pages_title: Kortkommandon på alla sidor
+        go_unread: Gå till olästa
+        go_starred: Gå till stjärnmarkerade
+        go_archive: Gå till arkivet
+        go_all: Gå till alla poster
+        go_tags: Gå till taggar
+        go_config: Gå till konfiguration
+        go_import: Gå till import
+        go_developers: Gå till utvecklaravsnittet
+        go_howto: Gå till Så här gör du (den här sidan!)
+        go_logout: Logga ut
+        list_title: Kortkommandon på listsidor
+        search: Visa sökformuläret
+        article_title: Kortkommandon i postvyn
+        open_original: Öppna postens ursprungliga URL
+        toggle_favorite: Växla postens stjärnmarkering
+        toggle_archive: Växla postens läsmarkering
+        delete: Ta bort posten
+        add_link: Lägg till en ny länk
+        hide_form: Dölj det aktuella formuläret (sökning eller ny länk)
+        arrows_navigation: Navigera mellan artiklar
+        open_article: Visa den markerade posten
+quickstart:
+    page_title: Snabbstart
+    more: Mer…
+    intro:
+        title: Välkommen till wallabag!
+        paragraph_1: Vi visar dig runt i wallabag och presenterar några funktioner som kan vara intressanta för dig.
+        paragraph_2: Följ oss!
+    configure:
+        title: Konfigurera appen
+        description: Titta igenom wallabags konfiguration för att anpassa appen efter dina behov.
+        language: Ändra språk och gränssnitt
+        feed: Aktivera flöden
+        tagging_rules: Skriv regler för att automatiskt tagga dina artiklar
+    admin:
+        title: Administration
+        description: 'Som administratör har du särskilda rättigheter i wallabag. Du kan:'
+        new_user: Skapa en ny användare
+        analytics: Konfigurera analysverktyg
+        sharing: Aktivera vissa inställningar för artikeldelning
+        export: Konfigurera export
+        import: Konfigurera import
+    first_steps:
+        title: Första stegen
+        description: Nu när wallabag är konfigurerat är det dags att arkivera webben. Klicka på plustecknet uppe till höger för att lägga till en länk.
+        new_article: Spara din första artikel
+        unread_articles: Och klassificera den!
+    migrate:
+        title: Migrera från en befintlig tjänst
+        description: Använder du en annan tjänst? Vi hjälper dig att hämta dina data till wallabag.
+        pocket: Migrera från Pocket
+        wallabag_v1: Migrera från wallabag v1
+        wallabag_v2: Migrera från wallabag v2
+        readability: Migrera från Readability
+        instapaper: Migrera från Instapaper
+    developer:
+        title: Utvecklare
+        description: Vi har också tänkt på utvecklarna med Docker, API, översättningar med mera.
+        create_application: Skapa din tredjepartsapp
+        use_docker: Installera wallabag med Docker
+    docs:
+        title: Fullständig dokumentation
+        description: Det finns så många funktioner i wallabag. Läs gärna handboken för att upptäcka dem och lära dig använda dem.
+        annotate: Gör anteckningar i artikeln
+        export: Konvertera dina artiklar till ePUB eller PDF
+        search_filters: Se hur du kan leta efter en artikel med sökfunktionen och filtren
+        fetching_errors: Vad kan jag göra om det uppstår fel när en artikel hämtas?
+        all_docs: Och så många andra artiklar!
+    support:
+        title: Support
+        description: Vi finns här om du behöver hjälp.
+        github: På GitHub
+        email: Via e-post
+        matrix: På Matrix
+tag:
+    confirm:
+        delete: Ta bort taggen %name%
+    page_title: Taggar
+    list:
+        number_on_the_page: '{0} Det finns inga taggar.|{1} Det finns en tagg.|]1,Inf[ Det finns %count% taggar.'
+        see_untagged_entries: Visa otaggade poster
+        no_untagged_entries: Det finns inga otaggade poster.
+        untagged: Otaggade poster
+    new:
+        add: Lägg till
+        placeholder: Du kan lägga till flera taggar, åtskilda med kommatecken.
+export:
+    footer_template: <div style="text-align:center;"><p>Skapad av wallabag med %method%</p><p>Öppna gärna <a href="https://github.com/wallabag/wallabag/issues">ett ärende</a> om du har problem med hur den här e-boken visas på din enhet.</p></div>
+    unknown: Okänd
+import:
+    page_title: Importera
+    page_description: Välkommen till wallabags importverktyg. Välj tjänsten som du vill migrera från.
+    action:
+        import_contents: Importera innehåll
+    form:
+        mark_as_read_title: Markera alla som lästa?
+        mark_as_read_label: Markera alla importerade poster som lästa
+        file_label: Fil
+        save_label: Ladda upp fil
+    wallabag_v1:
+        page_title: Importera > Wallabag v1
+        description: Det här verktyget importerar alla dina wallabag v1-artiklar. Klicka på ”JSON export” i avsnittet ”Export your wallabag data” på konfigurationssidan. Då får du en fil som heter ”wallabag-export-1-xxxx-xx-xx.json”.
+        how_to: Välj din wallabag-export och klicka på knappen nedan för att ladda upp och importera den.
+    wallabag_v2:
+        page_title: Importera > Wallabag v2
+        description: Det här verktyget importerar alla dina wallabag v2-artiklar. Gå till Alla artiklar och klicka sedan på ”JSON” i sidofältet för export. Då får du en fil som heter ”All articles.json”.
+    elcurator:
+        page_title: Importera > elCurator
+        description: Det här verktyget importerar alla dina elCurator-artiklar.
+        how_to: Välj din elCurator-export och klicka på knappen nedan för att ladda upp och importera den.
+    omnivore:
+        page_title: Importera > Omnivore
+        description: Det här verktyget importerar alla dina Omnivore-artiklar.
+        how_to: Packa upp din Omnivore-export och ladda sedan upp varje JSON-fil med namnet ”metadata_x_to_y.json” en i taget.
+    readability:
+        page_title: Importera > Readability
+        description: Det här verktyget importerar alla dina Readability-artiklar.
+        how_to: Välj din Readability-export och klicka på knappen nedan för att ladda upp och importera den.
+    worker:
+        enabled: 'Importen sker asynkront. När importuppgiften har startat hanterar en extern arbetare ett jobb i taget. Den aktuella tjänsten är:'
+        download_images_warning: Du har aktiverat hämtning av bilder till artiklarna. Tillsammans med vanlig import kan det ta mycket lång tid eller misslyckas. Vi rekommenderar <strong>starkt</strong> att du aktiverar asynkron import för att undvika fel.
+    firefox:
+        page_title: Importera > Firefox
+        description: Det här verktyget importerar alla dina Firefox-bokmärken. Gå till bokmärkena (Ctrl+Shift+O), välj ”Importera och säkerhetskopiera” och sedan ”Säkerhetskopiera…”. Då får du en JSON-fil.
+        how_to: Välj säkerhetskopian av bokmärkena och klicka på knappen nedan för att importera den. Observera att processen kan ta lång tid eftersom alla artiklar måste hämtas.
+    chrome:
+        page_title: Importera > Chrome
+        description: 'Det här verktyget importerar alla dina Chrome-bokmärken. Filens plats beror på operativsystemet: <ul><li>I Linux finns den i katalogen <code>~/.config/chromium/Default/</code></li><li>I Windows bör den finnas i <code>%LOCALAPPDATA%\Google\Chrome\User Data\Default</code></li><li>I OS X bör den finnas i <code>~/Library/Application Support/Google/Chrome/Default/Bookmarks</code></li></ul>Kopiera sedan filen <code>Bookmarks</code> till en plats där du hittar den.<em><br>Observera att du måste anpassa sökvägarna om du använder Chromium i stället för Chrome.</em></p>'
+        how_to: Välj säkerhetskopian av bokmärkena och klicka på knappen nedan för att importera den. Observera att processen kan ta lång tid eftersom alla artiklar måste hämtas.
+    instapaper:
+        page_title: Importera > Instapaper
+        description: Det här verktyget importerar alla dina Instapaper-artiklar. Gå till inställningarna (https://www.instapaper.com/user) och klicka på ”Download .CSV file” i avsnittet ”Export”. En CSV-fil laddas ned, till exempel ”instapaper-export.csv”.
+        how_to: Välj din Instapaper-export och klicka på knappen nedan för att ladda upp och importera den.
+    pinboard:
+        page_title: Importera > Pinboard
+        description: Det här verktyget importerar alla dina Pinboard-artiklar. Gå till säkerhetskopieringssidan (https://pinboard.in/settings/backup) och klicka på ”JSON” i avsnittet ”Bookmarks”. En JSON-fil laddas ned, till exempel ”pinboard_export”.
+        how_to: Välj din Pinboard-export och klicka på knappen nedan för att ladda upp och importera den.
+    delicious:
+        page_title: Importera > del.icio.us
+        description: Det här verktyget importerar alla dina Delicious-bokmärken. Sedan 2021 kan du exportera dina data igen via exportsidan (https://del.icio.us/export). Välj formatet ”JSON” och hämta filen (till exempel ”delicious_export.2021.02.06_21.10.json”).
+        how_to: Välj din Delicious-export och klicka på knappen nedan för att ladda upp och importera den.
+    shaarli:
+        page_title: Importera > Shaarli
+        description: Det här verktyget importerar alla dina Shaarli-bokmärken. Gå till avsnittet ”Tools” och sedan till ”Export database”, välj dina bokmärken och exportera dem. Då får du en HTML-fil.
+        how_to: Välj säkerhetskopian av bokmärkena och klicka på knappen nedan för att importera den. Observera att processen kan ta lång tid eftersom alla artiklar måste hämtas.
+    pocket_html:
+        page_title: Importera > Pocket HTML
+        description: Det här verktyget importerar alla dina Pocket-bokmärken (via HTML-export). Gå till https://getpocket.com/export och exportera sedan HTML-filen. En HTML-fil laddas ned (till exempel ”ril_export.html”).
+        how_to: Välj säkerhetskopian av bokmärkena och klicka på knappen nedan för att importera den. Observera att processen kan ta lång tid eftersom alla artiklar måste hämtas.
+    pocket_csv:
+        page_title: Importera > Pocket CSV
+        description: Det här verktyget importerar alla dina Pocket-bokmärken (via CSV-export). Gå till https://getpocket.com/export och exportera sedan filen. En ZIP-fil laddas ned (till exempel ”pocket.zip”). Packa upp den så får du en CSV-fil med namnet ”part_000000.csv”.
+        how_to: Välj säkerhetskopian av bokmärkena och klicka på knappen nedan för att importera den. Observera att processen kan ta lång tid eftersom alla artiklar måste hämtas.
+    url_list:
+        page_title: Importera > URL-lista
+        description: Det här verktyget importerar en vanlig textfil med en URL per rad. Tomma rader, rader som börjar med ”#” och rader som inte är webbadresser (som börjar med ”http://” eller ”https://”) ignoreras.
+        how_to: Välj din textfil och klicka på knappen nedan för att importera den. Observera att processen kan ta lång tid eftersom alla artiklar måste hämtas.
+developer:
+    page_title: Hantera API-klienter
+    welcome_message: Välkommen till wallabags API
+    documentation: Dokumentation
+    how_to_first_app: Så skapar jag min första app
+    full_documentation: Visa fullständig API-dokumentation
+    list_methods: Lista API-metoder
+    clients:
+        title: Klienter
+        create_new: Skapa en ny klient
+    existing_clients:
+        title: Befintliga klienter
+        field_id: Klient-ID
+        field_secret: Klienthemlighet
+        field_uris: URI:er för omdirigering
+        field_grant_types: Tillåten behörighetstyp
+        no_client: Ingen klient ännu.
+    remove:
+        warn_message_1: Du kan ta bort klienten %name%. Åtgärden KAN INTE ÅNGRAS!
+        warn_message_2: Om du tar bort den kan ingen app som konfigurerats med klienten autentisera sig mot din wallabag.
+        action: Ta bort klienten %name%
+    client:
+        page_title: Hantera API-klienter > Ny klient
+        page_description: Du är på väg att skapa en ny klient. Fyll i fältet nedan med din apps omdirigerings-URI.
+        form:
+            name_label: Klientens namn
+            redirect_uris_label: URI:er för omdirigering (valfritt)
+            save_label: Skapa en ny klient
+        action_back: Tillbaka
+        copy_to_clipboard: Kopiera
+    client_parameter:
+        page_title: Hantera API-klienter > Klientuppgifter
+        page_description: Här är dina klientuppgifter.
+        field_name: Klientnamn
+        field_id: Klient-ID
+        field_secret: Klienthemlighet
+        back: Tillbaka
+        read_howto: Läs guiden ”Skapa min första app”
+    howto:
+        page_title: Hantera API-klienter > Så skapar jag min första app
+        description:
+            paragraph_1: Följande kommandon använder <a href="https://github.com/jkbrzt/httpie">HTTPie-biblioteket</a>. Kontrollera att det är installerat på ditt system innan du använder det.
+            paragraph_2: Du behöver en token för kommunikationen mellan din tredjepartsapp och wallabags API.
+            paragraph_3: För att skapa den här token måste du <a href="%link%">skapa en ny klient</a>.
+            paragraph_4: 'Skapa nu din token (ersätt client_id, client_secret, username och password med rätt värden):'
+            paragraph_5: 'API:et ger ett svar som detta:'
+            paragraph_6: 'Med access_token kan du göra ett anrop till API-slutpunkten. Till exempel:'
+            paragraph_7: Det här anropet returnerar alla poster för din användare.
+            paragraph_8: Om du vill se alla API-slutpunkter kan du läsa <a href="%link%">vår API-dokumentation</a>.
+        back: Tillbaka
+user:
+    page_title: Hantera användare
+    new_user: Skapa en ny användare
+    edit_user: Redigera en befintlig användare
+    description: Här kan du hantera alla användare (skapa, redigera och ta bort)
+    list:
+        actions: Åtgärder
+        edit_action: Redigera
+        yes: Ja
+        no: Nej
+        create_new_one: Skapa en ny användare
+    form:
+        username_label: Användarnamn
+        name_label: Namn
+        password_label: Lösenord
+        repeat_new_password_label: Upprepa det nya lösenordet
+        plain_password_label: ????
+        email_label: E-post
+        enabled_label: Aktiverad
+        last_login_label: Senaste inloggning
+        twofactor_email_label: Tvåfaktorsautentisering via e-post
+        twofactor_google_label: Tvåfaktorsautentisering med OTP-app
+        save: Spara
+        delete: Ta bort
+        delete_confirm: Är du säker?
+        back_to_list: Tillbaka till listan
+    search:
+        placeholder: Filtrera efter användarnamn eller e-post
+site_credential:
+    page_title: Hantera webbplatsuppgifter
+    new_site_credential: Skapa en inloggningsuppgift
+    edit_site_credential: Redigera en befintlig inloggningsuppgift
+    description: Här kan du hantera alla inloggningsuppgifter för webbplatser som kräver dem (skapa, redigera och ta bort), till exempel vid betalväggar eller autentisering.
+    list:
+        actions: Åtgärder
+        edit_action: Redigera
+        yes: Ja
+        no: Nej
+        create_new_one: Skapa nya inloggningsuppgifter
+    form:
+        username_label: Inloggningsnamn
+        host_label: Värd (subdomain.example.org, .example.org osv.)
+        password_label: Lösenord
+        save: Spara
+        delete: Ta bort
+        delete_confirm: Är du säker?
+        back_to_list: Tillbaka till listan
+ignore_origin_instance_rule:
+    page_title: Globala regler för att ignorera ursprung
+    new_ignore_origin_instance_rule: Skapa en global regel för att ignorera ursprung
+    edit_ignore_origin_instance_rule: Redigera en befintlig regel för att ignorera ursprung
+    description: Här kan du hantera de globala regler som används för att ignorera vissa mönster i ursprungs-URL:er.
+    list:
+        actions: Åtgärder
+        edit_action: Redigera
+        yes: Ja
+        no: Nej
+        create_new_one: Skapa en ny global regel för att ignorera ursprung
+    form:
+        rule_label: Regel
+        save: Spara
+        delete: Ta bort
+        delete_confirm: Är du säker?
+        back_to_list: Tillbaka till listan
+error:
+    page_title: Ett fel uppstod
+flashes:
+    config:
+        notice:
+            config_saved: Konfigurationen har sparats.
+            password_updated: Lösenordet har uppdaterats
+            user_updated: Uppgifterna har uppdaterats
+            tagging_rules_updated: Taggningsreglerna har uppdaterats
+            tagging_rules_deleted: Taggningsregeln har tagits bort
+            feed_updated: Flödesinformationen har uppdaterats
+            feed_token_updated: Flödestoken har uppdaterats
+            feed_token_revoked: Flödestoken har återkallats
+            mail_import_token_updated: Privat e-postadress har skapats
+            mail_import_token_revoked: Privat e-postadress har återkallats
+            annotations_reset: Anteckningarna har återställts
+            tags_reset: Taggarna har återställts
+            tagging_rules_reset: Taggningsreglerna har återställts
+            entries_reset: Posterna har återställts
+            archived_reset: Arkiverade poster har tagits bort
+            otp_enabled: Tvåfaktorsautentisering har aktiverats
+            otp_disabled: Tvåfaktorsautentisering har inaktiverats
+            otp_code_invalid: Ogiltig kod för tvåfaktorsautentisering
+            tagging_rules_imported: Taggningsreglerna har importerats
+            tagging_rules_not_imported: Fel vid import av taggningsregler
+            ignore_origin_rules_deleted: Regeln för att ignorera ursprung har tagits bort
+            ignore_origin_rules_updated: Regeln för att ignorera ursprung har uppdaterats
+    entry:
+        notice:
+            entry_already_saved: Posten sparades redan %date%
+            entry_saved: Posten har sparats
+            entry_saved_failed: Posten har sparats men innehållet kunde inte hämtas
+            entry_updated: Posten har uppdaterats
+            entry_reloaded: Posten har lästs in på nytt
+            entry_reloaded_failed: Posten har lästs in på nytt men innehållet kunde inte hämtas
+            entry_archived: Posten har arkiverats
+            entry_unarchived: Posten har tagits ur arkivet
+            entry_starred: Posten har stjärnmarkerats
+            entry_unstarred: Postens stjärnmarkering har tagits bort
+            entry_deleted: Posten har tagits bort
+            no_random_entry: Ingen artikel hittades med dessa kriterier
+    tag:
+        notice:
+            tag_added: Taggen har lagts till
+            tag_renamed: Taggen har bytt namn
+            too_much_tags: För att undvika prestandaproblem kan du inte lägga till fler än %tags% taggar åt gången eller taggar med fler än %characters% tecken.
+    import:
+        notice:
+            failed: Importen misslyckades, försök igen.
+            failed_on_file: Fel vid bearbetning av importen. Kontrollera importfilen.
+            summary: 'Importsammanfattning: %imported% importerade, %skipped% redan sparade.'
+            summary_with_queue: 'Importsammanfattning: %queued% i kö.'
+        error:
+            redis_enabled_not_installed: Redis är aktiverat för asynkron import men det verkar som att <u>vi inte kan ansluta till det</u>. Kontrollera Redis-konfigurationen.
+            rabbit_enabled_not_installed: RabbitMQ är aktiverat för asynkron import men det verkar som att <u>vi inte kan ansluta till det</u>. Kontrollera RabbitMQ-konfigurationen.
+    developer:
+        notice:
+            client_created: Den nya klienten %name% har skapats.
+            client_deleted: Klienten %name% har tagits bort
+    user:
+        notice:
+            added: Användaren "%username%" har lagts till
+            updated: Användaren "%username%" har uppdaterats
+            deleted: Användaren "%username%" har tagits bort
+    site_credential:
+        notice:
+            added: Inloggningsuppgifter för "%host%" har lagts till
+            updated: Inloggningsuppgifterna för "%host%" har uppdaterats
+            deleted: Inloggningsuppgifterna för "%host%" har tagits bort
+    ignore_origin_instance_rule:
+        notice:
+            added: Global regel för att ignorera ursprung har lagts till
+            updated: Den globala regeln för att ignorera ursprung har uppdaterats
+            deleted: Den globala regeln för att ignorera ursprung har tagits bort
+feeds:
+    action:
+        add: Lägg till flöde
+        back_to_list: Tillbaka till prenumerationer
+        delete: Ta bort flöde
+        dismiss: Avfärda
+        edit: Redigera flöde
+        fetch: Uppdatera
+        items: Visa artiklar
+        purge: Rensa artiklar
+        save_article: Spara artikel
+        show_card_view: Visa kortvy
+        show_list_view: Visa listvy
+    alert:
+        confirm_delete: Ta bort den här flödesprenumerationen och dess artikelhistorik?
+        confirm_purge: Avfärda alla väntande artiklar i det här flödet?
+    automatic_mode: Automatiskt
+    empty: Du har inga flödesprenumerationer.
+    flash:
+        already_processed: Den här artikeln har redan bearbetats.
+        created: Flödesprenumerationen har lagts till.
+        created_refresh_error: Flödesprenumerationen har lagts till, men den första uppdateringen misslyckades.
+        deleted: Flödesprenumerationen har tagits bort.
+        dismissed: Artikeln har avfärdats.
+        fetch_error: Kunde inte uppdatera flödet. Kontrollera adressen och försök igen.
+        fetched: Flödet har uppdaterats.
+        no_pending_articles: Inga väntande artiklar att avfärda.
+        purged: Väntande artiklar har avfärdats.
+        save_error: Kunde inte spara artikeln. Den väntar fortfarande.
+        saved: Artikeln finns i wallabag.
+        updated: Flödesprenumerationen har uppdaterats.
+    items_empty: Inga artiklar väntar i det här flödet.
+    label:
+        automatic: Importera nya artiklar automatiskt
+    last_fetch: 'Senaste lyckade uppdatering: %date%'
+    manual_mode: Manuell
+    page_title: Flödesprenumerationer
+    stale: Det här flödet har inte uppdaterats utan fel de senaste två dagarna.
+theme:
+    action:
+        toggle_auto: Automatiskt tema
+        toggle_dark: Mörkt tema
+        toggle_light: Ljust tema
+update:
+    available: wallabag %version% finns tillgänglig.
+    security_banner: wallabag %version% åtgärdar säkerhetsproblem. Uppdatera din instans så snart som möjligt.
+    read_more: Läs versionsinformationen
