@@ -77,19 +77,22 @@ class EntryController extends AbstractController
             $action = 'tag';
 
             if (isset($values['tags'])) {
-                $labels = array_filter(explode(',', $values['tags']),
-                    function ($v) {
-                        $v = trim($v);
-
-                        return '' !== $v;
-                    });
-                foreach ($labels as $label) {
+                foreach (explode(',', $values['tags']) as $label) {
+                    // tags are saved in lowercase
+                    $label = ltrim(mb_convert_case($label, \MB_CASE_LOWER));
                     $remove = false;
+                    $tag = null;
                     if (0 === strpos($label, '-')) {
                         $label = substr($label, 1);
                         $remove = true;
+                        // this action used to keep the spaces around the labels, so remove such a tag first
+                        $tag = $tagRepository->findOneByLabel($label);
                     }
-                    $tag = $tagRepository->findOneByLabel($label);
+                    $label = trim($label);
+                    if ('' === $label) {
+                        continue;
+                    }
+                    $tag = $tag ?? $tagRepository->findOneByLabel($label);
                     if ($remove) {
                         if (null !== $tag) {
                             $tagsToRemove[] = $tag;

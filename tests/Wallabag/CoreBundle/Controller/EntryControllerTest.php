@@ -1998,6 +1998,88 @@ class EntryControllerTest extends WallabagCoreTestCase
         $this->assertNull($res);
     }
 
+    /**
+     * @dataProvider massActionTagsProvider
+     *
+     * @param list<string> $expectedLabels
+     */
+    public function testMassActionTags(string $tags, array $expectedLabels)
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $em = $this->getEntityManager();
+
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl($this->url);
+        $entry->addTag((new Tag())->setLabel('mass one'));
+        $entry->addTag((new Tag())->setLabel('mass two'));
+        $em->persist($entry);
+        $em->persist((new Tag())->setLabel('mass three'));
+        $em->flush();
+
+        $crawler = $client->request('GET', '/all/list');
+
+        $client->request('POST', '/mass', [
+            'token' => $crawler->filter('#form_mass_action input[name=token]')->attr('value'),
+            'tag' => '',
+            'tags' => $tags,
+            'entry-checkbox' => [$entry->getId()],
+        ]);
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        $labels = $em->find(Entry::class, $entry->getId())->getTagsLabel();
+        sort($labels);
+        $this->assertSame($expectedLabels, $labels);
+
+        $allLabels = array_column($em->getRepository(Tag::class)->createQueryBuilder('t')->select('t.label')->where("t.label LIKE '%mass%'")->getQuery()->getArrayResult(), 'label');
+        sort($allLabels);
+        $this->assertSame(['mass one', 'mass three', 'mass two'], $allLabels);
+    }
+
+    public function massActionTagsProvider(): iterable
+    {
+        yield 'existing tags' => ['mass one,mass three', ['mass one', 'mass three', 'mass two']];
+        yield 'space after the comma' => ['mass one, mass three', ['mass one', 'mass three', 'mass two']];
+        yield 'uppercase letters' => ['Mass Three', ['mass one', 'mass three', 'mass two']];
+        yield 'removed tag after a space' => ['mass three, -mass two', ['mass one', 'mass three']];
+        yield 'removed tag with uppercase letters' => ['-Mass One', ['mass two']];
+    }
+
+    public function testMassActionRemovesTheTagSavedWithASpaceFirst()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $em = $this->getEntityManager();
+
+        // this action used to save " mass two" for "mass one, mass two"
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl($this->url);
+        $entry->addTag((new Tag())->setLabel(' mass two'));
+        $entry->addTag((new Tag())->setLabel('mass two'));
+        $em->persist($entry);
+        $em->flush();
+
+        $crawler = $client->request('GET', '/all/list');
+
+        $client->request('POST', '/mass', [
+            'token' => $crawler->filter('#form_mass_action input[name=token]')->attr('value'),
+            'tag' => '',
+            'tags' => '- mass two',
+            'entry-checkbox' => [$entry->getId()],
+        ]);
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+
+        $em = $this->getEntityManager();
+        $em->clear();
+
+        $this->assertSame(['mass two'], $em->find(Entry::class, $entry->getId())->getTagsLabel());
+    }
+
     public function testGetSameDomainEntries()
     {
         $this->logInAs('admin');
