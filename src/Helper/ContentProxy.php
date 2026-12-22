@@ -230,7 +230,15 @@ class ContentProxy
             return $fetchedContent;
         }
 
-        $archivedContent = $graby->fetchContent($snapshotUrl);
+        try {
+            $archivedContent = $graby->fetchContent($snapshotUrl);
+        } catch (\Exception $e) {
+            $this->logger->warning('Error while fetching archived entry content.', [
+                'exception_type' => $e::class,
+            ]);
+
+            return $fetchedContent;
+        }
 
         if (200 !== ($archivedContent['status'] ?? null) || empty($archivedContent['html']) || $this->fetchingErrorMessage === $archivedContent['html']) {
             return $fetchedContent;

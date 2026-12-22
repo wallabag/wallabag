@@ -1383,7 +1383,17 @@ final class ContentProxyTest extends TestCase
         $this->assertSame($this->fetchingErrorMessage, $entry->getContent());
     }
 
-    private function getWebArchiveProxy(): ContentProxy
+    public function testNotFoundResultIsKeptWhenTheWebArchiveCopyCanNotBeFetched(): void
+    {
+        $entry = new Entry(new User());
+
+        $this->getWebArchiveProxy(true)->updateEntry($entry, 'https://example.com/gone');
+
+        $this->assertSame($this->fetchingErrorMessage, $entry->getContent());
+        $this->assertSame('404', (string) $entry->getHttpStatus());
+    }
+
+    private function getWebArchiveProxy(bool $archiveFails = false): ContentProxy
     {
         $graby = $this->getMockBuilder(Graby::class)
             ->onlyMethods(['fetchContent'])
@@ -1391,9 +1401,17 @@ final class ContentProxyTest extends TestCase
             ->getMock();
 
         $graby->method('fetchContent')
-            ->willReturnCallback(fn (string $url): array => str_starts_with($url, 'https://web.archive.org/')
-                ? ['status' => 200, 'html' => '<p>Archived</p>', 'url' => $url]
-                : ['status' => 404, 'html' => $this->fetchingErrorMessage, 'url' => $url]);
+            ->willReturnCallback(function (string $url) use ($archiveFails): array {
+                if (!str_starts_with($url, 'https://web.archive.org/')) {
+                    return ['status' => 404, 'html' => $this->fetchingErrorMessage, 'url' => $url];
+                }
+
+                if ($archiveFails) {
+                    throw new \Exception('Archive unavailable');
+                }
+
+                return ['status' => 200, 'html' => '<p>Archived</p>', 'url' => $url];
+            });
 
         $webArchive = $this->createMock(WebArchive::class);
         $webArchive->method('findSnapshot')->willReturn('https://web.archive.org/web/2020/https://example.com/gone');
