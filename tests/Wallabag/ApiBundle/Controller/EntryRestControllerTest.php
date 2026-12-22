@@ -190,6 +190,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
             'tags' => 'foo',
             'since' => 1443274283,
             'public' => 0,
+            'domain_name' => 'domain.io',
             'annotations' => 1,
         ]);
 
@@ -218,10 +219,52 @@ class EntryRestControllerTest extends WallabagApiTestCase
             $this->assertStringContainsString('tags=foo', $content['_links'][$link]['href']);
             $this->assertStringContainsString('since=1443274283', $content['_links'][$link]['href']);
             $this->assertStringContainsString('public=0', $content['_links'][$link]['href']);
+            $this->assertStringContainsString('domain_name=domain.io', $content['_links'][$link]['href']);
             $this->assertStringContainsString('annotations=1', $content['_links'][$link]['href']);
         }
 
         $this->assertSame('application/json', $this->client->getResponse()->headers->get('Content-Type'));
+    }
+
+    public function testGetEntriesByDomainNameFollowsNextLink()
+    {
+        $em = $this->client->getContainer()->get(EntityManagerInterface::class);
+
+        for ($i = 1; $i <= 3; ++$i) {
+            $entry = new Entry($em->getReference(User::class, $this->getUserId()));
+            $entry->setUrl('http://other.io/entry' . $i);
+            $entry->setDomainName('other.io');
+            $em->persist($entry);
+        }
+
+        $em->flush();
+
+        $this->client->request('GET', '/api/entries', [
+            'domain_name' => 'domain.io',
+            'perPage' => 2,
+        ]);
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+        $total = $content['total'];
+
+        $this->assertArrayHasKey('next', $content['_links']);
+
+        $client = $this->createAuthorizedClient();
+        $client->request('GET', $content['_links']['next']['href']);
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $content = json_decode($client->getResponse()->getContent(), true);
+
+        $this->assertSame(2, $content['page']);
+        $this->assertSame($total, $content['total']);
+        $this->assertNotEmpty($content['_embedded']['items']);
+
+        foreach ($content['_embedded']['items'] as $item) {
+            $this->assertSame('domain.io', $item['domain_name']);
+        }
     }
 
     public function testGetEntriesPublicOnly()
