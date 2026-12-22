@@ -82,6 +82,7 @@ doctrine:
         url: '%env(resolve:DATABASE_URL)%'
         types:
             json_array: Wallabag\Doctrine\JsonArrayType
+            array: Wallabag\Doctrine\ArrayType
 
     orm:
         auto_generate_proxy_classes: "%kernel.debug%"
