@@ -31,7 +31,7 @@ using the live reload feature.
 Before committing changes, build the assets for production by running
 `yarn build:prod`. This command builds all necessary assets for wallabag.
 To verify the build works correctly, start a server in production mode
-using `bin/console server:run --env=prod`.
+using `APP_ENV=prod php -d variables_order=EGPCS -S 127.0.0.1:8000 -t web app/router.php`.
 
 Remember: Always generate production builds before committing changes!
 
