@@ -423,6 +423,58 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertSame('application/json', $this->client->getResponse()->headers->get('Content-Type'));
     }
 
+    public function testGetTaggedEntriesWithMixedCaseAndSpaces()
+    {
+        $this->client->request('GET', '/api/entries', ['tags' => 'Foo, BAR']);
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertNotEmpty($content['_embedded']['items']);
+        $this->assertGreaterThanOrEqual(1, $content['total']);
+
+        $this->assertContains('foo', array_column($content['_embedded']['items'][0]['tags'], 'label'), 'Entries tags should have "foo" tag');
+        $this->assertContains('bar', array_column($content['_embedded']['items'][0]['tags'], 'label'), 'Entries tags should have "bar" tag');
+    }
+
+    /**
+     * @dataProvider dataForTagsStoredWithSurroundingSpaces
+     */
+    public function testGetTaggedEntriesWithTagStoredWithSurroundingSpaces(string $tags, int $expectedTotal)
+    {
+        $em = $this->client->getContainer()->get(EntityManagerInterface::class);
+        $entry = new Entry($em->getReference(User::class, $this->getUserId()));
+        $entry->setUrl('http://0.0.0.0/test-entry-legacy-tag');
+        $entry->addTag((new Tag())->setLabel(' legacy '));
+        $entry->addTag((new Tag())->setLabel('not-legacy'));
+        $em->persist($entry);
+        $em->flush();
+
+        $em->clear();
+
+        $this->client->request('GET', '/api/entries', ['tags' => $tags]);
+
+        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+
+        $content = json_decode($this->client->getResponse()->getContent(), true);
+
+        $this->assertSame($expectedTotal, $content['total']);
+
+        if ($expectedTotal > 0) {
+            $this->assertSame($entry->getId(), $content['_embedded']['items'][0]['id']);
+        }
+    }
+
+    public function dataForTagsStoredWithSurroundingSpaces(): array
+    {
+        return [
+            'only the older tag' => [' legacy ', 1],
+            'older tag after another tag' => ['Not-Legacy, legacy ', 1],
+            'every tag is still required' => ['foo, legacy ', 0],
+        ];
+    }
+
     public function testGetTaggedEntriesWithBadParams()
     {
         $this->client->request('GET', '/api/entries', ['tags' => ['foo', 'bar']]);

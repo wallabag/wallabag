@@ -366,12 +366,13 @@ class EntryRepository extends ServiceEntityRepository
                     $this->createQueryBuilder($entryAlias)
                         ->select($entryAlias . '.id')
                         ->leftJoin($entryAlias . '.tags', $tagAlias)
-                        ->where($tagAlias . '.label = :label' . $i)
+                        ->where($tagAlias . '.label IN (:labels' . $i . ')')
                         ->getDQL()
                 ));
 
                 // bound parameter to the main query builder
-                $qb->setParameter('label' . $i, $tag);
+                // the label is also matched as received, because older tags can be stored with surrounding spaces
+                $qb->setParameter('labels' . $i, [trim(mb_convert_case($tag, \MB_CASE_LOWER)), $tag]);
             }
         }
 
