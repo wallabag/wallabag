@@ -19,9 +19,17 @@ class FeedItemController extends AbstractController
     {
     }
 
-    #[Route(path: '/atom/items/{id}', name: 'display_feed_items', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(
+        path: '/atom/items/{id}',
+        name: 'display_feed_items',
+        requirements: ['id' => '\d+'],
+        methods: ['GET'],
+    )]
     #[IsGranted('ROLE_USER')]
-    #[IsGranted('LIST_ITEMS', subject: 'feed')]
+    #[IsGranted(
+        'LIST_ITEMS',
+        subject: 'feed',
+    )]
     public function items(FeedUrl $feed, FeedItemRepository $items): Response
     {
         return $this->render('FeedSubscription/items.html.twig', [
@@ -30,9 +38,17 @@ class FeedItemController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/atom/purge/{id}', name: 'purge_feed', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(
+        path: '/atom/purge/{id}',
+        name: 'purge_feed',
+        requirements: ['id' => '\d+'],
+        methods: ['POST'],
+    )]
     #[IsGranted('ROLE_USER')]
-    #[IsGranted('PURGE_ITEMS', subject: 'feed')]
+    #[IsGranted(
+        'PURGE_ITEMS',
+        subject: 'feed',
+    )]
     public function purge(Request $request, FeedUrl $feed, FeedItemRepository $items): Response
     {
         $token = $request->request->all()['token'] ?? null;
@@ -47,9 +63,17 @@ class FeedItemController extends AbstractController
         return $this->redirectToRoute('all_import_feed');
     }
 
-    #[Route(path: '/atom/item/delete/{id}', name: 'delete_item', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(
+        path: '/atom/item/delete/{id}',
+        name: 'delete_item',
+        requirements: ['id' => '\d+'],
+        methods: ['POST'],
+    )]
     #[IsGranted('ROLE_USER')]
-    #[IsGranted('DISMISS', subject: 'item')]
+    #[IsGranted(
+        'DISMISS',
+        subject: 'item',
+    )]
     public function dismiss(Request $request, FeedItem $item): Response
     {
         $feed = $item->getFeed();
@@ -72,9 +96,17 @@ class FeedItemController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/atom/item/save/{id}', name: 'save_item', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(
+        path: '/atom/item/save/{id}',
+        name: 'save_item',
+        requirements: ['id' => '\d+'],
+        methods: ['POST'],
+    )]
     #[IsGranted('ROLE_USER')]
-    #[IsGranted('SAVE', subject: 'item')]
+    #[IsGranted(
+        'SAVE',
+        subject: 'item',
+    )]
     public function saveItem(Request $request, FeedItem $item, FeedsImport $import): Response
     {
         $feed = $item->getFeed();

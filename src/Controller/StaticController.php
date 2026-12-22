@@ -15,7 +15,11 @@ class StaticController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/howto', name: 'howto', methods: ['GET'])]
+    #[Route(
+        path: '/howto',
+        name: 'howto',
+        methods: ['GET'],
+    )]
     #[IsGranted('ROLE_USER')]
     public function howtoAction()
     {
@@ -27,7 +31,11 @@ class StaticController extends AbstractController
         );
     }
 
-    #[Route(path: '/about', name: 'about', methods: ['GET'])]
+    #[Route(
+        path: '/about',
+        name: 'about',
+        methods: ['GET'],
+    )]
     #[IsGranted('ROLE_USER')]
     public function aboutAction()
     {
@@ -40,7 +48,11 @@ class StaticController extends AbstractController
         );
     }
 
-    #[Route(path: '/quickstart', name: 'quickstart', methods: ['GET'])]
+    #[Route(
+        path: '/quickstart',
+        name: 'quickstart',
+        methods: ['GET'],
+    )]
     #[IsGranted('ROLE_USER')]
     public function quickstartAction(Request $request)
     {

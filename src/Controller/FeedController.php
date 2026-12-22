@@ -32,7 +32,12 @@ class FeedController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/feed/{username}/{token}/unread/{page}', name: 'unread_feed', methods: ['GET'], defaults: ['page' => 1, '_format' => 'xml'])]
+    #[Route(
+        path: '/feed/{username}/{token}/unread/{page}',
+        name: 'unread_feed',
+        methods: ['GET'],
+        defaults: ['page' => 1, '_format' => 'xml'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function showUnreadFeedAction(User $user, $page)
@@ -45,7 +50,12 @@ class FeedController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/feed/{username}/{token}/archive/{page}', name: 'archive_feed', methods: ['GET'], defaults: ['page' => 1, '_format' => 'xml'])]
+    #[Route(
+        path: '/feed/{username}/{token}/archive/{page}',
+        name: 'archive_feed',
+        methods: ['GET'],
+        defaults: ['page' => 1, '_format' => 'xml'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function showArchiveFeedAction(User $user, $page)
@@ -58,7 +68,12 @@ class FeedController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/feed/{username}/{token}/starred/{page}', name: 'starred_feed', methods: ['GET'], defaults: ['page' => 1, '_format' => 'xml'])]
+    #[Route(
+        path: '/feed/{username}/{token}/starred/{page}',
+        name: 'starred_feed',
+        methods: ['GET'],
+        defaults: ['page' => 1, '_format' => 'xml'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function showStarredFeedAction(User $user, $page)
@@ -71,7 +86,12 @@ class FeedController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/feed/{username}/{token}/all/{page}', name: 'all_feed', methods: ['GET'], defaults: ['page' => 1, '_format' => 'xml'])]
+    #[Route(
+        path: '/feed/{username}/{token}/all/{page}',
+        name: 'all_feed',
+        methods: ['GET'],
+        defaults: ['page' => 1, '_format' => 'xml'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     public function showAllFeedAction(User $user, $page)
@@ -84,7 +104,12 @@ class FeedController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/feed/{username}/{token}/tags/{slug}/{page}', name: 'tag_feed', methods: ['GET'], defaults: ['page' => 1, '_format' => 'xml'])]
+    #[Route(
+        path: '/feed/{username}/{token}/tags/{slug}/{page}',
+        name: 'tag_feed',
+        methods: ['GET'],
+        defaults: ['page' => 1, '_format' => 'xml'],
+    )]
     #[IsGranted('PUBLIC_ACCESS')]
     #[ParamConverter('user', class: User::class, converter: 'username_feed_token_converter')]
     #[ParamConverter('tag', options: ['mapping' => ['slug' => 'slug']])]

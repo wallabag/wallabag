@@ -24,7 +24,11 @@ class ShaarliController extends HtmlController
         parent::__construct($allowMimetypes, $resourceDir);
     }
 
-    #[Route(path: '/import/shaarli', name: 'import_shaarli', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/shaarli',
+        name: 'import_shaarli',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {

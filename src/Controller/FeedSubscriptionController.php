@@ -25,7 +25,11 @@ class FeedSubscriptionController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/atom/list', name: 'all_import_feed', methods: ['GET'])]
+    #[Route(
+        path: '/atom/list',
+        name: 'all_import_feed',
+        methods: ['GET'],
+    )]
     #[IsGranted('ROLE_USER')]
     public function index(FeedItemRepository $items): Response
     {
@@ -44,7 +48,11 @@ class FeedSubscriptionController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/atom/new', name: 'new_feed', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/atom/new',
+        name: 'new_feed',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('ROLE_USER')]
     public function create(Request $request): Response
     {
@@ -67,9 +75,17 @@ class FeedSubscriptionController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/atom/edit/{id}', name: 'edit_feed', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/atom/edit/{id}',
+        name: 'edit_feed',
+        requirements: ['id' => '\d+'],
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('ROLE_USER')]
-    #[IsGranted('EDIT', subject: 'feed')]
+    #[IsGranted(
+        'EDIT',
+        subject: 'feed',
+    )]
     public function edit(Request $request, FeedUrl $feed): Response
     {
         $previousUrl = $feed->getUrl();
@@ -91,9 +107,17 @@ class FeedSubscriptionController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/atom/fetch/{id}', name: 'fetch_feed', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(
+        path: '/atom/fetch/{id}',
+        name: 'fetch_feed',
+        requirements: ['id' => '\d+'],
+        methods: ['POST'],
+    )]
     #[IsGranted('ROLE_USER')]
-    #[IsGranted('REFRESH', subject: 'feed')]
+    #[IsGranted(
+        'REFRESH',
+        subject: 'feed',
+    )]
     public function fetch(Request $request, FeedUrl $feed): Response
     {
         $token = $request->request->all()['token'] ?? null;
@@ -113,9 +137,17 @@ class FeedSubscriptionController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/atom/delete/{id}', name: 'delete_feed', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route(
+        path: '/atom/delete/{id}',
+        name: 'delete_feed',
+        requirements: ['id' => '\d+'],
+        methods: ['POST'],
+    )]
     #[IsGranted('ROLE_USER')]
-    #[IsGranted('DELETE', subject: 'feed')]
+    #[IsGranted(
+        'DELETE',
+        subject: 'feed',
+    )]
     public function delete(Request $request, FeedUrl $feed): Response
     {
         $token = $request->request->all()['token'] ?? null;

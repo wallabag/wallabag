@@ -52,7 +52,11 @@ class EntryController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/', name: 'homepage', methods: ['GET'])]
+    #[Route(
+        path: '/',
+        name: 'homepage',
+        methods: ['GET'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function homepageAction(): Response
     {
@@ -64,7 +68,11 @@ class EntryController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/mass', name: 'mass_action', methods: ['POST'])]
+    #[Route(
+        path: '/mass',
+        name: 'mass_action',
+        methods: ['POST'],
+    )]
     #[IsGranted('EDIT_ENTRIES')]
     public function massAction(Request $request, TagRepository $tagRepository)
     {
@@ -162,7 +170,12 @@ class EntryController extends AbstractController
      * because this controller is also called inside the layout template without any page as argument
      * @return Response
      */
-    #[Route(path: '/search/{page}', name: 'search', methods: ['GET', 'POST'], defaults: ['page' => 1])]
+    #[Route(
+        path: '/search/{page}',
+        name: 'search',
+        methods: ['GET', 'POST'],
+        defaults: ['page' => 1],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function searchFormAction(Request $request, $page = 1, $currentRoute = null)
     {
@@ -188,7 +201,11 @@ class EntryController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/new-entry', name: 'new_entry', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/new-entry',
+        name: 'new_entry',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('CREATE_ENTRIES')]
     public function addEntryFormAction(Request $request, TranslatorInterface $translator)
     {
@@ -235,7 +252,11 @@ class EntryController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/bookmarklet', name: 'bookmarklet', methods: ['GET'])]
+    #[Route(
+        path: '/bookmarklet',
+        name: 'bookmarklet',
+        methods: ['GET'],
+    )]
     #[IsGranted('CREATE_ENTRIES')]
     public function addEntryViaBookmarkletAction(Request $request)
     {
@@ -258,7 +279,11 @@ class EntryController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/new', name: 'new', methods: ['GET'])]
+    #[Route(
+        path: '/new',
+        name: 'new',
+        methods: ['GET'],
+    )]
     #[IsGranted('CREATE_ENTRIES')]
     public function addEntryAction()
     {
@@ -270,8 +295,16 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/edit/{id}', name: 'edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('EDIT', subject: 'entry')]
+    #[Route(
+        path: '/edit/{id}',
+        name: 'edit',
+        methods: ['GET', 'POST'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'EDIT',
+        subject: 'entry',
+    )]
     public function editEntryAction(Request $request, Entry $entry)
     {
         $form = $this->createForm(EditEntryType::class, $entry);
@@ -305,7 +338,12 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/all/list/{page}', name: 'all', methods: ['GET'], defaults: ['page' => '1'])]
+    #[Route(
+        path: '/all/list/{page}',
+        name: 'all',
+        methods: ['GET'],
+        defaults: ['page' => '1'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function showAllAction(Request $request, $page)
     {
@@ -319,7 +357,12 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/unread/list/{page}', name: 'unread', methods: ['GET'], defaults: ['page' => '1'])]
+    #[Route(
+        path: '/unread/list/{page}',
+        name: 'unread',
+        methods: ['GET'],
+        defaults: ['page' => '1'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function showUnreadAction(Request $request, $page)
     {
@@ -338,7 +381,12 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/archive/list/{page}', name: 'archive', methods: ['GET'], defaults: ['page' => '1'])]
+    #[Route(
+        path: '/archive/list/{page}',
+        name: 'archive',
+        methods: ['GET'],
+        defaults: ['page' => '1'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function showArchiveAction(Request $request, $page)
     {
@@ -352,7 +400,12 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/starred/list/{page}', name: 'starred', methods: ['GET'], defaults: ['page' => '1'])]
+    #[Route(
+        path: '/starred/list/{page}',
+        name: 'starred',
+        methods: ['GET'],
+        defaults: ['page' => '1'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function showStarredAction(Request $request, $page)
     {
@@ -366,7 +419,12 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/untagged/list/{page}', name: 'untagged', methods: ['GET'], defaults: ['page' => '1'])]
+    #[Route(
+        path: '/untagged/list/{page}',
+        name: 'untagged',
+        methods: ['GET'],
+        defaults: ['page' => '1'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function showUntaggedEntriesAction(Request $request, $page)
     {
@@ -380,7 +438,12 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/annotated/list/{page}', name: 'annotated', methods: ['GET'], defaults: ['page' => '1'])]
+    #[Route(
+        path: '/annotated/list/{page}',
+        name: 'annotated',
+        methods: ['GET'],
+        defaults: ['page' => '1'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function showWithAnnotationsEntriesAction(Request $request, $page)
     {
@@ -393,7 +456,12 @@ class EntryController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/{type}/random', name: 'random_entry', methods: ['GET'], requirements: ['type' => 'unread|starred|archive|untagged|annotated|all'])]
+    #[Route(
+        path: '/{type}/random',
+        name: 'random_entry',
+        methods: ['GET'],
+        requirements: ['type' => 'unread|starred|archive|untagged|annotated|all'],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function redirectRandomEntryAction(Request $request, string $type = 'all')
     {
@@ -436,8 +504,16 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/view/{id}', name: 'view', methods: ['GET'], requirements: ['id' => '\d+'])]
-    #[IsGranted('VIEW', subject: 'entry')]
+    #[Route(
+        path: '/view/{id}',
+        name: 'view',
+        methods: ['GET'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'VIEW',
+        subject: 'entry',
+    )]
     public function viewAction(Request $request, Entry $entry)
     {
         return $this->render(
@@ -455,8 +531,16 @@ class EntryController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/reload/{id}', name: 'reload_entry', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('RELOAD', subject: 'entry')]
+    #[Route(
+        path: '/reload/{id}',
+        name: 'reload_entry',
+        methods: ['POST'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'RELOAD',
+        subject: 'entry',
+    )]
     public function reloadAction(Request $request, Entry $entry)
     {
         if (!$this->isCsrfTokenValid('reload-entry', $request->request->get('token'))) {
@@ -494,8 +578,16 @@ class EntryController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/archive/{id}', name: 'archive_entry', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('ARCHIVE', subject: 'entry')]
+    #[Route(
+        path: '/archive/{id}',
+        name: 'archive_entry',
+        methods: ['POST'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'ARCHIVE',
+        subject: 'entry',
+    )]
     public function toggleArchiveAction(Request $request, Entry $entry)
     {
         if (!$this->isCsrfTokenValid('archive-entry', $request->request->get('token'))) {
@@ -526,8 +618,16 @@ class EntryController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/star/{id}', name: 'star_entry', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('STAR', subject: 'entry')]
+    #[Route(
+        path: '/star/{id}',
+        name: 'star_entry',
+        methods: ['POST'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'STAR',
+        subject: 'entry',
+    )]
     public function toggleStarAction(Request $request, Entry $entry)
     {
         if (!$this->isCsrfTokenValid('star-entry', $request->request->get('token'))) {
@@ -559,8 +659,16 @@ class EntryController extends AbstractController
      *
      * @return RedirectResponse
      */
-    #[Route(path: '/delete/{id}', name: 'delete_entry', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('DELETE', subject: 'entry')]
+    #[Route(
+        path: '/delete/{id}',
+        name: 'delete_entry',
+        methods: ['POST'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'DELETE',
+        subject: 'entry',
+    )]
     public function deleteEntryAction(Request $request, Entry $entry)
     {
         if (!$this->isCsrfTokenValid('delete-entry', $request->request->get('token'))) {
@@ -606,8 +714,16 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/share/{id}', name: 'share', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('SHARE', subject: 'entry')]
+    #[Route(
+        path: '/share/{id}',
+        name: 'share',
+        methods: ['POST'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'SHARE',
+        subject: 'entry',
+    )]
     public function shareAction(Request $request, Entry $entry)
     {
         if (!$this->isCsrfTokenValid('share-entry', $request->request->get('token'))) {
@@ -631,8 +747,16 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/share/delete/{id}', name: 'delete_share', methods: ['POST'], requirements: ['id' => '\d+'])]
-    #[IsGranted('UNSHARE', subject: 'entry')]
+    #[Route(
+        path: '/share/delete/{id}',
+        name: 'delete_share',
+        methods: ['POST'],
+        requirements: ['id' => '\d+'],
+    )]
+    #[IsGranted(
+        'UNSHARE',
+        subject: 'entry',
+    )]
     public function deleteShareAction(Request $request, Entry $entry)
     {
         if (!$this->isCsrfTokenValid('delete-share', $request->request->get('token'))) {
@@ -655,7 +779,12 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/share/{uid}', name: 'share_entry', methods: ['GET'], requirements: ['uid' => '.+'])]
+    #[Route(
+        path: '/share/{uid}',
+        name: 'share_entry',
+        methods: ['GET'],
+        requirements: ['uid' => '.+'],
+    )]
     #[Cache(maxage: 25200, smaxage: 25200, public: true)]
     #[IsGranted('PUBLIC_ACCESS')]
     public function shareEntryAction(Entry $entry, Config $craueConfig)
@@ -679,7 +808,13 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/domain/{id}/{page}', name: 'same_domain', methods: ['GET'], requirements: ['id' => '\d+'], defaults: ['page' => 1])]
+    #[Route(
+        path: '/domain/{id}/{page}',
+        name: 'same_domain',
+        methods: ['GET'],
+        requirements: ['id' => '\d+'],
+        defaults: ['page' => 1],
+    )]
     #[IsGranted('LIST_ENTRIES')]
     public function getSameDomainEntries(Request $request, $page = 1)
     {

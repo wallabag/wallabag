@@ -22,7 +22,11 @@ abstract class BrowserController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/import/browser', name: 'import_browser', methods: ['GET', 'POST'])]
+    #[Route(
+        path: '/import/browser',
+        name: 'import_browser',
+        methods: ['GET', 'POST'],
+    )]
     #[IsGranted('IMPORT_ENTRIES')]
     public function indexAction(Request $request, TranslatorInterface $translator)
     {
