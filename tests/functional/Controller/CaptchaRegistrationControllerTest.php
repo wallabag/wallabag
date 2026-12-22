@@ -6,17 +6,47 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
 use Wallabag\Entity\User;
-use Wallabag\Form\Type\RegistrationFormType;
 use Wallabag\Tests\Functional\WallabagTestCase;
 
 class CaptchaRegistrationControllerTest extends WallabagTestCase
 {
+    private const CAPTCHA_ENV = 'WALLABAG_CAPTCHA_ENABLED';
+
+    private string|false $originalGetenv;
+
+    private ?string $originalEnv;
+
+    private ?string $originalServer;
+
     protected function setUp(): void
     {
-        parent::setUp();
+        $this->originalGetenv = getenv(self::CAPTCHA_ENV);
+        $this->originalEnv = $_ENV[self::CAPTCHA_ENV] ?? null;
+        $this->originalServer = $_SERVER[self::CAPTCHA_ENV] ?? null;
 
-        $this->getTestClient()->disableReboot();
-        $this->getTestClient()->getContainer()->set(RegistrationFormType::class, new RegistrationFormType(true));
+        putenv(self::CAPTCHA_ENV . '=1');
+        $_ENV[self::CAPTCHA_ENV] = $_SERVER[self::CAPTCHA_ENV] = '1';
+
+        parent::setUp();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        putenv(false === $this->originalGetenv ? self::CAPTCHA_ENV : self::CAPTCHA_ENV . '=' . $this->originalGetenv);
+
+        if (null === $this->originalEnv) {
+            unset($_ENV[self::CAPTCHA_ENV]);
+        } else {
+            $_ENV[self::CAPTCHA_ENV] = $this->originalEnv;
+        }
+
+        if (null === $this->originalServer) {
+            unset($_SERVER[self::CAPTCHA_ENV]);
+        } else {
+            $_SERVER[self::CAPTCHA_ENV] = $this->originalServer;
+        }
     }
 
     public function testRegistrationAcceptsCaptcha(): void

@@ -17,7 +17,7 @@ final class UserLocaleListenerTest extends TestCase
     public function testWithLanguage(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $listener = new UserLocaleListener($session);
+        $listener = new UserLocaleListener();
 
         $user = new User();
         $user->setEnabled(true);
@@ -29,6 +29,7 @@ final class UserLocaleListenerTest extends TestCase
 
         $userToken = new UsernamePasswordToken($user, 'test');
         $request = Request::create('/');
+        $request->setSession($session);
         $event = new InteractiveLoginEvent($request, $userToken);
 
         $listener->onInteractiveLogin($event);
@@ -39,7 +40,7 @@ final class UserLocaleListenerTest extends TestCase
     public function testWithoutLanguage(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $listener = new UserLocaleListener($session);
+        $listener = new UserLocaleListener();
 
         $user = new User();
         $user->setEnabled(true);
@@ -50,6 +51,7 @@ final class UserLocaleListenerTest extends TestCase
 
         $userToken = new UsernamePasswordToken($user, 'test');
         $request = Request::create('/');
+        $request->setSession($session);
         $event = new InteractiveLoginEvent($request, $userToken);
 
         $listener->onInteractiveLogin($event);
@@ -60,7 +62,7 @@ final class UserLocaleListenerTest extends TestCase
     public function testWithLanguageFromSession(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $listener = new UserLocaleListener($session);
+        $listener = new UserLocaleListener();
         $session->set('_locale', 'de');
 
         $user = new User();
@@ -73,6 +75,7 @@ final class UserLocaleListenerTest extends TestCase
 
         $userToken = new UsernamePasswordToken($user, 'test');
         $request = Request::create('/');
+        $request->setSession($session);
         $event = new InteractiveLoginEvent($request, $userToken);
 
         $listener->onInteractiveLogin($event);
