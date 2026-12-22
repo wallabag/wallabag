@@ -212,7 +212,7 @@ class EntryController extends AbstractController
                 ]));
             }
 
-            $this->updateEntry($entry);
+            $this->addFlash('notice', $this->updateEntry($entry));
 
             $this->entityManager->persist($entry);
             $this->entityManager->flush();
@@ -241,7 +241,7 @@ class EntryController extends AbstractController
         $entry->setUrl($request->query->get('url'));
 
         if (false === $this->checkIfEntryAlreadyExists($entry)) {
-            $this->updateEntry($entry);
+            $this->addFlash('notice', $this->updateEntry($entry));
 
             $this->entityManager->persist($entry);
             $this->entityManager->flush();
@@ -440,7 +440,7 @@ class EntryController extends AbstractController
             throw new BadRequestHttpException('Bad CSRF token.');
         }
 
-        $this->updateEntry($entry, 'entry_reloaded');
+        $message = $this->updateEntry($entry, 'entry_reloaded');
 
         // if refreshing entry failed, don't save it
         if ($this->fetchingErrorMessage === $entry->getContent()) {
@@ -451,6 +451,8 @@ class EntryController extends AbstractController
                 EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
             ]));
         }
+
+        $this->addFlash('notice', $message);
 
         $this->entityManager->persist($entry);
         $this->entityManager->flush();
@@ -755,8 +757,10 @@ class EntryController extends AbstractController
      * In case it fails, $entry->getContent will return an error message.
      *
      * @param string $prefixMessage Should be the translation key: entry_saved or entry_reloaded
+     *
+     * @return string The translation key of the flash message to display
      */
-    private function updateEntry(Entry $entry, string $prefixMessage = 'entry_saved'): void
+    private function updateEntry(Entry $entry, string $prefixMessage = 'entry_saved'): string
     {
         $message = 'flashes.entry.notice.' . $prefixMessage;
 
@@ -779,7 +783,7 @@ class EntryController extends AbstractController
             $this->contentProxy->setDefaultEntryTitle($entry);
         }
 
-        $this->addFlash('notice', $message);
+        return $message;
     }
 
     /**
