@@ -1089,6 +1089,38 @@ class ContentProxyTest extends TestCase
         $this->assertSame($expectedTitle, $this->strToHex($entry->getTitle()));
     }
 
+    public function testPdfWithInvalidCharacterInContentRemoveInvalidCharacter()
+    {
+        $tagger = $this->getTaggerMock();
+        $tagger->expects($this->once())
+            ->method('tag');
+
+        $ruleBasedIgnoreOriginProcessor = $this->getRuleBasedIgnoreOriginProcessorMock();
+
+        $graby = $this->getMockBuilder(Graby::class)
+            ->setMethods(['fetchContent'])
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $graby->expects($this->any())
+            ->method('fetchContent')
+            ->willReturn([
+                'html' => '<f- ' . $this->hexToStr('E2') . '=""></f->',
+                'title' => 'PDF',
+                'url' => '',
+                'headers' => [
+                    'content-type' => 'application/pdf',
+                ],
+                'language' => '',
+            ]);
+
+        $proxy = new ContentProxy($graby, $tagger, $ruleBasedIgnoreOriginProcessor, $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+        $entry = new Entry(new User());
+        $proxy->updateEntry($entry, 'http://0.0.0.0');
+
+        $this->assertSame('<f- =""></f->', $entry->getContent());
+    }
+
     public function testPdfWithInvalidCharacterInTitleRemoveInvalidCharacter()
     {
         /*

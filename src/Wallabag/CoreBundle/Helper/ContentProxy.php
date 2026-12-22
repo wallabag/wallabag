@@ -291,6 +291,8 @@ class ContentProxy
             }
         }
 
+        $content['html'] = $this->sanitizeUTF8Text($content['html']);
+
         $entry->setContent($content['html']);
         $entry->setReadingTime(Utils::getReadingTime($content['html']));
 
