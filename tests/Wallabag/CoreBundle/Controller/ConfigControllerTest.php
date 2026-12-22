@@ -1051,6 +1051,84 @@ class ConfigControllerTest extends WallabagCoreTestCase
         $this->assertEmpty($annotationsReset, 'Annotations were reset');
     }
 
+    public function testResetArchivedEntriesKeepsTagsOnUnreadEntries()
+    {
+        $this->logInAs('empty');
+        $client = $this->getTestClient();
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+
+        $user = static::$kernel->getContainer()->get(TokenStorageInterface::class)->getToken()->getUser();
+
+        \assert($user instanceof User);
+
+        $otherUser = $em->getRepository(User::class)->findOneByUsername('bob');
+
+        $sharedTag = new Tag();
+        $sharedTag->setLabel('shared');
+        $em->persist($sharedTag);
+
+        $otherUserTag = new Tag();
+        $otherUserTag->setLabel('other user');
+        $em->persist($otherUserTag);
+
+        $archivedOnlyTag = new Tag();
+        $archivedOnlyTag->setLabel('archived only');
+        $em->persist($archivedOnlyTag);
+
+        $entry = new Entry($user);
+        $entry->setUrl('https://www.example.org/unread');
+        $entry->setTitle('Unread');
+        $entry->addTag($sharedTag);
+        $em->persist($entry);
+
+        $entryArchived = new Entry($user);
+        $entryArchived->setUrl('https://www.example.org/archived');
+        $entryArchived->setTitle('Archived');
+        $entryArchived->addTag($sharedTag);
+        $entryArchived->addTag($otherUserTag);
+        $entryArchived->addTag($archivedOnlyTag);
+        $entryArchived->updateArchived(true);
+        $em->persist($entryArchived);
+
+        $otherUserEntry = new Entry($otherUser);
+        $otherUserEntry->setUrl('https://www.example.org/other-user');
+        $otherUserEntry->setTitle('Other user');
+        $otherUserEntry->addTag($otherUserTag);
+        $otherUserEntry->updateArchived(true);
+        $em->persist($otherUserEntry);
+
+        $em->flush();
+
+        $entryId = $entry->getId();
+        $otherUserEntryId = $otherUserEntry->getId();
+        $sharedTagId = $sharedTag->getId();
+        $archivedOnlyTagId = $archivedOnlyTag->getId();
+
+        $crawler = $client->request('GET', '/config#set3');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $form = $crawler->filter('form[name=reset-archived]')->form();
+        $client->submit($form);
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+
+        $em->clear();
+
+        $this->assertSame(1, $em->getRepository(Entry::class)->countAllEntriesByUser($user->getId()));
+
+        $entry = $em->getRepository(Entry::class)->find($entryId);
+        $this->assertSame(['shared'], $entry->getTagsLabel(), 'Unread entry keeps its tags');
+
+        $otherUserEntry = $em->getRepository(Entry::class)->find($otherUserEntryId);
+        $this->assertNotNull($otherUserEntry, 'Entries of other users are not removed');
+        $this->assertSame(['other user'], $otherUserEntry->getTagsLabel(), 'Entries of other users keep their tags');
+
+        $this->assertNotNull($em->getRepository(Tag::class)->find($sharedTagId), 'Tag still used is kept');
+        $this->assertNull($em->getRepository(Tag::class)->find($archivedOnlyTagId), 'Orphan tag is removed');
+    }
+
     public function testResetEntriesCascade()
     {
         $this->logInAs('empty');
