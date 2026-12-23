@@ -123,16 +123,34 @@ class FeedFetcher
 
         foreach ($entry->getElement()->getElementsByTagNameNS(self::MEDIA_NAMESPACE, 'content') as $media) {
             $image = $this->getEnclosureImage(['url' => $media->getAttribute('url'), 'type' => $media->getAttribute('type')]);
-            $rating = $media->getElementsByTagNameNS(self::MEDIA_NAMESPACE, 'rating')->item(0)?->textContent;
             $width = (int) $media->getAttribute('width');
 
-            if (null !== $image && 'adult' !== $rating && $width > $bestWidth) {
+            if (null !== $image && 'adult' !== $this->getMediaRating($media) && $width > $bestWidth) {
                 $best = $image;
                 $bestWidth = $width;
             }
         }
 
         return $best;
+    }
+
+    private function getMediaRating(\DOMElement $media): ?string
+    {
+        for ($node = $media; $node instanceof \DOMElement; $node = $node->parentNode) {
+            foreach ($node->childNodes as $child) {
+                if (!$child instanceof \DOMElement || self::MEDIA_NAMESPACE !== $child->namespaceURI || 'rating' !== $child->localName) {
+                    continue;
+                }
+
+                $scheme = $child->getAttribute('scheme');
+
+                if ('' === $scheme || 'urn:simple' === $scheme) {
+                    return trim($child->textContent);
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
