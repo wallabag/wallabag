@@ -300,6 +300,12 @@ services:
         tags:
             - { name: doctrine.event_listener, event: preRemove }
 
+    Wallabag\Doctrine\SQLiteSynchronousMiddleware:
+        autoconfigure: false
+        tags:
+            # Runs before test middleware opens a transaction around the connection.
+            - { name: doctrine.middleware, priority: 200 }
+
     Wallabag\Event\Subscriber\DownloadImagesSubscriber:
         arguments:
             $enabled: '@=service(''craue_config'').get(''download_images_enabled'')'
