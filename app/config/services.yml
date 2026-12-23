@@ -281,6 +281,10 @@ services:
         tags:
             - { name: doctrine.event_subscriber }
 
+    Wallabag\CoreBundle\Doctrine\SQLiteSynchronousMiddleware:
+        # Registered by SQLiteSynchronousMiddlewarePass to control the middleware order.
+        autoconfigure: false
+
     Wallabag\CoreBundle\Event\Subscriber\DownloadImagesSubscriber:
         arguments:
             $enabled: '@=service(''craue_config'').get(''download_images_enabled'')'
