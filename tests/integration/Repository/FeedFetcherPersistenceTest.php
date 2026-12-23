@@ -146,13 +146,14 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         }
     }
 
-    public function testMediaImagesSkipAdultRatingsInheritedFromTheGroupOrTheItem(): void
+    public function testMediaImagesPreferTheirThumbnailAndSkipAdultRatingsInheritedFromTheGroupOrTheItem(): void
     {
         $adult = '<media:rating scheme="urn:simple">adult</media:rating>';
         $image = static fn (string $inner = ''): string => '<media:content url="https://example.org/original.jpg" type="image/jpeg" width="800">' . $inner . '</media:content>';
 
         $this->assertMediaImages('', [
             'plain' => [$image(), 'https://example.org/original.jpg'],
+            'thumbnail' => [$image('<media:thumbnail url="https://example.org/thumb.jpg"/>'), 'https://example.org/thumb.jpg'],
             'own-adult' => [$image($adult), null],
             'item-adult' => [$adult . $image(), null],
             'group-adult' => ['<media:group>' . $adult . $image() . '</media:group>', null],

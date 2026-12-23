@@ -126,7 +126,7 @@ class FeedFetcher
             $width = (int) $media->getAttribute('width');
 
             if (null !== $image && 'adult' !== $this->getMediaRating($media) && $width > $bestWidth) {
-                $best = $image;
+                $best = $this->getMediaThumbnail($media) ?? $image;
                 $bestWidth = $width;
             }
         }
@@ -151,6 +151,13 @@ class FeedFetcher
         }
 
         return null;
+    }
+
+    private function getMediaThumbnail(\DOMElement $media): ?string
+    {
+        $url = $media->getElementsByTagNameNS(self::MEDIA_NAMESPACE, 'thumbnail')->item(0)?->getAttribute('url');
+
+        return \is_string($url) && FeedUrlValidator::isValid($url) ? $url : null;
     }
 
     /**
