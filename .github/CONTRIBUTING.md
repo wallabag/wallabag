@@ -95,7 +95,11 @@ If you have the skills, look for errors into PHP, server and application logs (s
 Note : If you have large portions of text, use [Github's Gist service](https://gist.github.com/) or other pastebin-like.
 
 ## You want to fix a bug or to add a feature
-Please fork wallabag and work with **the master branch**.
+Fork wallabag and start from the branch your pull request will target.
+
+Target `master`, where the next release is developed, for new features and by default for bug fixes. If you can reproduce the bug on the maintenance branch for the latest stable minor release, target that branch.
+
+If the maintenance branch still needs a fix that has already landed on `master`, link the original pull request and ask the maintainers whether to backport it or prepare a branch-specific fix. The maintainers handle merges from the maintenance branch into `master`.
 
 ## Run Tests and PHP formatter
 
