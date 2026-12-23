@@ -5,6 +5,7 @@ namespace Wallabag\Tests\Unit\Helper;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
@@ -48,6 +49,49 @@ final class DownloadImagesTest extends TestCase
 
         // this the base path of all image (since it's calculated using the entry id: 123)
         $this->assertStringContainsString('http://wallabag.io/assets/images/9/b/9b0ead26/', $res);
+    }
+
+    public function testReusesDownloadedImagesOnSubsequentSaves(): void
+    {
+        $client = new MockHttpClient(static fn (): MockResponse => new MockResponse(file_get_contents(__DIR__ . '/../../fixtures/unnamed.png'), [
+            'response_headers' => ['Content-Type: image/png'],
+        ]));
+        $baseFolder = sys_get_temp_dir() . '/wallabag_test_' . uniqid();
+        $download = new DownloadImages($client, $baseFolder, 'https://reader.example:4443/wallabag/', new Logger('test'));
+        $url = 'https://example.com/article';
+
+        try {
+            $html = $download->processHtml(123, '<img src="https://example.com/image.png" />', $url);
+            [$image] = DownloadImages::extractImagesUrlsFromHtml($html);
+            $this->assertStringStartsWith('https://reader.example:4443/wallabag/assets/images/', $image);
+
+            $this->assertSame($html, $download->processHtml(123, $html, $url));
+            $this->assertSame($image, $download->processSingleImage(123, $image, $url));
+            $this->assertSame(1, $client->getRequestsCount());
+        } finally {
+            (new Filesystem())->remove($baseFolder);
+        }
+    }
+
+    public function testOnlyReusesExistingImagesForTheSameEntry(): void
+    {
+        $client = new MockHttpClient(static fn (): MockResponse => new MockResponse('', ['http_code' => 404]));
+        $baseFolder = sys_get_temp_dir() . '/wallabag_test_' . uniqid();
+        $download = new DownloadImages($client, $baseFolder, 'https://reader.example/', new Logger('test', [new TestHandler()]));
+        $url = 'https://example.com/article';
+
+        try {
+            $dir = $download->getRelativePath(123);
+            $image = 'https://reader.example/assets/images/' . $dir . '/image.png';
+            touch($baseFolder . '/' . $dir . '/image.png');
+
+            $this->assertFalse($download->processSingleImage(456, $image, $url));
+            $this->assertFalse($download->processSingleImage(123, str_replace('reader.example', 'other.example', $image), $url));
+            $this->assertFalse($download->processSingleImage(123, str_replace('image.png', 'missing.png', $image), $url));
+            $this->assertSame(3, $client->getRequestsCount());
+        } finally {
+            (new Filesystem())->remove($baseFolder);
+        }
     }
 
     public function testProcessHtmlWithBadImage(): void
