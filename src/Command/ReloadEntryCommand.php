@@ -63,7 +63,7 @@ class ReloadEntryCommand extends Command
         }
 
         $methodName = $onlyNotParsed ? 'findAllEntriesIdByUserIdAndNotParsed' : 'findAllEntriesIdByUserId';
-        $entryIds = $this->entryRepository->$methodName($userId);
+        $entryIds = $this->entryRepository->{$methodName}($userId);
 
         $nbEntries = \count($entryIds);
 

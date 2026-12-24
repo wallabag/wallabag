@@ -135,7 +135,7 @@ class EntriesExport
         $functionName = 'produce' . ucfirst($format);
 
         if (method_exists($this, $functionName)) {
-            return $this->$functionName();
+            return $this->{$functionName}();
         }
 
         throw new \InvalidArgumentException(\sprintf('The format "%s" is not yet supported.', $format));
