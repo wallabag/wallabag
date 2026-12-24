@@ -28,7 +28,7 @@ class PocketHtmlImport extends HtmlImport
         return !empty($importedEntry['url']);
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('Pocket HTML Import: user is not defined');

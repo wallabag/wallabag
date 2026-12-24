@@ -35,7 +35,7 @@ class PocketCsvImport extends AbstractFileImport
         return !empty($importedEntry['url']);
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('Pocket CSV Import: user is not defined');

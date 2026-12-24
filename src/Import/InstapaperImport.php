@@ -35,7 +35,7 @@ class InstapaperImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('InstapaperImport: user is not defined');

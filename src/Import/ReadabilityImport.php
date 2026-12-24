@@ -35,7 +35,7 @@ class ReadabilityImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('ReadabilityImport: user is not defined');

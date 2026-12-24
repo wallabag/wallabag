@@ -35,7 +35,7 @@ class PinboardImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('PinboardImport: user is not defined');

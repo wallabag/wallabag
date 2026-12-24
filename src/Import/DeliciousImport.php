@@ -35,7 +35,7 @@ class DeliciousImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('DeliciousImport: user is not defined');
