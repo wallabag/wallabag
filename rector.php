@@ -3,6 +3,7 @@
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\Config\RectorConfig;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
+use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -23,6 +24,7 @@ return RectorConfig::configure()
         ],
     ])
     ->withRules([
+        DeclareStrictTypesTestsRector::class,
         SimplifyIfReturnBoolRector::class,
     ])
     ->withPhpSets()
