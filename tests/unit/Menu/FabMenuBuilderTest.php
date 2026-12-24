@@ -49,7 +49,7 @@ final class FabMenuBuilderTest extends TestCase
 
     public function testMissingRedirectOption(): void
     {
-        $builder = new FabMenuBuilder(new MenuFactory(), $this->createMock(MenuProviderInterface::class));
+        $builder = new FabMenuBuilder(new MenuFactory(), $this->createStub(MenuProviderInterface::class));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');

@@ -123,13 +123,13 @@ final class FeedFetcherTest extends TestCase
 
         return new FeedFetcher(
             $this->entityManager,
-            $this->createMock(FeedItemRepository::class),
+            $this->createStub(FeedItemRepository::class),
             $reader,
             $import ?? new FeedsImport(
                 $this->entityManager,
-                $this->createMock(ContentProxy::class),
-                $this->createMock(TagsAssigner::class),
-                $this->createMock(EventDispatcherInterface::class),
+                $this->createStub(ContentProxy::class),
+                $this->createStub(TagsAssigner::class),
+                $this->createStub(EventDispatcherInterface::class),
                 new NullLogger(),
             ),
             $config,

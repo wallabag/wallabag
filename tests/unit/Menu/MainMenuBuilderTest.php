@@ -27,12 +27,12 @@ final class MainMenuBuilderTest extends TestCase
         $builder = new MainMenuBuilder(
             new MenuFactory(),
             $authorization,
-            $this->createMock(TokenStorageInterface::class),
-            $this->createMock(EntryRepository::class),
-            $this->createMock(AnnotationRepository::class),
-            $this->createMock(TagRepository::class),
+            $this->createStub(TokenStorageInterface::class),
+            $this->createStub(EntryRepository::class),
+            $this->createStub(AnnotationRepository::class),
+            $this->createStub(TagRepository::class),
             60,
-            $this->createMock(FeedItemRepository::class),
+            $this->createStub(FeedItemRepository::class),
         );
 
         $menu = $builder->createMenu([]);
@@ -51,12 +51,12 @@ final class MainMenuBuilderTest extends TestCase
         $builder = new MainMenuBuilder(
             $factory,
             $authorization,
-            $this->createMock(TokenStorageInterface::class),
-            $this->createMock(EntryRepository::class),
-            $this->createMock(AnnotationRepository::class),
-            $this->createMock(TagRepository::class),
+            $this->createStub(TokenStorageInterface::class),
+            $this->createStub(EntryRepository::class),
+            $this->createStub(AnnotationRepository::class),
+            $this->createStub(TagRepository::class),
             0,
-            $this->createMock(FeedItemRepository::class),
+            $this->createStub(FeedItemRepository::class),
         );
         $menu = $builder->createMenu([]);
         $stack = new RequestStack();

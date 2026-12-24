@@ -87,8 +87,8 @@ final class EntryShareMenuBuilderTest extends TestCase
     {
         $builder = new EntryShareMenuBuilder(
             new MenuFactory(),
-            $this->createMock(AuthorizationCheckerInterface::class),
-            $this->createMock(Config::class),
+            $this->createStub(AuthorizationCheckerInterface::class),
+            $this->createStub(Config::class),
             new EntriesList(new RequestStack()),
         );
 

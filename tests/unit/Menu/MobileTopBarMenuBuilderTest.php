@@ -51,7 +51,7 @@ final class MobileTopBarMenuBuilderTest extends TestCase
 
     public function testMissingRedirectOption(): void
     {
-        $builder = new MobileTopBarMenuBuilder(new MenuFactory(), $this->createMock(MenuProviderInterface::class), new EntriesList(new RequestStack()));
+        $builder = new MobileTopBarMenuBuilder(new MenuFactory(), $this->createStub(MenuProviderInterface::class), new EntriesList(new RequestStack()));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');
