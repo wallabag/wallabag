@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Wallabag\Controller\EntryController;
 use Wallabag\Helper\EntriesList;
 
-class EntriesListTest extends TestCase
+final class EntriesListTest extends TestCase
 {
     public static function dataForSanitize(): iterable
     {
