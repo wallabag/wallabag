@@ -37,7 +37,7 @@ final class CreateConfigListenerTest extends TestCase
             1,
             1,
             1,
-            $this->createMock(RequestStack::class),
+            $this->createStub(RequestStack::class),
         );
 
         $this->dispatcher = new EventDispatcher();

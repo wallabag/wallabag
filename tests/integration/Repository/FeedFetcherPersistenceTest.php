@@ -258,9 +258,9 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
             $em->getRepository(FeedItem::class),
             $reader,
             static::getContainer()->get(FeedsImport::class),
-            $this->createMock(Config::class),
-            $this->createMock(ProducerInterface::class),
-            $this->createMock(ProducerInterface::class),
+            $this->createStub(Config::class),
+            $this->createStub(ProducerInterface::class),
+            $this->createStub(ProducerInterface::class),
         );
     }
 

@@ -11,11 +11,11 @@ final class EpubContentCleanerTest extends TestCase
 {
     public function testCleanReturnsXhtml(): void
     {
-        $cleaner = new EpubContentCleaner($this->createMock(InstanceImageLocator::class));
+        $cleaner = new EpubContentCleaner($this->createStub(InstanceImageLocator::class));
 
         $this->assertSame(
             '<p>a<br/>b' . "\u{a0}" . 'c</p><hr/>',
-            $cleaner->clean($this->createMock(EPub::class), '<!-- comment --><p>a<br>b&nbsp;c<hr></p>'),
+            $cleaner->clean($this->createStub(EPub::class), '<!-- comment --><p>a<br>b&nbsp;c<hr></p>'),
         );
     }
 
@@ -54,7 +54,7 @@ final class EpubContentCleanerTest extends TestCase
         $book = $this->createMock(EPub::class);
         $book->expects($this->never())->method('addFile');
 
-        $result = (new EpubContentCleaner($this->createMock(InstanceImageLocator::class)))->clean($book, '<img src="http://example.org/image.png"/>');
+        $result = (new EpubContentCleaner($this->createStub(InstanceImageLocator::class)))->clean($book, '<img src="http://example.org/image.png"/>');
 
         $this->assertSame('<img src="http://example.org/image.png"/>', $result);
     }

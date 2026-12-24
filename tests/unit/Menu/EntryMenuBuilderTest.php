@@ -57,10 +57,10 @@ final class EntryMenuBuilderTest extends TestCase
     {
         $builder = new EntryMenuBuilder(
             new MenuFactory(),
-            $this->createMock(AuthorizationCheckerInterface::class),
-            $this->createMock(Config::class),
-            $this->createMock(MenuProviderInterface::class),
-            $this->createMock(WallabagExtension::class),
+            $this->createStub(AuthorizationCheckerInterface::class),
+            $this->createStub(Config::class),
+            $this->createStub(MenuProviderInterface::class),
+            $this->createStub(WallabagExtension::class),
             new EntriesList(new RequestStack()),
         );
 
