@@ -78,6 +78,6 @@ class CryptoProxy
      */
     private function mask($value): string
     {
-        return \strlen($value) > 0 ? $value[0] . '*****' . $value[\strlen($value) - 1] : 'Empty value';
+        return '' !== (string) $value ? $value[0] . '*****' . $value[\strlen($value) - 1] : 'Empty value';
     }
 }
