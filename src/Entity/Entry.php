@@ -523,7 +523,7 @@ class Entry
     /**
      * @return Collection<Annotation>
      */
-    public function getAnnotations()
+    public function getAnnotations(): Collection
     {
         return $this->annotations;
     }

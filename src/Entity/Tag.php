@@ -119,7 +119,7 @@ class Tag implements \Stringable
      *
      * @return Collection<Entry>
      */
-    public function getEntries()
+    public function getEntries(): Collection
     {
         return $this->entries;
     }
