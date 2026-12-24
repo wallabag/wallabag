@@ -42,7 +42,7 @@ class StringToListTransformer implements DataTransformerInterface
      *
      * @return array|null
      */
-    public function reverseTransform($string)
+    public function reverseTransform($string): ?array
     {
         if (null === $string) {
             return null;
