@@ -57,7 +57,7 @@ class CryptoProxy
         try {
             return Crypto::decrypt($cryptedValue, $this->loadKey());
         } catch (WrongKeyOrModifiedCiphertextException $e) {
-            throw new \RuntimeException('Decrypt fail: ' . $e->getMessage());
+            throw new \RuntimeException('Decrypt fail: ' . $e->getMessage(), previous: $e);
         }
     }
 
