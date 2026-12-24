@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Integration\Command\Import;
 
 use M6Web\Component\RedisMock\RedisMockFactory;

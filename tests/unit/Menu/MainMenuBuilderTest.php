@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Unit\Menu;
 
 use Knp\Menu\Matcher\Voter\RouteVoter;

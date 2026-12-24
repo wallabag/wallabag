@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Integration\Doctrine;
 
 use Doctrine\DBAL\Platforms\SqlitePlatform;
