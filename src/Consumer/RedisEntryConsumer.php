@@ -26,7 +26,7 @@ class RedisEntryConsumer extends AbstractConsumer implements Job
      *
      * @return false
      */
-    public function isStopJob($job)
+    public function isStopJob($job): bool
     {
         return false;
     }
@@ -39,7 +39,7 @@ class RedisEntryConsumer extends AbstractConsumer implements Job
      *
      * @return true
      */
-    public function isMyJob($job)
+    public function isMyJob($job): bool
     {
         return true;
     }

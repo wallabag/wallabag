@@ -47,7 +47,7 @@ class UrlListImport extends AbstractFileImport
         return \is_string($scheme) && \in_array(strtolower($scheme), ['http', 'https'], true) && !empty($host);
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('URL list Import: user is not defined');

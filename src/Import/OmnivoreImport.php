@@ -35,7 +35,7 @@ class OmnivoreImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('OmnivoreImport: user is not defined');
