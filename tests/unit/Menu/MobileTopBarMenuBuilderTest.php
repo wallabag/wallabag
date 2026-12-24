@@ -49,6 +49,25 @@ final class MobileTopBarMenuBuilderTest extends TestCase
         yield 'decorated actions' => [['custom', 'delete', 'star']];
     }
 
+    public function testAdjacentEntriesAreAddedAfterTheActions(): void
+    {
+        $factory = new MenuFactory();
+        $source = $factory->createItem('actions');
+        $source->addChild('archive');
+        $source->addChild('delete');
+        $provider = $this->createMock(MenuProviderInterface::class);
+        $provider->method('get')->willReturn($source);
+
+        $menu = (new MobileTopBarMenuBuilder($factory, $provider, new EntriesList(new RequestStack())))->createMenu([
+            'entry' => new Entry(new User()),
+            'redirect' => '/view/1',
+            'previous_entry_id' => 3,
+            'next_entry_id' => 2,
+        ]);
+
+        $this->assertSame(['archive', 'previous', 'next'], array_keys($menu->getChild('right')->getChildren()));
+    }
+
     public function testMissingRedirectOption(): void
     {
         $builder = new MobileTopBarMenuBuilder(new MenuFactory(), $this->createMock(MenuProviderInterface::class), new EntriesList(new RequestStack()));

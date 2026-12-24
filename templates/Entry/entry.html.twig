@@ -5,15 +5,16 @@
 {% block body_class %}entry{% endblock %}
 
 {% set current_path = app.request.requestUri %}
+{% set menu_options = {entry: entry, redirect: current_path, previous_entry_id: previousEntryId, next_entry_id: nextEntryId} %}
 
 {% block menu %}
     <div class="progress">
         <div class="determinate" data-controller="scroll-indicator" data-action="scroll@window->scroll-indicator#updateWidth"></div>
     </div>
-    {{ knp_menu_render(knp_menu_get('wallabag_mobile_topbar', [], {entry: entry, redirect: current_path}), {
+    {{ knp_menu_render(knp_menu_get('wallabag_mobile_topbar', [], menu_options), {
         template: 'Menu/mobile_topbar.html.twig',
     }) }}
-    {{ knp_menu_render(knp_menu_get('wallabag_entry', [], {entry: entry, redirect: current_path}), {
+    {{ knp_menu_render(knp_menu_get('wallabag_entry', [], menu_options), {
         template: 'Menu/sidebar.html.twig',
     }) }}
 

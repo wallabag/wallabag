@@ -13,11 +13,14 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdaterInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Wallabag\Entity\Entry;
@@ -48,6 +51,8 @@ class EntryController extends AbstractController
         private readonly FilterBuilderUpdaterInterface $filterBuilderUpdater,
         private readonly ContentProxy $contentProxy,
         private readonly Security $security,
+        private readonly EntriesList $entriesList,
+        private readonly RouterInterface $router,
         private readonly string $fetchingErrorMessage,
     ) {
     }
@@ -445,7 +450,7 @@ class EntryController extends AbstractController
             [
                 'entry' => $entry,
                 'list' => EntriesList::fromRequest($request),
-            ],
+            ] + $this->findAdjacentEntries($request, $entry),
         );
     }
 
@@ -697,43 +702,14 @@ class EntryController extends AbstractController
      */
     private function showEntries(string $type, Request $request, $page)
     {
-        $searchTerm = (isset($request->query->all('search_entry')['term']) ? trim((string) $request->query->all('search_entry')['term']) : '');
-        $currentRoute = $request->query->get('currentRoute') ?? '';
-        $currentEntryId = $request->attributes->getInt('id');
+        $formOptions = match ($type) {
+            'starred' => ['filter_starred' => true],
+            'archive' => ['filter_archived' => true],
+            'unread' => ['filter_unread' => true],
+            default => [],
+        };
 
-        $formOptions = [];
-
-        switch ($type) {
-            case 'search':
-                $qb = $this->entryRepository->getBuilderForSearchByUser($this->getUser()->getId(), $searchTerm, $currentRoute);
-                break;
-            case 'untagged':
-                $qb = $this->entryRepository->getBuilderForUntaggedByUser($this->getUser()->getId());
-                break;
-            case 'starred':
-                $qb = $this->entryRepository->getBuilderForStarredByUser($this->getUser()->getId());
-                $formOptions['filter_starred'] = true;
-                break;
-            case 'archive':
-                $qb = $this->entryRepository->getBuilderForArchiveByUser($this->getUser()->getId());
-                $formOptions['filter_archived'] = true;
-                break;
-            case 'annotated':
-                $qb = $this->entryRepository->getBuilderForAnnotationsByUser($this->getUser()->getId());
-                break;
-            case 'unread':
-                $qb = $this->entryRepository->getBuilderForUnreadByUser($this->getUser()->getId());
-                $formOptions['filter_unread'] = true;
-                break;
-            case 'same-domain':
-                $qb = $this->entryRepository->getBuilderForSameDomainByUser($this->getUser()->getId(), $currentEntryId);
-                break;
-            case 'all':
-                $qb = $this->entryRepository->getBuilderForAllByUser($this->getUser()->getId());
-                break;
-            default:
-                throw new \InvalidArgumentException(\sprintf('Type "%s" is not implemented.', $type));
-        }
+        $qb = $this->getListQueryBuilder($type, $request);
 
         $request->getSession()->set(self::LAST_ENTRIES_LIST_SESSION_KEY, $request->getRequestUri());
 
@@ -761,10 +737,98 @@ class EntryController extends AbstractController
                 'form' => $form->createView(),
                 'entries' => $entries,
                 'currentPage' => $page,
-                'searchTerm' => $searchTerm,
+                'searchTerm' => $this->getSearchTerm($request),
                 'isFiltered' => $form->isSubmitted(),
             ],
         );
+    }
+
+    /**
+     * Returns the query builder of the entries list of the given type, without its filters.
+     */
+    private function getListQueryBuilder(string $type, Request $request): QueryBuilder
+    {
+        $userId = $this->getUser()->getId();
+
+        return match ($type) {
+            'search' => $this->entryRepository->getBuilderForSearchByUser($userId, $this->getSearchTerm($request), $request->query->get('currentRoute') ?? ''),
+            'untagged' => $this->entryRepository->getBuilderForUntaggedByUser($userId),
+            'starred' => $this->entryRepository->getBuilderForStarredByUser($userId),
+            'archive' => $this->entryRepository->getBuilderForArchiveByUser($userId),
+            'annotated' => $this->entryRepository->getBuilderForAnnotationsByUser($userId),
+            'unread' => $this->entryRepository->getBuilderForUnreadByUser($userId),
+            'same-domain' => $this->entryRepository->getBuilderForSameDomainByUser($userId, $request->attributes->getInt('id')),
+            'all' => $this->entryRepository->getBuilderForAllByUser($userId),
+            default => throw new \InvalidArgumentException(\sprintf('Type "%s" is not implemented.', $type)),
+        };
+    }
+
+    private function getSearchTerm(Request $request): string
+    {
+        return trim((string) ($request->query->all('search_entry')['term'] ?? ''));
+    }
+
+    /**
+     * Find the entries displayed before and after the given one in the list it was opened from.
+     *
+     * @return array{previousEntryId: int|null, nextEntryId: int|null}
+     */
+    private function findAdjacentEntries(Request $request, Entry $entry): array
+    {
+        $adjacentEntries = ['previousEntryId' => null, 'nextEntryId' => null];
+
+        $list = $this->entriesList->getLast();
+        $baseUrl = $request->getBaseUrl();
+
+        if (null === $list || !str_starts_with($list, $baseUrl . '/')) {
+            return $adjacentEntries;
+        }
+
+        [$path, $queryString] = explode('?', substr($list, \strlen($baseUrl)), 2) + [1 => ''];
+        parse_str($queryString, $query);
+
+        try {
+            $attributes = $this->router->match($path);
+            $listRequest = new Request($query, [], $attributes);
+            $route = $attributes['_route'];
+
+            switch ($route) {
+                case 'tag_entries':
+                    $qb = $this->entryRepository->getBuilderForTagSlugByUser($this->getUser()->getId(), $attributes['slug']);
+                    break;
+                case 'all':
+                case 'annotated':
+                case 'archive':
+                case 'same_domain':
+                case 'search':
+                case 'starred':
+                case 'unread':
+                case 'untagged':
+                    $qb = $this->getListQueryBuilder(str_replace('_', '-', $route), $listRequest);
+
+                    // building the filter form queries the languages of the user, so only do it when filters are given
+                    if ($listRequest->query->has('entry_filter')) {
+                        $this->applyEntryFilters($listRequest, $qb);
+                    }
+                    break;
+                default:
+                    return $adjacentEntries;
+            }
+        } catch (RoutingException|BadRequestException) {
+            // the list comes from the query string, so it can be anything
+            return $adjacentEntries;
+        }
+
+        $sortBy = match ($route) {
+            'archive' => 'archivedAt',
+            'starred' => 'starredAt',
+            default => 'createdAt',
+        };
+
+        return [
+            'previousEntryId' => $this->entryRepository->findPreviousEntryId($qb, $entry, $sortBy),
+            'nextEntryId' => $this->entryRepository->findNextEntryId($qb, $entry, $sortBy),
+        ];
     }
 
     /**

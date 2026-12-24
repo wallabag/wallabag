@@ -184,6 +184,12 @@
   .card-stacked div.metadata .reading-time {
     display: none;
   }
+
+  .entry nav .nav-panel-item li > a,
+  .entry nav .nav-panel-item li button {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }
 
 @media only print {
