@@ -64,7 +64,7 @@ class WallabagV1Import extends WallabagImport
         return $data;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         $importedEntry['is_read'] = 1;
 

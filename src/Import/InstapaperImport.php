@@ -157,7 +157,7 @@ class InstapaperImport extends AbstractFileImport
         return $entry;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         $importedEntry['is_archived'] = 1;
 
