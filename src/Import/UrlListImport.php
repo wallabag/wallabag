@@ -96,7 +96,7 @@ class UrlListImport extends AbstractFileImport
             $entries[$url] = $entry;
         }
 
-        if (empty($entries)) {
+        if ([] === $entries) {
             $this->logger->error('URL list Import: no URL found in imported file');
 
             return false;
