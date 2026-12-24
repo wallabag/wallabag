@@ -741,11 +741,11 @@ final class ContentProxyTest extends TestCase
     {
         return [
             'script and comment' => [
-                '<strong>Script inside:</strong> <!--[if gte IE 4]><script>alert(\'lol\');</script><![endif]--><br />',
+                "<strong>Script inside:</strong> <!--[if gte IE 4]><script>alert('lol');</script><![endif]--><br />",
                 'lol',
             ],
             'script' => [
-                '<strong>Script inside:</strong><script>alert(\'lol\');</script>',
+                "<strong>Script inside:</strong><script>alert('lol');</script>",
                 'script',
             ],
         ];
