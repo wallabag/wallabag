@@ -87,7 +87,7 @@ class CleanDuplicatesCommandTest extends WallabagKernelTestCase
         $nbEntries = $em->getRepository(Entry::class)->findAllByUrlAndUserId($url, $userId);
         $this->assertCount(1, $nbEntries);
 
-        $query = $em->createQuery('DELETE FROM Wallabag\Entity\Entry e WHERE e.url = :url');
+        $query = $em->createQuery('DELETE FROM ' . Entry::class . ' e WHERE e.url = :url');
         $query->setParameter('url', $url);
         $query->execute();
     }

@@ -8,6 +8,7 @@ use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Wallabag\Controller\AnnotationController;
 use Wallabag\Entity\Annotation;
 use Wallabag\Entity\Entry;
 
@@ -41,7 +42,7 @@ class AnnotationRestController extends WallabagRestController
     #[IsGranted('LIST_ANNOTATIONS', subject: 'entry')]
     public function getAnnotationsAction(Entry $entry)
     {
-        return $this->forward('Wallabag\Controller\AnnotationController::getAnnotationsAction', [
+        return $this->forward(AnnotationController::class . '::getAnnotationsAction', [
             'entry' => $entry,
         ]);
     }
@@ -105,7 +106,7 @@ class AnnotationRestController extends WallabagRestController
     #[IsGranted('CREATE_ANNOTATIONS', subject: 'entry')]
     public function postAnnotationAction(Request $request, Entry $entry)
     {
-        return $this->forward('Wallabag\Controller\AnnotationController::postAnnotationAction', [
+        return $this->forward(AnnotationController::class . '::postAnnotationAction', [
             'request' => $request,
             'entry' => $entry,
         ]);
@@ -139,7 +140,7 @@ class AnnotationRestController extends WallabagRestController
     #[IsGranted('EDIT', subject: 'annotation')]
     public function putAnnotationAction(Annotation $annotation, Request $request)
     {
-        return $this->forward('Wallabag\Controller\AnnotationController::putAnnotationAction', [
+        return $this->forward(AnnotationController::class . '::putAnnotationAction', [
             'annotation' => $annotation,
             'request' => $request,
         ]);
@@ -173,7 +174,7 @@ class AnnotationRestController extends WallabagRestController
     #[IsGranted('DELETE', subject: 'annotation')]
     public function deleteAnnotationAction(Annotation $annotation)
     {
-        return $this->forward('Wallabag\Controller\AnnotationController::deleteAnnotationAction', [
+        return $this->forward(AnnotationController::class . '::deleteAnnotationAction', [
             'annotation' => $annotation,
         ]);
     }

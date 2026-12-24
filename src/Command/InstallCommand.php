@@ -375,8 +375,8 @@ class InstallCommand extends Command
         $this->io->section('Step 4 of 4: Config setup.');
 
         // cleanup before insert new stuff
-        $this->entityManager->createQuery('DELETE FROM Wallabag\Entity\InternalSetting')->execute();
-        $this->entityManager->createQuery('DELETE FROM Wallabag\Entity\IgnoreOriginInstanceRule')->execute();
+        $this->entityManager->createQuery('DELETE FROM ' . InternalSetting::class)->execute();
+        $this->entityManager->createQuery('DELETE FROM ' . IgnoreOriginInstanceRule::class)->execute();
 
         foreach ($this->defaultSettings as $setting) {
             $newSetting = new InternalSetting();
