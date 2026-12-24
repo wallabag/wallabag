@@ -270,6 +270,13 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         $this->googleAuthenticator = $googleAuthenticator;
     }
 
+    public function disableGoogleAuthenticator(): void
+    {
+        $this->googleAuthenticator = false;
+        $this->googleAuthenticatorSecret = '';
+        $this->backupCodes = null;
+    }
+
     /**
      * Used in the user config form to be "like" the email option.
      */

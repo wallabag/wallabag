@@ -1430,6 +1430,7 @@ class ConfigControllerTest extends WallabagTestCase
 
         $user->setGoogleAuthenticatorSecret('Google2FA');
         $user->setGoogleAuthenticator(true);
+        $user->setBackupCodes([password_hash('backup-code', \PASSWORD_DEFAULT)]);
         $em->persist($user);
         $em->flush();
 
@@ -1447,7 +1448,7 @@ class ConfigControllerTest extends WallabagTestCase
             ->getRepository(User::class)
             ->findOneByUsername('admin');
 
-        $this->assertEmpty($user->getGoogleAuthenticatorSecret());
+        $this->assertSame('', $user->getGoogleAuthenticatorSecret());
         $this->assertEmpty($user->getBackupCodes());
         $this->assertFalse($user->isGoogleTwoFactor());
     }

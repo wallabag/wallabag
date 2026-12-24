@@ -352,9 +352,7 @@ class ConfigController extends AbstractController
 
         $user = $this->getUser();
 
-        $user->setGoogleAuthenticatorSecret('');
-        $user->setGoogleAuthenticator(false);
-        $user->setBackupCodes(null);
+        $user->disableGoogleAuthenticator();
 
         $this->userManager->updateUser($user);
         $this->entityManager->flush();
