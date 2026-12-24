@@ -4,17 +4,17 @@ namespace Wallabag\Import;
 
 class WallabagV2Import extends WallabagImport
 {
-    public function getName()
+    public function getName(): string
     {
         return 'wallabag v2';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_wallabag_v2';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.wallabag_v2.description';
     }

@@ -8,17 +8,17 @@ class PinboardImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Pinboard';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_pinboard';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.pinboard.description';
     }

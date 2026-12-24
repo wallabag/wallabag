@@ -42,7 +42,7 @@ class ElcuratorController extends WallabagController
         return $this->elcuratorImport;
     }
 
-    protected function getImportTemplate()
+    protected function getImportTemplate(): string
     {
         return 'Import/Elcurator/index.html.twig';
     }

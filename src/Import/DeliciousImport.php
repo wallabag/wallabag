@@ -8,17 +8,17 @@ class DeliciousImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Delicious';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_delicious';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.delicious.description';
     }

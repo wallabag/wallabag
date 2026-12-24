@@ -8,17 +8,17 @@ class OmnivoreImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Omnivore';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_omnivore';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.omnivore.description';
     }
