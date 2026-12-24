@@ -9,7 +9,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Wallabag\Event\Subscriber\DisabledImporterSubscriber;
 
-class DisabledImporterSubscriberTest extends TestCase
+final class DisabledImporterSubscriberTest extends TestCase
 {
     public function testDisabledImporterRouteIsNotFound(): void
     {
