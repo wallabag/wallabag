@@ -21,7 +21,6 @@ final class AppKernelLegacyRedisTest extends TestCase
         $container->setParameter('redis_password', $password);
 
         $method = new \ReflectionMethod(\AppKernel::class, 'getLegacyRedisUrl');
-        $method->setAccessible(true);
         $parameters = Parameters::create($method->invoke(new \AppKernel('test', false), $container));
 
         $this->assertSame($scheme, $parameters->scheme);
