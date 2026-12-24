@@ -72,7 +72,7 @@ class TagRestController extends WallabagRestController
 
         $tags = $tagRepository->findByLabelsAndUser([$label], $this->getUser()->getId());
 
-        if (empty($tags)) {
+        if ([] === $tags) {
             throw $this->createNotFoundException('Tag not found');
         }
 
@@ -120,7 +120,7 @@ class TagRestController extends WallabagRestController
 
         $tags = $tagRepository->findByLabelsAndUser(explode(',', $tagsLabels), $this->getUser()->getId());
 
-        if (empty($tags)) {
+        if ([] === $tags) {
             throw $this->createNotFoundException('Tags not found');
         }
 
@@ -164,7 +164,7 @@ class TagRestController extends WallabagRestController
 
         $tagFromDb = $tagRepository->findByLabelsAndUser([$tag->getLabel()], $this->getUser()->getId());
 
-        if (empty($tagFromDb)) {
+        if ([] === $tagFromDb) {
             throw $this->createNotFoundException('Tag not found');
         }
 
