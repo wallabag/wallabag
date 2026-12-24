@@ -13,7 +13,7 @@ class RedisEntryConsumer extends AbstractConsumer implements Job
      *
      * @return bool
      */
-    public function manage($job)
+    public function manage($job): bool
     {
         return $this->handleMessage($job);
     }
