@@ -3,6 +3,10 @@
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\Config\RectorConfig;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
+use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\BareCreateMockAssignToDirectUseRector;
+use Rector\PHPUnit\PHPUnit120\Rector\CallLike\CreateStubOverCreateMockArgRector;
+use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStubRector;
+use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -23,6 +27,10 @@ return RectorConfig::configure()
         ],
     ])
     ->withRules([
+        BareCreateMockAssignToDirectUseRector::class,
+        CreateStubOverCreateMockArgRector::class,
+        ExpressionCreateMockToCreateStubRector::class,
+        FinalizeTestCaseClassRector::class,
         SimplifyIfReturnBoolRector::class,
     ])
     ->withPhpSets()
