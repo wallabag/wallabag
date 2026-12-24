@@ -330,7 +330,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
 
     public function isBackupCode(string $code): bool
     {
-        return false === $this->findBackupCode($code) ? false : true;
+        return false !== $this->findBackupCode($code);
     }
 
     public function invalidateBackupCode(string $code): void
