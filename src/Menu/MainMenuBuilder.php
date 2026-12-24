@@ -211,7 +211,7 @@ readonly class MainMenuBuilder
             return 0;
         }
 
-        return (int) $this->tagRepository->countAllTags($user->getId());
+        return $this->tagRepository->countAllTags($user->getId());
     }
 
     private function countPendingFeedItems(): int
