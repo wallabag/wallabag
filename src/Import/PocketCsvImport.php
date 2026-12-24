@@ -30,7 +30,7 @@ class PocketCsvImport extends AbstractFileImport
         return $this;
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }

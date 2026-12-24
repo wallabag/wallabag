@@ -23,7 +23,7 @@ class PocketHtmlImport extends HtmlImport
         return 'import.pocket_html.description';
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }
