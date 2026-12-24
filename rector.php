@@ -1,6 +1,8 @@
 <?php
 
+use Rector\CodeQuality\Rector\Class_\ConvertStaticToSelfRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
 use Rector\Config\RectorConfig;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 
@@ -23,7 +25,9 @@ return RectorConfig::configure()
         ],
     ])
     ->withRules([
+        ConvertStaticToSelfRector::class,
         SimplifyIfReturnBoolRector::class,
+        SimplifyQuoteEscapeRector::class,
     ])
     ->withPhpSets()
     ->withTypeCoverageLevel(0);
