@@ -4,6 +4,10 @@ services:
         arguments:
             - "%kernel.cache_dir%/doctrine/metadata"
 
+    security.password_hasher:
+        alias: security.user_password_hasher
+        public: true
+
     # fixtures
     Wallabag\Tests\Fixtures\Doctrine\:
         bind:

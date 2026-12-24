@@ -62,6 +62,9 @@ class SecurityControllerTest extends WallabagTestCase
         $user->setPassword('dxqgFKgk4TGEGodvuS/gGYadfIvpl0clfniHbySfruy0DrwFNy+7TLHERuQldxYgdiCAby+BgNPvggUB2aGdzQ==');
         $em->flush();
 
+        $hasher = self::getContainer()->get('security.password_hasher');
+        $this->assertTrue($hasher->isPasswordValid($user, 'mypassword'));
+
         $this->logInAsUsingHttp('bob');
         $this->getTestClient()->request('GET', '/config');
 
