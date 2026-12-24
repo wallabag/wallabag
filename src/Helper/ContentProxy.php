@@ -429,5 +429,7 @@ class ContentProxy
                 $entry->setUrl($url);
                 break;
         }
+
+        return null;
     }
 }
