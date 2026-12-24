@@ -17,8 +17,6 @@ use Wallabag\Repository\UserRepository;
 #[AsCommand(name: 'wallabag:api-client:create', description: 'Create an OAuth API client for an existing user')]
 class CreateApiClientCommand extends Command
 {
-    private const ALLOWED_GRANT_TYPES = ['token', 'authorization_code', 'password', 'refresh_token'];
-
     public function __construct(
         private readonly UserRepository $userRepository,
         private readonly EntityManagerInterface $entityManager,
@@ -46,8 +44,8 @@ class CreateApiClientCommand extends Command
                 'grant-types',
                 null,
                 InputOption::VALUE_REQUIRED,
-                'Comma-separated list of allowed grant types (' . implode(', ', self::ALLOWED_GRANT_TYPES) . ')',
-                implode(',', self::ALLOWED_GRANT_TYPES),
+                'Comma-separated list of allowed grant types (' . implode(', ', Client::DEVELOPER_GRANT_TYPES) . ')',
+                implode(',', Client::DEVELOPER_GRANT_TYPES),
             )
             ->addOption(
                 'format',
@@ -81,13 +79,13 @@ class CreateApiClientCommand extends Command
         }
 
         $grantTypes = array_filter(array_map(trim(...), explode(',', (string) $input->getOption('grant-types'))));
-        $invalidGrantTypes = array_diff($grantTypes, self::ALLOWED_GRANT_TYPES);
+        $invalidGrantTypes = array_diff($grantTypes, Client::DEVELOPER_GRANT_TYPES);
 
         if (!empty($invalidGrantTypes)) {
             $io->error(\sprintf(
                 'Invalid grant type(s): %s. Allowed values are: %s.',
                 implode(', ', $invalidGrantTypes),
-                implode(', ', self::ALLOWED_GRANT_TYPES),
+                implode(', ', Client::DEVELOPER_GRANT_TYPES),
             ));
 
             return 1;

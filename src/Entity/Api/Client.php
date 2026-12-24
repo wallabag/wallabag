@@ -15,6 +15,13 @@ use Wallabag\Repository\Api\ClientRepository;
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 class Client extends BaseClient
 {
+    public const DEVELOPER_GRANT_TYPES = [
+        'token',
+        'authorization_code',
+        'password',
+        'refresh_token',
+    ];
+
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]
     #[ORM\GeneratedValue(strategy: 'AUTO')]

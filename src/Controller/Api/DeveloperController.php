@@ -44,7 +44,7 @@ class DeveloperController extends AbstractController
         $clientForm->handleRequest($request);
 
         if ($clientForm->isSubmitted() && $clientForm->isValid()) {
-            $client->setAllowedGrantTypes(['token', 'authorization_code', 'password', 'refresh_token']);
+            $client->setAllowedGrantTypes(Client::DEVELOPER_GRANT_TYPES);
             $entityManager->persist($client);
             $entityManager->flush();
 
