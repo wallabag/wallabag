@@ -1388,7 +1388,7 @@ final class ContentProxyTest extends TestCase
     {
         $string = '';
 
-        for ($i = 0; $i < \strlen((string) $hex) - 1; $i += 2) {
+        for ($i = 0; $i < \strlen($hex) - 1; $i += 2) {
             $string .= \chr(hexdec($hex[$i] . $hex[$i + 1]));
         }
 

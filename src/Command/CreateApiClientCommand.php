@@ -106,7 +106,7 @@ class CreateApiClientCommand extends Command
                 $output->writeln('WALLABAG_CLIENT_SECRET="' . $client->getSecret() . '"');
                 break;
             case 'json':
-                $output->writeln((string) json_encode([
+                $output->writeln(json_encode([
                     'client_id' => $client->getPublicId(),
                     'client_secret' => $client->getSecret(),
                     'name' => $client->getName(),
