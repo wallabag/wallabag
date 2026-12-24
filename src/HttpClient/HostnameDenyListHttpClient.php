@@ -158,7 +158,7 @@ final class HostnameDenyListHttpClient implements HttpClientInterface, LoggerAwa
                 // Stop any remaining reads on the previous request before reusing its stream.
                 $context->getResponse()->cancel();
 
-                if (null === $rewindBody || !$rewindBody()) {
+                if (!$rewindBody instanceof \Closure || !$rewindBody()) {
                     throw new TransportException('Cannot replay the request body for an HTTP redirect.');
                 }
             }
