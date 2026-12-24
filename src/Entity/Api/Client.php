@@ -89,7 +89,7 @@ class Client extends BaseClient
 
     /**
      * @OA\Property(
-     *      description="Client secret used for authorization",
+     *      description="Public identifier of the OAuth client",
      *      type="string",
      *      example="3_1lpybsn0od40css4w4ko8gsc8cwwskggs8kgg448ko0owo4c84",
      * )
@@ -99,6 +99,6 @@ class Client extends BaseClient
     #[Groups(['user_api_with_client'])]
     public function getClientId(): string
     {
-        return $this->getId() . '_' . $this->getRandomId();
+        return $this->getPublicId();
     }
 }
