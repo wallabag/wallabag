@@ -495,6 +495,53 @@ class EntryControllerTest extends WallabagCoreTestCase
         $this->assertStringContainsString($entry->getTitle(), $body[0]);
     }
 
+    /**
+     * @dataProvider provideTitlesToEscape
+     */
+    public function testTitleIsEscaped(string $title, string $expectedTitle)
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl('http://example.com/title');
+        $entry->setTitle($title);
+        $entry->setContent('foo bar baz');
+        $this->getEntityManager()->persist($entry);
+        $this->getEntityManager()->flush();
+
+        $crawler = $client->request('GET', '/view/' . $entry->getId());
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertStringStartsWith($expectedTitle . ' (', $crawler->filter('title')->text());
+        $this->assertSame($expectedTitle, $crawler->filter('#article h1 > span')->text());
+        $this->assertSame('entry.view.original_article : ' . $expectedTitle, $crawler->filter('.entry-info a[href="http://example.com/title"]')->attr('title'));
+        $this->assertStringStartsWith('mailto:?subject=' . rawurlencode($expectedTitle) . '&', $crawler->filter('a[href^="mailto:"]')->attr('href'));
+
+        $crawler = $client->request('GET', '/all/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $links = $crawler->filter('.card-title[href="/view/' . $entry->getId() . '"], .card-title a[href="/view/' . $entry->getId() . '"]');
+        $this->assertCount(2, $links);
+
+        foreach ($links as $link) {
+            $this->assertSame($expectedTitle, trim($link->textContent));
+            $this->assertSame($expectedTitle, $link->getAttribute('title'));
+        }
+    }
+
+    public function provideTitlesToEscape(): array
+    {
+        return [
+            'angle brackets' => ['Why not std::atomic<com_ptr>?', 'Why not std::atomic<com_ptr>?'],
+            'html tag' => ['The "humble" <img> element', 'The "humble" <img> element'],
+            'script' => ['<script>alert("foo")</script>', '<script>alert("foo")</script>'],
+            'encoded script' => ['&lt;script&gt;alert(1)&lt;/script&gt;', '<script>alert(1)</script>'],
+            'html entities' => ['It&#8217;s Q&amp;A', 'It’s Q&A'],
+        ];
+    }
+
     public function testViewStripsHtmlFromAuthors()
     {
         $this->logInAs('admin');
