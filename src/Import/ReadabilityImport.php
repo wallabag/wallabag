@@ -113,7 +113,7 @@ class ReadabilityImport extends AbstractFileImport
         return $entry;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         $importedEntry['archive'] = 1;
 
