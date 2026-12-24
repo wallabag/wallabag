@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Unit\Security\Voter;
 
 use PHPUnit\Framework\TestCase;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Unit\Helper;
 
 use PHPUnit\Framework\TestCase;
