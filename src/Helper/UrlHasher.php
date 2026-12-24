@@ -12,8 +12,6 @@ class UrlHasher
      * Hashed url are faster to be retrieved in the database than the real url.
      *
      * @param string $algorithm
-     *
-     * @return string
      */
     public static function hashUrl(string $url, $algorithm = 'sha1'): string
     {

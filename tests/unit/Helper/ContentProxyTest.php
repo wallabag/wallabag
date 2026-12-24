@@ -1381,8 +1381,6 @@ final class ContentProxyTest extends TestCase
      * Convert hex to string.
      *
      * @see https://stackoverflow.com/a/18506801
-     *
-     * @return string
      */
     private function hexToStr(string $hex): string
     {
