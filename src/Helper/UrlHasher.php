@@ -15,7 +15,7 @@ class UrlHasher
      *
      * @return string
      */
-    public static function hashUrl(string $url, $algorithm = 'sha1')
+    public static function hashUrl(string $url, $algorithm = 'sha1'): string
     {
         return hash($algorithm, urldecode($url));
     }

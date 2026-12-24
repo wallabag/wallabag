@@ -24,7 +24,7 @@ class StringToListTransformer implements DataTransformerInterface
      *
      * @return string
      */
-    public function transform($list)
+    public function transform($list): string
     {
         if (null === $list) {
             return '';
