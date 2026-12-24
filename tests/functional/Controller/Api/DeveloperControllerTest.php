@@ -39,6 +39,7 @@ class DeveloperControllerTest extends WallabagTestCase
         $this->assertNotNull($apiClient);
         $this->assertSame($apiClient->getPublicId(), $clientId);
         $this->assertSame('admin', $apiClient->getUser()->getUsername());
+        $this->assertSame([null], $apiClient->getRedirectUris());
         $this->assertSame(['token', 'authorization_code', 'password', 'refresh_token'], $apiClient->getAllowedGrantTypes());
 
         $client = $this->getNewClient();
