@@ -1384,7 +1384,7 @@ final class ContentProxyTest extends TestCase
      *
      * @return string
      */
-    private function hexToStr(string $hex)
+    private function hexToStr(string $hex): string
     {
         $string = '';
 

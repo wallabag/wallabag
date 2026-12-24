@@ -702,7 +702,7 @@ class Entry
     /**
      * Format the entry language to a valid html lang attribute.
      */
-    public function getHTMLLanguage()
+    public function getHTMLLanguage(): string
     {
         $parsedLocale = \Locale::parseLocale($this->getLanguage());
         $lang = '';

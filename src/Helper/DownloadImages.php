@@ -311,7 +311,7 @@ class DownloadImages
      *
      * @return string
      */
-    public function getRelativePath($entryId, $createFolder = true)
+    public function getRelativePath($entryId, $createFolder = true): string
     {
         $hashId = hash('crc32', (string) $entryId);
         $relativePath = $hashId[0] . '/' . $hashId[1] . '/' . $hashId;
