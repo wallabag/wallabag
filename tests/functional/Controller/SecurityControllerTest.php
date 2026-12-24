@@ -2,6 +2,8 @@
 
 namespace Wallabag\Tests\Functional\Controller;
 
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use Symfony\Component\Dotenv\Dotenv;
 use Wallabag\Entity\User;
 use Wallabag\Tests\Functional\WallabagTestCase;
@@ -72,10 +74,19 @@ class SecurityControllerTest extends WallabagTestCase
      */
     public function testLoginRejectsInvalidCredentials(string $username, string $password): void
     {
+        $client = $this->getTestClient();
+        $client->disableReboot();
+        $handler = new TestHandler(Logger::ERROR);
+        static::getContainer()->get('monolog.logger')->pushHandler($handler);
+
         $this->logInAsUsingHttp($username, $password);
         $this->assertResponseRedirects('http://localhost/login');
+        $this->assertCount(1, array_filter(
+            $handler->getRecords(),
+            static fn ($record): bool => str_starts_with($record['message'], 'Authentication failure for user "' . $username . '"'),
+        ));
 
-        $this->getTestClient()->request('GET', '/config');
+        $client->request('GET', '/config');
         $this->assertResponseRedirects('http://localhost/login');
     }
 
