@@ -124,7 +124,7 @@ class Tag implements \Stringable
         return $this->entries;
     }
 
-    public function getEntriesByUserId($userId)
+    public function getEntriesByUserId($userId): ArrayCollection
     {
         $filteredEntries = new ArrayCollection();
 
