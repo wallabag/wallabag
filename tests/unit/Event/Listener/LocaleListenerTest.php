@@ -78,8 +78,6 @@ final class LocaleListenerTest extends TestCase
 
     private function getEvent(Request $request): RequestEvent
     {
-        $kernel = $this->createMock(HttpKernelInterface::class);
-
-        return new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+        return new RequestEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
     }
 }
