@@ -70,7 +70,7 @@ class DeliciousImport extends AbstractFileImport
         return true;
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }

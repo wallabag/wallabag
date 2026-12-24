@@ -21,7 +21,7 @@ class ChromeImport extends BrowserImport
         return 'import.chrome.description';
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }
