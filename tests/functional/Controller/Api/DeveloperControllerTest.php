@@ -32,13 +32,14 @@ class DeveloperControllerTest extends WallabagTestCase
         [$name, $clientId, $clientSecret] = $credentials;
         $this->assertSame('My app', $name);
 
+        $this->getEntityManager()->clear();
         $apiClient = $this->getEntityManager()->getRepository(Client::class)->findOneBy([
             'name' => 'My app',
         ]);
         $this->assertNotNull($apiClient);
         $this->assertSame($apiClient->getPublicId(), $clientId);
         $this->assertSame('admin', $apiClient->getUser()->getUsername());
-        $this->assertContains('refresh_token', $apiClient->getAllowedGrantTypes());
+        $this->assertSame(['token', 'authorization_code', 'password', 'refresh_token'], $apiClient->getAllowedGrantTypes());
 
         $client = $this->getNewClient();
         $client->request('POST', '/oauth/v2/token', [

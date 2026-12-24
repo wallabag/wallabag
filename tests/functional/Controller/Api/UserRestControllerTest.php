@@ -3,6 +3,8 @@
 namespace Wallabag\Tests\Functional\Controller\Api;
 
 use Craue\ConfigBundle\Util\Config;
+use Doctrine\ORM\EntityManagerInterface;
+use Wallabag\Entity\Api\Client;
 
 class UserRestControllerTest extends WallabagApiTestCase
 {
@@ -70,6 +72,13 @@ class UserRestControllerTest extends WallabagApiTestCase
         $this->assertArrayHasKey('client_id', $content['default_client']);
 
         $this->assertSame('Default client', $content['default_client']['name']);
+
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $client = $em->getRepository(Client::class)->findOneBy(['user' => $content['id']]);
+        $this->assertNotNull($client);
+        $this->assertSame($client->getPublicId(), $content['default_client']['client_id']);
+        $this->assertSame(['authorization_code'], $client->getAllowedGrantTypes());
 
         $this->assertSame('application/json', $this->client->getResponse()->headers->get('Content-Type'));
 
