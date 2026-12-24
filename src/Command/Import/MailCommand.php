@@ -118,7 +118,7 @@ class MailCommand extends Command
         } catch (\Throwable $e) {
             $messages = [];
 
-            for ($error = $e; null !== $error; $error = $error->getPrevious()) {
+            for ($error = $e; $error instanceof \Throwable; $error = $error->getPrevious()) {
                 $messages[] = $error->getMessage();
             }
             $io->error(\sprintf('Unable to use the mailbox: %s', implode(': ', array_unique($messages))));

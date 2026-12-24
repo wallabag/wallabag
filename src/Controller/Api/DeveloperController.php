@@ -11,6 +11,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Wallabag\Controller\AbstractController;
 use Wallabag\Entity\Api\Client;
+use Wallabag\Entity\User;
 use Wallabag\Form\Type\Api\ClientType;
 use Wallabag\Repository\Api\ClientRepository;
 
@@ -79,7 +80,7 @@ class DeveloperController extends AbstractController
             throw new BadRequestHttpException('Bad CSRF token.');
         }
 
-        if (null === $this->getUser() || $client->getUser()->getId() !== $this->getUser()->getId()) {
+        if (!$this->getUser() instanceof User || $client->getUser()->getId() !== $this->getUser()->getId()) {
             throw $this->createAccessDeniedException('You can not access this client.');
         }
 
