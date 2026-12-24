@@ -13,17 +13,17 @@ class UrlListImport extends AbstractFileImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'URL list';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_url_list';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.url_list.description';
     }

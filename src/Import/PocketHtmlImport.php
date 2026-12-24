@@ -8,17 +8,17 @@ class PocketHtmlImport extends HtmlImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Pocket HTML';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_pocket_html';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.pocket_html.description';
     }

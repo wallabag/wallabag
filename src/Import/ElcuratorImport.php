@@ -4,17 +4,17 @@ namespace Wallabag\Import;
 
 class ElcuratorImport extends WallabagImport
 {
-    public function getName()
+    public function getName(): string
     {
         return 'elcurator';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_elcurator';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.elcurator.description';
     }

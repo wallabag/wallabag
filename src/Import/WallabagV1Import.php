@@ -22,17 +22,17 @@ class WallabagV1Import extends WallabagImport
         parent::__construct($em, $contentProxy, $tagsAssigner, $eventDispatcher, $logger);
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'wallabag v1';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_wallabag_v1';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.wallabag_v1.description';
     }

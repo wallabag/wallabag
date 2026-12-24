@@ -8,17 +8,17 @@ class InstapaperImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Instapaper';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_instapaper';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.instapaper.description';
     }

@@ -8,17 +8,17 @@ class ReadabilityImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Readability';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_readability';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.readability.description';
     }

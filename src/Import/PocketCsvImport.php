@@ -8,17 +8,17 @@ class PocketCsvImport extends AbstractFileImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Pocket CSV';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_pocket_csv';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.pocket_csv.description';
     }
