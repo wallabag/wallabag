@@ -1446,6 +1446,26 @@ class ConfigControllerTest extends WallabagTestCase
         $em->flush();
     }
 
+    public function testUserCannotReplaceAnActive2faApp(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $form = $client->request('GET', '/config')->filter('form[name=config_otp_app]')->form();
+        $user = $this->getLoggedInUser();
+        $user->setGoogleAuthenticatorSecret('Google2FA');
+        $user->setGoogleAuthenticator(true);
+        $this->getEntityManager()->flush();
+
+        $client->submit($form);
+        $this->assertResponseStatusCodeSame(400);
+        $client->request('POST', '/config/otp/app/check', $form->getPhpValues() + ['_auth_code' => '000000']);
+        $this->assertResponseStatusCodeSame(400);
+
+        $user = $this->getEntityManager()->getRepository(User::class)->findOneByUsername('admin');
+        $this->assertTrue($user->isGoogleAuthenticatorEnabled());
+        $this->assertSame('Google2FA', $user->getGoogleAuthenticatorSecret());
+    }
+
     public function testUserDisable2faGoogle(): void
     {
         $this->logInAs('admin');

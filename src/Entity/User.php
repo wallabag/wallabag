@@ -310,6 +310,11 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         return $this->googleAuthenticator;
     }
 
+    public function isGoogleAuthenticatorSetupPending(): bool
+    {
+        return !$this->googleAuthenticator && !empty($this->googleAuthenticatorSecret);
+    }
+
     public function getGoogleAuthenticatorUsername(): string
     {
         return $this->username;
