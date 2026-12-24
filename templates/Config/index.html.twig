@@ -358,6 +358,14 @@
                                         <td>
                                             <form action="{{ path('config_otp_email') }}" method="post" name="config_otp_email">
                                                 <input type="hidden" name="token" value="{{ csrf_token('otp') }}" />
+                                                {% if app.user.isGoogleTwoFactor %}
+                                                    <p>
+                                                        <label>
+                                                            <input type="checkbox" name="confirm_switch" value="1" required="required" />
+                                                            <span class="grey-text text-darken-4">{{ 'config.form_user.two_factor.confirm_switch'|trans }}</span>
+                                                        </label>
+                                                    </p>
+                                                {% endif %}
 
                                                 <button class="waves-effect waves-light btn{% if app.user.isEmailTwoFactor %} disabled{% endif %}" type="submit">{{ 'config.form_user.two_factor.action_email'|trans }}</button>
                                             </form>

@@ -137,6 +137,7 @@ config:
         email_label: Adresse courriel
         login_label: 'Identifiant'
         two_factor:
+            confirm_switch: Je comprends que le passage au courriel désactivera mon application A2F et invalidera ses codes de secours.
             emailTwoFactor_label: 'En utilisant le courriel (recevez un code par courriel)'
             googleTwoFactor_label: 'En utilisant une application A2F (ouvrez l’appli, comme Google Authenticator, Authy ou FreeOTP, pour obtenir un mot de passe à usage unique)'
             table_method: Méthode

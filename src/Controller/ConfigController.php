@@ -324,8 +324,11 @@ class ConfigController extends AbstractController
 
         $user = $this->getUser();
 
-        $user->setGoogleAuthenticatorSecret(null);
-        $user->setBackupCodes(null);
+        if ($user->isGoogleAuthenticatorEnabled() && !$request->request->getBoolean('confirm_switch')) {
+            throw new BadRequestHttpException('Confirm the switch to email authentication.');
+        }
+
+        $user->disableGoogleAuthenticator();
         $user->setEmailTwoFactor(true);
 
         $this->userManager->updateUser($user);
