@@ -10,8 +10,6 @@ class RedisEntryConsumer extends AbstractConsumer implements Job
      * Handle one message by one message.
      *
      * @param string $job Content of the message (directly from Redis)
-     *
-     * @return bool
      */
     public function manage($job): bool
     {
