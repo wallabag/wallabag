@@ -13,7 +13,7 @@ class Utils
      *
      * @return string
      */
-    public static function generateToken($length = 15)
+    public static function generateToken($length = 15): string
     {
         $token = substr(base64_encode(random_bytes($length)), 0, $length);
 
