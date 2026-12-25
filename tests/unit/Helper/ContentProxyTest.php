@@ -172,6 +172,34 @@ final class ContentProxyTest extends TestCase
         $this->assertFalse($entry->isNotParsed());
     }
 
+    public function testSuppliedHtmlIsNotReExtractedWhenContentUpdateIsDisabled(): void
+    {
+        $graby = $this->getMockBuilder(Graby::class)
+            ->onlyMethods(['fetchContent', 'cleanupHtml'])
+            ->disableOriginalConstructor()
+            ->getMock();
+        $graby->expects($this->never())->method('fetchContent');
+        $graby->expects($this->never())->method('cleanupHtml');
+
+        $proxy = new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+        $entry = new Entry(new User());
+        $proxy->updateEntry($entry, 'https://example.com/blog/article', [
+            'html' => '<section><p>First section</p></section>'
+                . '<section><p>Second section</p><p><a href="/other">link</a></p>'
+                . '<img src="img.png" onerror="alert(1)"></section>'
+                . '<script>alert(1)</script>',
+        ], true);
+
+        $content = $entry->getContent();
+        $this->assertStringContainsString('First section', $content);
+        $this->assertStringContainsString('Second section', $content);
+        $this->assertStringContainsString('https://example.com/other', $content);
+        $this->assertStringContainsString('https://example.com/blog/img.png', $content);
+        $this->assertStringNotContainsString('<script>', $content);
+        $this->assertStringNotContainsString('onerror', $content);
+        $this->assertFalse($entry->isNotParsed());
+    }
+
     public static function fetchFailures(): iterable
     {
         yield 'fetch throws' => [true];
