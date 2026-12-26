@@ -160,7 +160,7 @@ class InstallCommand extends Command
                 && !str_contains($e->getMessage(), 'database "' . $conn->getDatabase() . '" does not exist')) {
                 $fulfilled = false;
                 $status = '<error>ERROR!</error>';
-                $help = 'Can\'t connect to the database: ' . $e->getMessage();
+                $help = "Can't connect to the database: " . $e->getMessage();
             }
         }
 

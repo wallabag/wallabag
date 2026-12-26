@@ -206,7 +206,7 @@ class InstallCommandTest extends WallabagKernelTestCase
         // skipped SQLite check when database is removed because while testing for the connection,
         // the driver will create the file (so the database) before testing if database exist
         if (static::getContainer()->get(ManagerRegistry::class)->getConnection()->getDatabasePlatform() instanceof SqlitePlatform) {
-            $this->markTestSkipped('SQLite spotted: can\'t test with database removed.');
+            $this->markTestSkipped("SQLite spotted: can't test with database removed.");
         }
 
         $command = $this->getCommand();
