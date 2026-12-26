@@ -535,7 +535,6 @@ class EntryController extends AbstractController
         }
 
         $entry->toggleStar();
-        $entry->updateStar($entry->isStarred());
         $this->entityManager->flush();
 
         $message = 'flashes.entry.notice.entry_unstarred';
