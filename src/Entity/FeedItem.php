@@ -28,6 +28,9 @@ class FeedItem
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $title;
 
+    #[ORM\Column(name: 'is_title_generated', type: 'boolean', options: ['default' => false])]
+    private bool $isTitleGenerated;
+
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $image;
 
@@ -37,7 +40,7 @@ class FeedItem
     #[ORM\Column(name: 'is_trashed', type: 'boolean', options: ['default' => false])]
     private bool $isTrashed = false;
 
-    public function __construct(FeedUrl $feed, string $url, ?string $title = null, ?\DateTime $publishedAt = null, ?string $image = null)
+    public function __construct(FeedUrl $feed, string $url, ?string $title = null, ?\DateTime $publishedAt = null, ?string $image = null, bool $isTitleGenerated = false)
     {
         $this->feed = $feed;
         $this->url = $url;
@@ -45,6 +48,7 @@ class FeedItem
         $this->title = $title;
         $this->publishedAt = $publishedAt;
         $this->image = $image;
+        $this->isTitleGenerated = $isTitleGenerated;
     }
 
     public function getUrl(): string
@@ -65,6 +69,11 @@ class FeedItem
     public function getTitle(): ?string
     {
         return $this->title;
+    }
+
+    public function isTitleGenerated(): bool
+    {
+        return $this->isTitleGenerated;
     }
 
     public function getImage(): ?string

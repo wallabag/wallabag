@@ -4,6 +4,8 @@ namespace Wallabag\Helper;
 
 use Craue\ConfigBundle\Util\Config;
 use Doctrine\ORM\EntityManagerInterface;
+use Laminas\Feed\Reader\Entry\AbstractEntry;
+use Laminas\Feed\Reader\Entry\EntryInterface;
 use OldSound\RabbitMqBundle\RabbitMq\ProducerInterface;
 use Wallabag\Entity\FeedItem;
 use Wallabag\Entity\FeedUrl;
@@ -14,6 +16,7 @@ class FeedFetcher
 {
     private const ITEMS_LIMIT = 10;
     private const ITEMS_KEPT = 200;
+    private const MEDIA_NAMESPACE = 'http://search.yahoo.com/mrss/';
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -52,12 +55,14 @@ class FeedFetcher
             }
 
             $date = $entry->getDateCreated();
+            $title = $entry->getTitle() ?: null;
             $new[] = new FeedItem(
                 $feed,
                 $url,
-                $entry->getTitle(),
+                $title ?? $this->generateTitle($entry),
                 null === $date ? null : (new \DateTime())->setTimestamp($date->getTimestamp()),
-                $this->getEnclosureImage((array) $entry->getEnclosure()),
+                $this->getEnclosureImage((array) $entry->getEnclosure()) ?? $this->getMediaImage($entry),
+                null === $title,
             );
             $known[$hash] = true;
         }
@@ -74,7 +79,7 @@ class FeedFetcher
 
         foreach ($new as $item) {
             if ($automatic) {
-                $this->import->importItem($feed->getUser(), $item->getUrl(), $item->getTitle(), $item->getPublishedAt(), $producer);
+                $this->import->importItem($feed->getUser(), $item->getUrl(), $item->getTitle(), $item->getPublishedAt(), $producer, $item->isTitleGenerated());
                 $item->dismiss();
             }
             $this->entityManager->persist($item);
@@ -97,6 +102,62 @@ class FeedFetcher
         $this->entityManager->flush();
 
         return \count($new);
+    }
+
+    private function generateTitle(EntryInterface $entry): ?string
+    {
+        $html = preg_replace('#<br\s*/?>|</p>#i', '$0 ', (string) $entry->getDescription());
+        $text = html_entity_decode(strip_tags($html), \ENT_QUOTES | \ENT_HTML5);
+
+        return mb_strimwidth(trim(preg_replace('/\s+/u', ' ', $text)), 0, 100, '…') ?: null;
+    }
+
+    private function getMediaImage(EntryInterface $entry): ?string
+    {
+        if (!$entry instanceof AbstractEntry) {
+            return null;
+        }
+
+        $best = null;
+        $bestWidth = -1;
+
+        foreach ($entry->getElement()->getElementsByTagNameNS(self::MEDIA_NAMESPACE, 'content') as $media) {
+            $image = $this->getEnclosureImage(['url' => $media->getAttribute('url'), 'type' => $media->getAttribute('type')]);
+            $width = (int) $media->getAttribute('width');
+
+            if (null !== $image && 'adult' !== $this->getMediaRating($media) && $width > $bestWidth) {
+                $best = $this->getMediaThumbnail($media) ?? $image;
+                $bestWidth = $width;
+            }
+        }
+
+        return $best;
+    }
+
+    private function getMediaRating(\DOMElement $media): ?string
+    {
+        for ($node = $media; $node instanceof \DOMElement; $node = $node->parentNode) {
+            foreach ($node->childNodes as $child) {
+                if (!$child instanceof \DOMElement || self::MEDIA_NAMESPACE !== $child->namespaceURI || 'rating' !== $child->localName) {
+                    continue;
+                }
+
+                $scheme = $child->getAttribute('scheme');
+
+                if ('' === $scheme || 'urn:simple' === $scheme) {
+                    return trim($child->textContent);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function getMediaThumbnail(\DOMElement $media): ?string
+    {
+        $url = $media->getElementsByTagNameNS(self::MEDIA_NAMESPACE, 'thumbnail')->item(0)?->getAttribute('url');
+
+        return \is_string($url) && FeedUrlValidator::isValid($url) ? $url : null;
     }
 
     /**
