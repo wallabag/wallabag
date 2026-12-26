@@ -568,6 +568,51 @@ class TagControllerTest extends WallabagTestCase
         $this->assertFalse($previousTagFromRepo[0]->hasEntry($freshEntry1));
     }
 
+    public function testRenameTagWithCommaSeparatedLabels(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $tag = new Tag();
+        $tag->setLabel($this->tagName);
+
+        $entries = [];
+
+        foreach (['foo', 'bar', 'baz'] as $path) {
+            $entry = new Entry($this->getLoggedInUser());
+            $entry->setUrl('http://0.0.0.0/' . $path);
+            $entry->addTag($tag);
+            $this->getEntityManager()->persist($entry);
+            $entries[] = $entry;
+        }
+
+        $this->getEntityManager()->flush();
+
+        $crawler = $client->request('GET', '/tag/list');
+        $form = $crawler->filter('#tag-' . $tag->getId() . ' form')->form();
+
+        $client->submit($form, [
+            'tag[label]' => 'later, longread',
+        ]);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+
+        $client->followRedirect();
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+
+        foreach (['later', 'longread'] as $label) {
+            $tagsFromRepo = $em->getRepository(Tag::class)->findByLabel($label);
+
+            $this->assertCount(1, $tagsFromRepo, \sprintf('Only one "%s" tag exists.', $label));
+
+            foreach ($entries as $entry) {
+                $freshEntry = $em->getRepository(Entry::class)->find($entry->getId());
+
+                $this->assertTrue($tagsFromRepo[0]->hasEntry($freshEntry), \sprintf('Tag "%s" is assigned to the entry.', $label));
+            }
+        }
+    }
+
     public function testAddUnicodeTagLabel(): void
     {
         $this->logInAs('admin');
