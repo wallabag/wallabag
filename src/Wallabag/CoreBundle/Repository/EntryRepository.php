@@ -5,6 +5,7 @@ namespace Wallabag\CoreBundle\Repository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\AbstractLazyCollection;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -496,11 +497,12 @@ class EntryRepository extends ServiceEntityRepository
     /**
      * Remove a tag from all user entries.
      *
-     * @param int $userId
+     * @param int       $userId
+     * @param bool|null $isArchived Only remove the tag from archived (true) or unread (false) entries
      */
-    public function removeTag($userId, Tag $tag)
+    public function removeTag($userId, Tag $tag, ?bool $isArchived = null)
     {
-        $this->removeTags($userId, [$tag]);
+        $this->removeTags($userId, [$tag], $isArchived);
     }
 
     /**
@@ -508,8 +510,9 @@ class EntryRepository extends ServiceEntityRepository
      *
      * @param int        $userId
      * @param array<Tag> $tags
+     * @param bool|null  $isArchived Only remove the tags from archived (true) or unread (false) entries
      */
-    public function removeTags($userId, $tags)
+    public function removeTags($userId, $tags, ?bool $isArchived = null)
     {
         if (empty($tags)) {
             return;
@@ -522,25 +525,32 @@ class EntryRepository extends ServiceEntityRepository
         $metadata = $this->getClassMetadata();
         $tagsMapping = $metadata->getAssociationMapping('tags');
 
+        $params = ['userId' => $userId];
+        $types = ['tagIds' => Connection::PARAM_INT_ARRAY];
+        $archivedCondition = '';
+
+        if (null !== $isArchived) {
+            $archivedCondition = sprintf(' AND %s = :isArchived', $quoteStrategy->getColumnName('isArchived', $metadata, $platform));
+            $params['isArchived'] = $isArchived;
+            $types['isArchived'] = ParameterType::BOOLEAN;
+        }
+
         $sql = sprintf(
-            'DELETE FROM %s WHERE %s IN (:tagIds) AND %s IN (SELECT %s FROM %s WHERE %s = :userId)',
+            'DELETE FROM %s WHERE %s IN (:tagIds) AND %s IN (SELECT %s FROM %s WHERE %s = :userId%s)',
             $quoteStrategy->getJoinTableName($tagsMapping, $metadata, $platform),
             $quoteStrategy->getJoinColumnName($tagsMapping['joinTable']['inverseJoinColumns'][0], $metadata, $platform),
             $quoteStrategy->getJoinColumnName($tagsMapping['joinTable']['joinColumns'][0], $metadata, $platform),
             $quoteStrategy->getColumnName($metadata->getSingleIdentifierFieldName(), $metadata, $platform),
             $quoteStrategy->getTableName($metadata, $platform),
-            $quoteStrategy->getJoinColumnName($metadata->getAssociationMapping('user')['joinColumns'][0], $metadata, $platform)
+            $quoteStrategy->getJoinColumnName($metadata->getAssociationMapping('user')['joinColumns'][0], $metadata, $platform),
+            $archivedCondition
         );
 
         $tagIds = array_map(static fn (Tag $tag) => $tag->getId(), $tags);
 
-        $em->wrapInTransaction(static function () use ($connection, $sql, $tagIds, $userId) {
+        $em->wrapInTransaction(static function () use ($connection, $sql, $tagIds, $params, $types) {
             foreach (array_chunk($tagIds, 500) as $chunk) {
-                $connection->executeStatement(
-                    $sql,
-                    ['tagIds' => $chunk, 'userId' => $userId],
-                    ['tagIds' => Connection::PARAM_INT_ARRAY]
-                );
+                $connection->executeStatement($sql, ['tagIds' => $chunk] + $params, $types);
             }
         });
 

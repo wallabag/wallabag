@@ -746,16 +746,17 @@ class ConfigController extends AbstractController
     /**
      * Remove all tags for given tags and a given user and cleanup orphan tags.
      *
-     * @param array $tags
-     * @param int   $userId
+     * @param array     $tags
+     * @param int       $userId
+     * @param bool|null $isArchived Only remove the tags from archived (true) or unread (false) entries
      */
-    private function removeAllTagsByStatusAndUserId($tags, $userId)
+    private function removeAllTagsByStatusAndUserId($tags, $userId, ?bool $isArchived = null)
     {
         if (empty($tags)) {
             return;
         }
 
-        $this->entryRepository->removeTags($userId, $tags);
+        $this->entryRepository->removeTags($userId, $tags, $isArchived);
 
         // cleanup orphan tags
         foreach ($tags as $tag) {
@@ -779,14 +780,14 @@ class ConfigController extends AbstractController
     }
 
     /**
-     * Remove all tags for a given user and cleanup orphan tags.
+     * Remove tags from archived entries for a given user and cleanup orphan tags.
      *
      * @param int $userId
      */
     private function removeTagsForArchivedByUserId($userId)
     {
         $tags = $this->tagRepository->findForArchivedArticlesByUser($userId);
-        $this->removeAllTagsByStatusAndUserId($tags, $userId);
+        $this->removeAllTagsByStatusAndUserId($tags, $userId, true);
     }
 
     private function removeAnnotationsForArchivedByUserId($userId)
