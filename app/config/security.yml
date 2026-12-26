@@ -13,6 +13,10 @@ security:
                 property: username
         fos_userbundle:
             id: fos_user.user_provider.username_email
+        remote_user_provider:
+            # RemoteUserSubscriber puts the account's username in the
+            # remote_user server variable.
+            id: fos_user.user_provider.username
 
     # the main part of the security, where you can set up firewalls
     # for specific sections of your app
@@ -39,6 +43,12 @@ security:
 
         main:
             pattern: ^/
+            # Sign-in through a trusted reverse proxy, see
+            # Wallabag\Event\Subscriber\RemoteUserSubscriber. Off unless
+            # WALLABAG_REMOTE_USER_HEADER is set.
+            remote_user:
+                provider: remote_user_provider
+                user: WALLABAG_REMOTE_USER
             form_login:
                 provider: fos_userbundle
                 csrf_token_generator: security.csrf.token_manager
