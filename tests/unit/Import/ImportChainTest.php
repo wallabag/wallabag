@@ -10,7 +10,7 @@ final class ImportChainTest extends TestCase
 {
     public function testGetAll(): void
     {
-        $import = $this->createMock(ImportInterface::class);
+        $import = $this->createStub(ImportInterface::class);
 
         $importChain = new ImportChain();
         $importChain->addImport($import, 'alias');

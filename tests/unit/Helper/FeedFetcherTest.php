@@ -120,17 +120,16 @@ final class FeedFetcherTest extends TestCase
             'url' => $this->feed->getUrl(),
             'entries' => [$entry],
         ]);
-        $items = $this->createMock(FeedItemRepository::class);
 
         return new FeedFetcher(
             $this->entityManager,
-            $items,
+            $this->createStub(FeedItemRepository::class),
             $reader,
             $import ?? new FeedsImport(
                 $this->entityManager,
-                $this->createMock(ContentProxy::class),
-                $this->createMock(TagsAssigner::class),
-                $this->createMock(EventDispatcherInterface::class),
+                $this->createStub(ContentProxy::class),
+                $this->createStub(TagsAssigner::class),
+                $this->createStub(EventDispatcherInterface::class),
                 new NullLogger(),
             ),
             $config,
