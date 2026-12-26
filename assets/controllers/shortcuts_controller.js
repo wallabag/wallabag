@@ -7,6 +7,8 @@ export default class extends Controller {
     'markAsFavorite',
     'markAsRead',
     'deleteEntry',
+    'nextEntry',
+    'previousEntry',
     'showAddUrl',
     'showSearch',
     'showActions',
@@ -84,6 +86,24 @@ export default class extends Controller {
       }
 
       this.deleteEntryTarget.click();
+    });
+
+    /* next entry of the list */
+    this.bindShortcut('j', () => {
+      if (!this.hasNextEntryTarget) {
+        return;
+      }
+
+      this.nextEntryTarget.click();
+    });
+
+    /* previous entry of the list */
+    this.bindShortcut('k', () => {
+      if (!this.hasPreviousEntryTarget) {
+        return;
+      }
+
+      this.previousEntryTarget.click();
     });
 
     /* Actions */

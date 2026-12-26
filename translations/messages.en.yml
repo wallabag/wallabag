@@ -312,6 +312,8 @@ entry:
         left_menu:
             back_to_top: Back to top
             back_to_homepage: Back
+            previous_article: Previous article
+            next_article: Next article
             view_original_article: Original article
             re_fetch_content: Re-fetch content
             add_a_tag: Add a tag
@@ -433,6 +435,8 @@ howto:
         toggle_favorite: Toggle star status for the entry
         toggle_archive: Toggle read status for the entry
         delete: Delete the entry
+        next_article: Open the next entry of the list
+        previous_article: Open the previous entry of the list
         add_link: Add a new link
         hide_form: Hide the current form (search or new link)
         arrows_navigation: Navigate through articles
