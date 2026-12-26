@@ -230,7 +230,7 @@ class EntryControllerTest extends WallabagTestCase
      */
     public function testPostWithMultipleAuthors(): void
     {
-        $url = 'https://www.nature.com/articles/s41586-020-2649-2';
+        $url = 'https://arxiv.org/abs/1706.03762';
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
@@ -254,13 +254,13 @@ class EntryControllerTest extends WallabagTestCase
             ->findByUrlAndUserId($url, $this->getLoggedInUserId());
 
         $this->assertInstanceOf(Entry::class, $content);
-        $this->assertSame('2020-09-16', $content->getPublishedAt()->format('Y-m-d'));
+        $this->assertSame('2017-06-12', $content->getPublishedAt()->format('Y-m-d'));
         $this->assertSame('en', $content->getLanguage());
         $authors = $content->getPublishedBy();
-        $this->assertStringContainsString('Harris', $authors[0]);
-        $this->assertStringContainsString('Millman', $authors[1]);
-        $this->assertStringContainsString('van der Walt', $authors[2]);
-        $this->assertStringContainsString('Gommers', $authors[3]);
+        $this->assertStringContainsString('Vaswani', $authors[0]);
+        $this->assertStringContainsString('Shazeer', $authors[1]);
+        $this->assertStringContainsString('Parmar', $authors[2]);
+        $this->assertStringContainsString('Uszkoreit', $authors[3]);
     }
 
     public function testPostNewOkUrlExist(): void

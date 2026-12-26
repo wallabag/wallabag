@@ -118,15 +118,15 @@ class InstapaperControllerTest extends WallabagTestCase
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
             ->findByUrlAndUserId(
-                'https://www.nature.com/articles/s41586-020-2649-2',
+                'https://arxiv.org/abs/1706.03762',
                 $this->getLoggedInUserId(),
             );
 
         $this->assertInstanceOf(Entry::class, $content);
 
-        $this->assertNotEmpty($content->getMimetype(), 'Mimetype for https://www.nature.com is ok');
-        $this->assertNotEmpty($content->getPreviewPicture(), 'Preview picture for https://www.nature.com is ok');
-        $this->assertNotEmpty($content->getLanguage(), 'Language for https://www.nature.com is ok');
+        $this->assertNotEmpty($content->getMimetype(), 'Mimetype for https://arxiv.org is ok');
+        $this->assertNotEmpty($content->getPreviewPicture(), 'Preview picture for https://arxiv.org is ok');
+        $this->assertNotEmpty($content->getLanguage(), 'Language for https://arxiv.org is ok');
         $this->assertContains('foot', $content->getTagsLabel(), 'It includes the "foot" tag');
         $this->assertCount(1, $content->getTags());
         $this->assertInstanceOf(\DateTime::class, $content->getCreatedAt());
