@@ -425,3 +425,8 @@ services:
         arguments:
             $rabbitMqProducer: '@old_sound_rabbit_mq.import_feeds_producer'
             $redisProducer: '@wallabag.producer.redis.feeds'
+
+    Wallabag\Controller\FeedSubscriptionController:
+        arguments:
+            $rabbitMqProducer: '@old_sound_rabbit_mq.import_opml_producer'
+            $redisProducer: '@wallabag.producer.redis.opml'

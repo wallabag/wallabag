@@ -1,0 +1,50 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}{{ 'feeds.import.page_title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col s12">
+            <div class="card-panel settings">
+                <p>
+                    <a class="btn-flat waves-effect" href="{{ path('all_import_feed') }}">
+                        <i class="material-icons left" aria-hidden="true">arrow_back</i>{{ 'feeds.action.back_to_list'|trans }}
+                    </a>
+                </p>
+
+                <div class="row">
+                    <blockquote>{{ 'feeds.import.description'|trans }}</blockquote>
+                    <p>{{ 'feeds.import.how_to'|trans }}</p>
+
+                    <div class="col s12">
+                        {{ form_start(form, {'method': 'POST'}) }}
+                            {{ form_errors(form) }}
+                            <div class="row">
+                                <div class="file-field input-field col s12">
+                                    {{ form_errors(form.file) }}
+                                    <div class="btn">
+                                        <span>{{ form.file.vars.label|trans }}</span>
+                                        {{ form_widget(form.file) }}
+                                    </div>
+                                    <div class="file-path-wrapper">
+                                        <input class="file-path validate" type="text">
+                                    </div>
+                                </div>
+                                <div class="col s12 with-checkbox">
+                                    <label for="{{ form.automatic.vars.id }}">
+                                        {{ form_widget(form.automatic) }}
+                                        <span>{{ form.automatic.vars.label|trans }}</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            {{ form_widget(form.save, {'attr': {'class': 'btn waves-effect waves-light'}}) }}
+
+                            {{ form_rest(form) }}
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

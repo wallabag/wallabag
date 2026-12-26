@@ -93,6 +93,7 @@ bin/console rabbitmq:consumer --env=prod import_url_list -w
 
 # for automatic feed imports
 bin/console rabbitmq:consumer --env=prod import_feeds -w
+bin/console rabbitmq:consumer --env=prod import_opml -w
 ```
 
 Install Redis for asynchronous tasks
@@ -166,6 +167,7 @@ bin/console wallabag:import:redis-worker --env=prod url_list -vv >> /path/to/wal
 
 # for automatic feed imports
 bin/console wallabag:import:redis-worker --env=prod feeds -vv
+bin/console wallabag:import:redis-worker --env=prod opml -vv
 ```
 
 If you want to launch the import only for some messages and not all, you
