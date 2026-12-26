@@ -124,7 +124,7 @@ abstract class HtmlImport extends AbstractImport
             );
         }
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;
@@ -150,7 +150,7 @@ abstract class HtmlImport extends AbstractImport
 
             // flush every 20 entries
             if (0 === ($i % 20)) {
-                $this->em->flush();
+                $this->flushImportedEntries();
 
                 foreach ($entryToBeFlushed as $entry) {
                     $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
@@ -161,7 +161,7 @@ abstract class HtmlImport extends AbstractImport
             ++$i;
         }
 
-        $this->em->flush();
+        $this->flushImportedEntries();
 
         if (!empty($entryToBeFlushed)) {
             foreach ($entryToBeFlushed as $entry) {

@@ -142,7 +142,7 @@ class OmnivoreImport extends AbstractImport
         $entry->setPublishedBy($data['published_by']);
         $entry->setPreviewPicture($data['preview_picture']);
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;

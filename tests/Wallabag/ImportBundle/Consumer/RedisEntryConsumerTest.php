@@ -254,4 +254,43 @@ JSON;
         $this->assertTrue($res);
         $this->assertFalse($consumer->isStopJob($body));
     }
+
+    public function testNewTagsAreForgottenWhenParsingFails()
+    {
+        $em = $this->getMockBuilder(EntityManager::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $em
+            ->expects($this->never())
+            ->method('flush');
+
+        $userRepository = $this->getMockBuilder(UserRepository::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $userRepository
+            ->method('find')
+            ->willReturn(new User());
+
+        $import = $this->getMockBuilder(AbstractImport::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $import
+            ->method('parseEntry')
+            ->willThrowException(new \RuntimeException('Unable to persist'));
+
+        $import
+            ->expects($this->once())
+            ->method('clearNewTags');
+
+        $consumer = new RedisEntryConsumer($em, $userRepository, $import, new EventDispatcher());
+
+        // the worker handles the exception
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unable to persist');
+
+        $consumer->manage('{"userId": 1}');
+    }
 }

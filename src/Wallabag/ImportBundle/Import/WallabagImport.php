@@ -167,7 +167,7 @@ abstract class WallabagImport extends AbstractImport
             $entry->setCreatedAt($createdAt);
         }
 
-        $this->em->persist($entry);
+        $this->persistImportedEntry($entry);
         ++$this->importedEntries;
 
         return $entry;

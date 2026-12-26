@@ -59,28 +59,33 @@ abstract class AbstractConsumer
             return true;
         }
 
-        $entry = $this->import->parseEntry($storedEntry);
-
-        if (null === $entry) {
-            $this->logger->warning('Entry already exists', ['entry' => $storedEntry]);
-
-            // return true to skip message
-            return true;
-        }
-
         try {
-            $this->em->flush();
+            $entry = $this->import->parseEntry($storedEntry);
 
-            // entry saved, dispatch event about it!
-            $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
+            if (null === $entry) {
+                $this->logger->warning('Entry already exists', ['entry' => $storedEntry]);
 
-            // clear only affected entities
-            $this->em->clear(Entry::class);
-            $this->em->clear(Tag::class);
-        } catch (\Exception $e) {
-            $this->logger->warning('Unable to save entry', ['entry' => $storedEntry, 'exception' => $e]);
+                // return true to skip message
+                return true;
+            }
 
-            return false;
+            try {
+                $this->em->flush();
+
+                // entry saved, dispatch event about it!
+                $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
+
+                // clear only affected entities
+                $this->em->clear(Entry::class);
+                $this->em->clear(Tag::class);
+            } catch (\Exception $e) {
+                $this->logger->warning('Unable to save entry', ['entry' => $storedEntry, 'exception' => $e]);
+
+                return false;
+            }
+        } finally {
+            // also when parsing fails, a worker can go on with the same importer
+            $this->import->clearNewTags();
         }
 
         $this->logger->info('Content with url imported! (' . $entry->getUrl() . ')');
