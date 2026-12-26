@@ -278,6 +278,7 @@ class FeedControllerTest extends WallabagCoreTestCase
         // tag foo/3000
         $client->request('GET', '/feed/admin/SUPERTOKEN/tags/t:foo/3000');
         $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertStringEndsWith('/feed/admin/SUPERTOKEN/tags/t:foo/1', $client->getResponse()->headers->get('location'));
     }
 
     public function dataForRedirect()
