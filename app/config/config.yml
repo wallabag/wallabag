@@ -239,6 +239,8 @@ scheb_two_factor:
     google:
         enabled: true
         issuer: "%env(WALLABAG_SERVER_NAME)%"
+        # accepted clock drift in seconds, has to be lower than the 30 seconds code period
+        leeway: 29
         template: "Authentication/form.html.twig"
 
     email:
