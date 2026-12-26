@@ -253,6 +253,17 @@
   gap: 20px;
 }
 
+.tags-add-form-input {
+  flex: 1;
+}
+
+.tags-add-form-help {
+  display: block;
+  margin-top: 4px;
+  color: #757575;
+  font-size: 0.875rem;
+}
+
 @media only screen and (max-width: 640px) {
   .entry-info {
     margin-bottom: 20px;
