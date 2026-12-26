@@ -13,17 +13,17 @@ class UrlListImport extends AbstractFileImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'URL list';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_url_list';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.url_list.description';
     }
@@ -47,7 +47,7 @@ class UrlListImport extends AbstractFileImport
         return \is_string($scheme) && \in_array(strtolower($scheme), ['http', 'https'], true) && !empty($host);
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('URL list Import: user is not defined');
@@ -141,7 +141,7 @@ class UrlListImport extends AbstractFileImport
         return $entry;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         $importedEntry['is_archived'] = true;
 

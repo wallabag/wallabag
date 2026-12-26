@@ -42,7 +42,7 @@ class FirefoxController extends BrowserController
         return $this->firefoxImport;
     }
 
-    protected function getImportTemplate()
+    protected function getImportTemplate(): string
     {
         return 'Import/Firefox/index.html.twig';
     }

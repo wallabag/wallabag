@@ -42,7 +42,7 @@ class WallabagV1Controller extends WallabagController
         return $this->wallabagImport;
     }
 
-    protected function getImportTemplate()
+    protected function getImportTemplate(): string
     {
         return 'Import/WallabagV1/index.html.twig';
     }

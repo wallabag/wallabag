@@ -42,7 +42,7 @@ class PocketHtmlController extends HtmlController
         return $this->pocketHtmlImport;
     }
 
-    protected function getImportTemplate()
+    protected function getImportTemplate(): string
     {
         return 'Import/PocketHtml/index.html.twig';
     }

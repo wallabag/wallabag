@@ -10,10 +10,8 @@ class Utils
      * Generate a token used for Feeds.
      *
      * @param int $length Length of the token
-     *
-     * @return string
      */
-    public static function generateToken($length = 15)
+    public static function generateToken($length = 15): string
     {
         $token = substr(base64_encode(random_bytes($length)), 0, $length);
 

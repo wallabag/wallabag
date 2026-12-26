@@ -8,17 +8,17 @@ class OmnivoreImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Omnivore';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_omnivore';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.omnivore.description';
     }
@@ -35,7 +35,7 @@ class OmnivoreImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('OmnivoreImport: user is not defined');
@@ -70,7 +70,7 @@ class OmnivoreImport extends AbstractFileImport
         return true;
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }
@@ -129,7 +129,7 @@ class OmnivoreImport extends AbstractFileImport
         return $entry;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         return $importedEntry;
     }

@@ -42,7 +42,7 @@ class ChromeController extends BrowserController
         return $this->chromeImport;
     }
 
-    protected function getImportTemplate()
+    protected function getImportTemplate(): string
     {
         return 'Import/Chrome/index.html.twig';
     }

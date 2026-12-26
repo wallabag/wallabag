@@ -6,22 +6,22 @@ class ShaarliImport extends HtmlImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Shaarli';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_shaarli';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.shaarli.description';
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }

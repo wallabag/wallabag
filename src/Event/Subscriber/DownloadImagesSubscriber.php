@@ -97,7 +97,7 @@ class DownloadImagesSubscriber implements EventSubscriberInterface
      *
      * @return string|false False in case of async
      */
-    private function downloadPreviewImage(Entry $entry)
+    private function downloadPreviewImage(Entry $entry): string|false
     {
         return $this->downloadImages->processSingleImage(
             $entry->getId(),

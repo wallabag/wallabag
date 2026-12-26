@@ -523,7 +523,7 @@ class Entry
     /**
      * @return Collection<Annotation>
      */
-    public function getAnnotations()
+    public function getAnnotations(): Collection
     {
         return $this->annotations;
     }
@@ -702,7 +702,7 @@ class Entry
     /**
      * Format the entry language to a valid html lang attribute.
      */
-    public function getHTMLLanguage()
+    public function getHTMLLanguage(): string
     {
         $parsedLocale = \Locale::parseLocale($this->getLanguage());
         $lang = '';

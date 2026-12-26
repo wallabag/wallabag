@@ -8,17 +8,17 @@ class DeliciousImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Delicious';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_delicious';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.delicious.description';
     }
@@ -35,7 +35,7 @@ class DeliciousImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('DeliciousImport: user is not defined');
@@ -70,7 +70,7 @@ class DeliciousImport extends AbstractFileImport
         return true;
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }
@@ -121,7 +121,7 @@ class DeliciousImport extends AbstractFileImport
         return $entry;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         return $importedEntry;
     }

@@ -8,17 +8,17 @@ class ReadabilityImport extends AbstractFileImport
 {
     private $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Readability';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_readability';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.readability.description';
     }
@@ -35,7 +35,7 @@ class ReadabilityImport extends AbstractFileImport
         return $this;
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('ReadabilityImport: user is not defined');
@@ -70,7 +70,7 @@ class ReadabilityImport extends AbstractFileImport
         return true;
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['article__url']);
     }
@@ -113,7 +113,7 @@ class ReadabilityImport extends AbstractFileImport
         return $entry;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         $importedEntry['archive'] = 1;
 

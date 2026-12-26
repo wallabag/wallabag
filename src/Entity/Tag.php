@@ -119,12 +119,12 @@ class Tag implements \Stringable
      *
      * @return Collection<Entry>
      */
-    public function getEntries()
+    public function getEntries(): Collection
     {
         return $this->entries;
     }
 
-    public function getEntriesByUserId($userId)
+    public function getEntriesByUserId($userId): ArrayCollection
     {
         $filteredEntries = new ArrayCollection();
 
