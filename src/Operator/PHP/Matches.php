@@ -20,6 +20,6 @@ class Matches
             return false;
         }
 
-        return false !== stripos((string) $subject, (string) $pattern);
+        return false !== mb_stripos((string) $subject, (string) $pattern);
     }
 }
