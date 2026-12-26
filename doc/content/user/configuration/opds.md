@@ -57,3 +57,10 @@ Anyone who has your catalog URL can read and download your articles, because the
 token grants access without a separate login (this is the same trade-off as the
 RSS feeds). Treat the URL as a secret, and reset your token if it is ever
 exposed.
+
+## Conditional downloads
+
+Single-article EPUB acquisition links support weak HTTP `ETag` validators.
+Readers can use `HEAD` to obtain an ETag without downloading the EPUB, or
+`GET` with `If-None-Match` to avoid downloading an unchanged article. A
+matching ETag returns `304 Not Modified`. The digest EPUB is not covered.
