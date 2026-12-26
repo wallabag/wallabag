@@ -81,6 +81,7 @@
         "enshrined/svg-sanitize": "^1.1.1",
         "friendsofsymfony/jsrouting-bundle": "^3.6.1",
         "friendsofsymfony/oauth-server-bundle": "dev-master#dc8ff343363cf794d30eb1a123610d186a43f162",
+        "friendsofsymfony/oauth2-php": "^1.3.1",
         "friendsofsymfony/rest-bundle": "^3.9",
         "friendsofsymfony/user-bundle": "^3.4.0",
         "gregwar/captcha-bundle": "^2.2",

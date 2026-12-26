@@ -288,6 +288,10 @@ services:
         tags:
             - { name: rulerz.operator, target: native, operator: "~" }
 
+    Wallabag\Security\OAuthAuthenticator:
+        arguments:
+            $oauthServer: '@fos_oauth_server.server'
+
     Predis\Client:
         arguments:
             $parameters: '%env(REDIS_URL)%'
@@ -340,10 +344,6 @@ services:
             $actionMarkAsRead: "%wallabag.action_mark_as_read%"
             $listMode: "%wallabag.list_mode%"
             $displayThumbnails: "%wallabag.display_thumbnails%"
-
-    Wallabag\Event\Listener\AuthenticationFailureListener:
-        tags:
-            - { name: kernel.event_listener, event: security.authentication.failure, method: onAuthenticationFailure }
 
     Wallabag\Import\WallabagV1Import:
         tags:
