@@ -819,11 +819,17 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertNull($content['origin_url']);
         $this->assertSame('my content', $content['content']);
         $this->assertSame('de', $content['language']);
-        $this->assertSame('2016-09-08T11:55:58+0200', $content['published_at']);
+        $this->assertSame(date(\DateTimeInterface::ISO8601, 1473328558), $content['published_at']);
         $this->assertCount(2, $content['published_by']);
         $this->assertContains('bob', $content['published_by']);
         $this->assertContains('helen', $content['published_by']);
         $this->assertTrue($content['is_public'], 'A public link has been generated for that entry');
+
+        $em = $this->client->getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $entry = $em->getRepository(Entry::class)->find($content['id']);
+        $this->assertInstanceOf(Entry::class, $entry);
+        $this->assertSame(1473328558, $entry->getPublishedAt()->getTimestamp());
 
         // decoded as object, to tell an empty JSON array from an empty JSON object
         $this->assertSame([], json_decode($this->client->getResponse()->getContent())->annotations);
@@ -1043,7 +1049,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertContains('bob', $content['published_by']);
         $this->assertSame('awesome', $content['content']);
         $this->assertFalse($content['is_public'], 'Entry is no more shared');
-        $this->assertStringContainsString('2017-03-06', $content['published_at']);
+        $this->assertSame(date(\DateTimeInterface::ISO8601, 1488833381), $content['published_at']);
     }
 
     public function testPatchEntryWithoutQuotes(): void
