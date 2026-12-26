@@ -426,6 +426,47 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertStringContainsString('=================', $content);
     }
 
+    public function testMdExportSeparatesEntries(): void
+    {
+        $this->logInAs('empty');
+        $this->createEntry('First', '<p>The end of the first entry</p>', '2026-01-02');
+        $this->createEntry('Why 1 < 2 & more', '<p>Second entry</p>', '2026-01-01');
+        $this->createEntry('R&amp;D', '<p>Third entry</p>', '2025-12-31');
+        $this->createEntry('L&apos;article', '<p>Fourth entry</p>', '2025-12-30');
+        $this->createEntry("It's", '<p>Fifth entry</p>', '2025-12-29');
+
+        $client = $this->getTestClient();
+        $client->request('GET', '/export/all.md');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame(<<<'MARKDOWN'
+            First
+            =====
+
+            The end of the first entry
+
+            Why 1 &lt; 2 &amp; more
+            =======================
+
+            Second entry
+
+            R&amp;D
+            =======
+
+            Third entry
+
+            L'article
+            =========
+
+            Fourth entry
+
+            It's
+            ====
+
+            Fifth entry
+            MARKDOWN, $client->getResponse()->getContent());
+    }
+
     public function testJsonExportFromSameDomain(): void
     {
         $this->logInAs('admin');
@@ -797,5 +838,18 @@ class ExportControllerTest extends WallabagTestCase
     private function getOnePixelPng(): string
     {
         return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', true);
+    }
+
+    private function createEntry(string $title, string $content, string $createdAt): void
+    {
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl('https://example.org/' . md5($title));
+        $entry->setTitle($title);
+        $entry->setContent($content);
+        $entry->setCreatedAt(new \DateTime($createdAt));
+
+        $em = $this->getEntityManager();
+        $em->persist($entry);
+        $em->flush();
     }
 }
