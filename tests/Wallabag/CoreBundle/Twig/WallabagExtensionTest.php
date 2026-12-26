@@ -100,4 +100,34 @@ class WallabagExtensionTest extends TestCase
         $this->assertSame('gist.github.com', $extension->removeSchemeAndWww('https://gist.github.com'));
         $this->assertSame('ftp://gist.github.com', $extension->removeSchemeAndWww('ftp://gist.github.com'));
     }
+
+    public function testDecodeEntities()
+    {
+        $entryRepository = $this->getMockBuilder(EntryRepository::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $annotationRepository = $this->getMockBuilder(AnnotationRepository::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $tagRepository = $this->getMockBuilder(TagRepository::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $tokenStorage = $this->getMockBuilder(TokenStorageInterface::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $translator = $this->getMockBuilder(TranslatorInterface::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
+        $extension = new WallabagExtension($entryRepository, $annotationRepository, $tagRepository, $tokenStorage, 0, $translator, '');
+
+        $this->assertSame('', $extension->decodeEntities(null));
+        $this->assertSame('std::atomic<std::shared_ptr>', $extension->decodeEntities('std::atomic<std::shared_ptr>'));
+        $this->assertSame('L’été & "l\'hiver"', $extension->decodeEntities('L&#8217;&eacute;t&eacute; &amp; &quot;l&#039;hiver&quot;'));
+        $this->assertSame('&lt;', $extension->decodeEntities('&amp;lt;'));
+    }
 }

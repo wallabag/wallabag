@@ -45,6 +45,7 @@ class WallabagExtension extends AbstractExtension implements GlobalsInterface
             new TwigFilter('removeWww', [$this, 'removeWww']),
             new TwigFilter('removeScheme', [$this, 'removeScheme']),
             new TwigFilter('removeSchemeAndWww', [$this, 'removeSchemeAndWww']),
+            new TwigFilter('decodeEntities', [$this, 'decodeEntities']),
         ];
     }
 
@@ -72,6 +73,15 @@ class WallabagExtension extends AbstractExtension implements GlobalsInterface
     public function removeSchemeAndWww($url)
     {
         return $this->removeWww($this->removeScheme($url));
+    }
+
+    /**
+     * Decode HTML entities, as some titles are stored with them.
+     * The result is plain text and must be escaped when rendered.
+     */
+    public function decodeEntities(?string $text): string
+    {
+        return html_entity_decode($text ?? '', \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
     }
 
     /**
