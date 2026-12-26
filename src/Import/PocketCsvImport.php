@@ -87,7 +87,7 @@ class PocketCsvImport extends AbstractFileImport
         }
         fclose($handle);
 
-        if (empty($entries)) {
+        if ([] === $entries) {
             $this->logger->error('PocketCsvImport: no entries in imported file');
 
             return false;

@@ -130,7 +130,7 @@ class AnnotationRepository extends ServiceEntityRepository
     public function removeAllByUserId($userId): void
     {
         $this->getEntityManager()
-            ->createQuery('DELETE FROM Wallabag\Entity\Annotation a WHERE a.user = :userId')
+            ->createQuery('DELETE FROM ' . Annotation::class . ' a WHERE a.user = :userId')
             ->setParameter('userId', $userId)
             ->execute();
     }

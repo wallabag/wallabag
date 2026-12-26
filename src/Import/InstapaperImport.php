@@ -91,7 +91,7 @@ class InstapaperImport extends AbstractFileImport
         }
         fclose($handle);
 
-        if (empty($entries)) {
+        if ([] === $entries) {
             $this->logger->error('InstapaperImport: no entries in imported file');
 
             return false;

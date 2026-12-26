@@ -83,7 +83,7 @@ class CreateApiClientCommand extends Command
         $grantTypes = array_filter(array_map(trim(...), explode(',', (string) $input->getOption('grant-types'))));
         $invalidGrantTypes = array_diff($grantTypes, self::ALLOWED_GRANT_TYPES);
 
-        if (!empty($invalidGrantTypes)) {
+        if ([] !== $invalidGrantTypes) {
             $io->error(\sprintf(
                 'Invalid grant type(s): %s. Allowed values are: %s.',
                 implode(', ', $invalidGrantTypes),
