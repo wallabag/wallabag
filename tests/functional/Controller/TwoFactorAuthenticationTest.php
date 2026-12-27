@@ -77,7 +77,9 @@ final class TwoFactorAuthenticationTest extends WallabagTestCase
         $client->request('GET', '/config');
         $this->assertResponseRedirects('http://localhost/2fa');
 
-        $client->request('GET', '/logout');
+        $crawler = $client->followRedirect();
+        $cancel = $crawler->filter('button[type="submit"][form="logout-form"]');
+        $client->submit($cancel->form());
         $this->assertResponseRedirects();
         $client->request('GET', '/config');
         $this->assertResponseRedirects('http://localhost/login');
