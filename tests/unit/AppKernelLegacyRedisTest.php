@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Predis\Connection\Parameters;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
-class AppKernelLegacyRedisTest extends TestCase
+final class AppKernelLegacyRedisTest extends TestCase
 {
     /**
      * @dataProvider dataForLegacyParameters

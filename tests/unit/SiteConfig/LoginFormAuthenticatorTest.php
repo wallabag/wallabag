@@ -15,7 +15,7 @@ use Wallabag\HttpClient\HostnameDenyListHttpClient;
 use Wallabag\SiteConfig\LoginFormAuthenticator;
 use Wallabag\SiteConfig\SiteConfig;
 
-class LoginFormAuthenticatorTest extends TestCase
+final class LoginFormAuthenticatorTest extends TestCase
 {
     public function testLoginPost(): void
     {
@@ -32,11 +32,21 @@ class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -44,7 +54,18 @@ class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
+        $this->assertSame(1, $browserClient->getRequestsCount());
+        $this->assertSame('POST', $browserResponse->getRequestMethod());
+        $this->assertSame('http://example.com/login', $browserResponse->getRequestUrl());
+
+        parse_str($browserResponse->getRequestOptions()['body'], $submittedFields);
+        $this->assertSame([
+            'username' => 'johndoe',
+            'password' => 'unkn0wn',
+            'action' => 'login',
+            'foo' => 'bar',
+        ], $submittedFields);
     }
 
     public function testLoginDoesNotRequestBlockedHost(): void
@@ -121,11 +142,21 @@ class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -133,7 +164,19 @@ class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
+        $this->assertSame(1, $browserClient->getRequestsCount());
+        $this->assertSame('POST', $browserResponse->getRequestMethod());
+        $this->assertSame('http://example.com/login', $browserResponse->getRequestUrl());
+
+        parse_str($browserResponse->getRequestOptions()['body'], $submittedFields);
+        $this->assertSame([
+            'username' => 'johndoe',
+            'password' => 'unkn0wn',
+            'action' => 'login',
+            'foo' => 'bar',
+            'security' => '',
+        ], $submittedFields);
     }
 
     // testing preg_match
@@ -152,36 +195,39 @@ class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])
             ->getMock();
-        $browser->expects($this->any())
+        $browser->expects($this->once())
             ->method('request')
             ->with(
-                $this->equalTo('POST'),
-                $this->equalTo('https://aoc.media/wp-admin/admin-ajax.php'),
-                $this->equalTo([
+                'POST',
+                'https://aoc.media/wp-admin/admin-ajax.php',
+                [
                     'nom' => 'johndoe',
                     'password' => 'unkn0wn',
                     'security' => 'c506c1b8bc',
                     'action' => 'login_user',
-                ]),
+                ],
             )
         ;
 
-        $requestHtmlFunctionResponse = $this->getMockBuilder(ResponseInterface::class)->getMock();
-        $requestHtmlFunctionResponse->expects($this->any())
-            ->method('getContent')
+        $requestHtmlFunctionResponse = $this->createMock(ResponseInterface::class);
+        $requestHtmlFunctionResponse->method('getContent')
             ->willReturn(file_get_contents(__DIR__ . '/../../fixtures/aoc.media.html'))
         ;
-        $requestHtmlFunctionClient = $this->getMockBuilder(HttpClientInterface::class)->getMock();
-        $requestHtmlFunctionClient->expects($this->any())
-            ->method('request')
+        $requestHtmlFunctionClient = $this->createMock(HttpClientInterface::class);
+        $requestHtmlFunctionClient->method('request')
             ->with(
-                $this->equalTo('GET'),
-                $this->equalTo('https://aoc.media/'),
+                'GET',
+                'https://aoc.media/',
             )
             ->willReturn($requestHtmlFunctionResponse)
         ;
@@ -191,7 +237,7 @@ class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 
     public function testLoginWithBadSiteConfigNotLoggedInData(): void
@@ -204,11 +250,21 @@ class LoginFormAuthenticatorTest extends TestCase
             'password' => 'unkn0wn',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -230,11 +286,21 @@ class LoginFormAuthenticatorTest extends TestCase
             'notLoggedInXpath' => '//h2[@class="title_reserve_article"]',
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = new HttpBrowser($browserClient);
 
-        $requestHtmlFunctionResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $requestHtmlFunctionResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $requestHtmlFunctionClient = new MockHttpClient([$requestHtmlFunctionResponse]);
         $authenticatorProvider = new AuthenticatorProvider($requestHtmlFunctionClient);
 
@@ -259,38 +325,41 @@ class LoginFormAuthenticatorTest extends TestCase
             ],
         ]);
 
-        $browserResponse = new MockResponse('<html></html>', ['http_code' => 200, 'response_headers' => ['content-type' => 'text/html']]);
+        $browserResponse = new MockResponse('<html></html>', [
+            'http_code' => 200,
+            'response_headers' => [
+                'content-type' => 'text/html',
+            ],
+        ]);
         $browserClient = new MockHttpClient([$browserResponse]);
         $browser = $this->getMockBuilder(HttpBrowser::class)
             ->setConstructorArgs([$browserClient])
             ->getMock();
-        $browser->expects($this->any())
+        $browser->expects($this->once())
             ->method('request')
             ->with(
-                $this->equalTo('POST'),
-                $this->equalTo('https://compte.nextinpact.com/Account/Login'),
-                $this->equalTo([
+                'POST',
+                'https://compte.nextinpact.com/Account/Login',
+                [
                     'UserName' => 'johndoe',
                     'Password' => 'unkn0wn',
-                ]),
-                $this->equalTo([]),
-                $this->equalTo([
+                ],
+                [],
+                [
                     'HTTP_user-agent' => 'Wallabag (Guzzle/5)',
-                ]),
+                ],
             )
         ;
 
-        $requestHtmlFunctionResponse = $this->getMockBuilder(ResponseInterface::class)->getMock();
-        $requestHtmlFunctionResponse->expects($this->any())
-            ->method('getContent')
+        $requestHtmlFunctionResponse = $this->createMock(ResponseInterface::class);
+        $requestHtmlFunctionResponse->method('getContent')
             ->willReturn(file_get_contents(__DIR__ . '/../../fixtures/nextinpact-login.html'))
         ;
-        $requestHtmlFunctionClient = $this->getMockBuilder(HttpClientInterface::class)->getMock();
-        $requestHtmlFunctionClient->expects($this->any())
-            ->method('request')
+        $requestHtmlFunctionClient = $this->createMock(HttpClientInterface::class);
+        $requestHtmlFunctionClient->method('request')
             ->with(
-                $this->equalTo('GET'),
-                $this->equalTo('https://nextinpact.com/'),
+                'GET',
+                'https://nextinpact.com/',
             )
             ->willReturn($requestHtmlFunctionResponse)
         ;
@@ -300,6 +369,6 @@ class LoginFormAuthenticatorTest extends TestCase
 
         $res = $auth->login($siteConfig);
 
-        $this->assertInstanceOf(LoginFormAuthenticator::class, $res);
+        $this->assertSame($auth, $res);
     }
 }

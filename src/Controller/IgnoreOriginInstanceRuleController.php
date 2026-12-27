@@ -139,7 +139,9 @@ class IgnoreOriginInstanceRuleController extends AbstractController
     private function createDeleteForm(IgnoreOriginInstanceRule $ignoreOriginInstanceRule)
     {
         return $this->createFormBuilder()
-            ->setAction($this->generateUrl('ignore_origin_instance_rules_delete', ['id' => $ignoreOriginInstanceRule->getId()]))
+            ->setAction($this->generateUrl('ignore_origin_instance_rules_delete', [
+                'id' => $ignoreOriginInstanceRule->getId(),
+            ]))
             ->setMethod('DELETE')
             ->getForm()
         ;

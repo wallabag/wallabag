@@ -10,22 +10,29 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Menu\ExportMenuBuilder;
 
-class ExportMenuBuilderTest extends TestCase
+final class ExportMenuBuilderTest extends TestCase
 {
-    /** @dataProvider availability */
+    /**
+     * @dataProvider availability
+     */
     public function testFormatsRequireTheirSettingAndPermission(bool $granted, array $enabled, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn($granted);
         $settings = $this->createMock(Config::class);
-        $settings->method('get')->willReturnCallback(static fn ($name) => \in_array($name, $enabled, true) ? '1' : '0');
+        $settings->method('get')->willReturnCallback(static fn ($name): string => \in_array($name, $enabled, true) ? '1' : '0');
         $builder = new ExportMenuBuilder(new MenuFactory(), $authorization, $settings);
 
-        $this->assertSame($expected, array_keys($builder->createEntryMenu(['entry' => new Entry(new User())])->getChildren()));
-        $this->assertSame($expected, array_keys($builder->createListMenu(['category' => 'all', 'filters' => []])->getChildren()));
+        $this->assertSame($expected, array_keys($builder->createEntryMenu([
+            'entry' => new Entry(new User()),
+        ])->getChildren()));
+        $this->assertSame($expected, array_keys($builder->createListMenu([
+            'category' => 'all',
+            'filters' => [],
+        ])->getChildren()));
     }
 
-    public function availability(): iterable
+    public static function availability(): iterable
     {
         $allFormats = ['epub', 'pdf', 'csv', 'json', 'txt', 'xml', 'md'];
         $allSettings = array_map(static fn (string $format): string => 'export_' . $format, $allFormats);
@@ -65,6 +72,8 @@ class ExportMenuBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The category and filters options are required.');
 
-        $builder->createListMenu(['category' => 'all']);
+        $builder->createListMenu([
+            'category' => 'all',
+        ]);
     }
 }

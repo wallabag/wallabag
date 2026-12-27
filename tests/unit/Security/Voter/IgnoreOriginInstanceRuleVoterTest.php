@@ -10,13 +10,13 @@ use Wallabag\Entity\IgnoreOriginInstanceRule;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\IgnoreOriginInstanceRuleVoter;
 
-class IgnoreOriginInstanceRuleVoterTest extends TestCase
+final class IgnoreOriginInstanceRuleVoterTest extends TestCase
 {
     private $security;
 
     private $token;
 
-    private $ignoreOriginInstanceRuleVoter;
+    private ?IgnoreOriginInstanceRuleVoter $ignoreOriginInstanceRuleVoter = null;
 
     protected function setUp(): void
     {

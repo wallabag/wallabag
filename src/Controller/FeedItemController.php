@@ -67,7 +67,9 @@ class FeedItemController extends AbstractController
             $this->addFlash('notice', 'feeds.flash.dismissed');
         }
 
-        return $this->redirectToRoute('display_feed_items', ['id' => $feed->getId()]);
+        return $this->redirectToRoute('display_feed_items', [
+            'id' => $feed->getId(),
+        ]);
     }
 
     #[Route(path: '/atom/item/save/{id}', name: 'save_item', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -84,7 +86,9 @@ class FeedItemController extends AbstractController
 
         if ($item->isTrashed()) {
             $this->addFlash('notice', 'feeds.flash.already_processed');
-        } elseif (!$import->validateEntry(['url' => $item->getUrl()])) {
+        } elseif (!$import->validateEntry([
+            'url' => $item->getUrl(),
+        ])) {
             $this->addFlash('notice', 'feeds.flash.save_error');
         } else {
             $import->importItem($feed->getUser(), $item->getUrl(), $item->getTitle(), $item->getPublishedAt());
@@ -93,6 +97,8 @@ class FeedItemController extends AbstractController
             $this->addFlash('notice', 'feeds.flash.saved');
         }
 
-        return $this->redirectToRoute('display_feed_items', ['id' => $feed->getId()]);
+        return $this->redirectToRoute('display_feed_items', [
+            'id' => $feed->getId(),
+        ]);
     }
 }

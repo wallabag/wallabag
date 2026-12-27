@@ -123,7 +123,9 @@ class ContentProxy
 
         $errors = $this->validator->validate(
             $value,
-            new LocaleConstraint(['canonicalize' => true]),
+            new LocaleConstraint([
+                'canonicalize' => true,
+            ]),
         );
 
         if (0 === \count($errors)) {
@@ -180,7 +182,11 @@ class ContentProxy
 
             $entry->setPublishedAt($date);
         } catch (\Exception $e) {
-            $this->logger->warning('Error while defining date', ['e' => $e, 'url' => $entry->getUrl(), 'date' => $value]);
+            $this->logger->warning('Error while defining date', [
+                'e' => $e,
+                'url' => $entry->getUrl(),
+                'date' => $value,
+            ]);
         }
     }
 
@@ -270,8 +276,8 @@ class ContentProxy
      * Stock entry with fetched or imported content.
      * Will fall back to OpenGraph data if available.
      *
-     * @param Entry $entry   Entry to stock
-     * @param array $content Array with at least title, url & html
+     * @param Entry                $entry   Entry to stock
+     * @param array<string, mixed> $content Array with at least title, url & html
      */
     private function stockEntry(Entry $entry, array $content): void
     {

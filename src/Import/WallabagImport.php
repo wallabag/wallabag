@@ -39,7 +39,9 @@ abstract class WallabagImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('WallabagImport: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('WallabagImport: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
@@ -77,11 +79,7 @@ abstract class WallabagImport extends AbstractFileImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['url'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['url']);
     }
 
     public function parseEntry(array $importedEntry)

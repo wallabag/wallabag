@@ -9,13 +9,13 @@ use Wallabag\Entity\SiteCredential;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\SiteCredentialVoter;
 
-class SiteCredentialVoterTest extends TestCase
+final class SiteCredentialVoterTest extends TestCase
 {
-    private $user;
+    private User $user;
 
     private $token;
 
-    private $siteCredentialVoter;
+    private ?SiteCredentialVoter $siteCredentialVoter = null;
 
     protected function setUp(): void
     {

@@ -3,6 +3,7 @@
 namespace Wallabag\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -10,12 +11,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Wallabag\Repository\EntryRepository;
 
+#[AsCommand(name: 'wallabag:update-pictures-path', description: 'Update the path of the pictures for each entry when you changed your wallabag instance URL.')]
 class UpdatePicturesPathCommand extends Command
 {
-    protected static $defaultName = 'wallabag:update-pictures-path';
-
-    protected static $defaultDescription = 'Update the path of the pictures for each entry when you changed your wallabag instance URL.';
-
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly EntryRepository $entryRepository,

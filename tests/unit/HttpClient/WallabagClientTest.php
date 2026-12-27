@@ -13,7 +13,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Wallabag\HttpClient\Authenticator;
 use Wallabag\HttpClient\WallabagClient;
 
-class WallabagClientTest extends TestCase
+final class WallabagClientTest extends TestCase
 {
     public function testRequestBlocksPrivateNetworkTargets(): void
     {
@@ -35,7 +35,7 @@ class WallabagClientTest extends TestCase
         $innerClient = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
             $this->assertSame('GET', $method);
             $this->assertSame('https://example.com/article', $url);
-            $this->assertSame(10.0, $options['timeout']);
+            $this->assertEqualsWithDelta(10.0, $options['timeout'], \PHP_FLOAT_EPSILON);
 
             return new MockResponse('article');
         });
@@ -47,26 +47,30 @@ class WallabagClientTest extends TestCase
     public function testCallerCanOverrideDefaultTimeout(): void
     {
         $innerClient = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
-            $this->assertSame(2.5, $options['timeout']);
+            $this->assertEqualsWithDelta(2.5, $options['timeout'], \PHP_FLOAT_EPSILON);
 
             return new MockResponse('article');
         });
         $client = $this->createClient($innerClient, 0);
 
-        $this->assertSame('article', $client->request('GET', 'https://example.com/article', ['timeout' => 2.5])->getContent());
+        $this->assertSame('article', $client->request('GET', 'https://example.com/article', [
+            'timeout' => 2.5,
+        ])->getContent());
     }
 
     public function testWithOptionsRetainsConfiguredDefaults(): void
     {
         $innerClient = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
-            $this->assertSame(4.0, $options['timeout']);
+            $this->assertEqualsWithDelta(4.0, $options['timeout'], \PHP_FLOAT_EPSILON);
             $this->assertContains('X-Client: configured', $options['headers']);
 
             return new MockResponse('article');
         });
         $client = $this->createClient($innerClient, 0)->withOptions([
             'timeout' => 4,
-            'headers' => ['X-Client' => 'configured'],
+            'headers' => [
+                'X-Client' => 'configured',
+            ],
         ]);
 
         $this->assertSame('article', $client->request('GET', 'https://example.com/article')->getContent());

@@ -4,6 +4,7 @@ namespace Wallabag\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,12 +17,9 @@ use Wallabag\Helper\ContentProxy;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:entry:reload', description: 'Reload entries')]
 class ReloadEntryCommand extends Command
 {
-    protected static $defaultName = 'wallabag:entry:reload';
-
-    protected static $defaultDescription = 'Reload entries';
-
     public function __construct(
         private readonly EntryRepository $entryRepository,
         private readonly UserRepository $userRepository,
@@ -92,6 +90,12 @@ class ReloadEntryCommand extends Command
 
         foreach ($entryIds as $entryId) {
             $entry = $this->entryRepository->find($entryId);
+
+            if (null === $entry) {
+                $progressBar->advance();
+
+                continue;
+            }
 
             $this->contentProxy->updateEntry($entry, $entry->getUrl());
             $this->entityManager->persist($entry);

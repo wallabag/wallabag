@@ -6,13 +6,11 @@ use PHPUnit\Framework\TestCase;
 use Wallabag\Import\ImportChain;
 use Wallabag\Import\ImportInterface;
 
-class ImportChainTest extends TestCase
+final class ImportChainTest extends TestCase
 {
     public function testGetAll(): void
     {
-        $import = $this->getMockBuilder(ImportInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $import = $this->createMock(ImportInterface::class);
 
         $importChain = new ImportChain();
         $importChain->addImport($import, 'alias');

@@ -83,8 +83,6 @@ class Annotation
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -93,13 +91,9 @@ class Annotation
     }
 
     /**
-     * Set text.
-     *
      * @param string $text
-     *
-     * @return Annotation
      */
-    public function setText($text)
+    public function setText($text): static
     {
         $this->text = $text;
 
@@ -107,8 +101,6 @@ class Annotation
     }
 
     /**
-     * Get text.
-     *
      * @return string
      */
     public function getText()
@@ -137,8 +129,6 @@ class Annotation
     }
 
     /**
-     * Get quote.
-     *
      * @return string
      */
     public function getQuote()
@@ -147,13 +137,9 @@ class Annotation
     }
 
     /**
-     * Set quote.
-     *
      * @param string $quote
-     *
-     * @return Annotation
      */
-    public function setQuote($quote)
+    public function setQuote($quote): static
     {
         $this->quote = $quote;
 
@@ -161,8 +147,6 @@ class Annotation
     }
 
     /**
-     * Get ranges.
-     *
      * @return array
      */
     public function getRanges()
@@ -171,13 +155,9 @@ class Annotation
     }
 
     /**
-     * Set ranges.
-     *
      * @param array $ranges
-     *
-     * @return Annotation
      */
-    public function setRanges($ranges)
+    public function setRanges($ranges): static
     {
         $this->ranges = $ranges;
 
@@ -185,13 +165,9 @@ class Annotation
     }
 
     /**
-     * Set user.
-     *
      * @param User $user
-     *
-     * @return Annotation
      */
-    public function setUser($user)
+    public function setUser($user): static
     {
         $this->user = $user;
 
@@ -199,8 +175,6 @@ class Annotation
     }
 
     /**
-     * Get user.
-     *
      * @return User
      */
     public function getUser()
@@ -216,13 +190,9 @@ class Annotation
     }
 
     /**
-     * Set entry.
-     *
      * @param Entry $entry
-     *
-     * @return Annotation
      */
-    public function setEntry($entry)
+    public function setEntry($entry): static
     {
         $this->entry = $entry;
         $entry->setAnnotation($this);
@@ -231,8 +201,6 @@ class Annotation
     }
 
     /**
-     * Get entry.
-     *
      * @return Entry
      */
     public function getEntry()

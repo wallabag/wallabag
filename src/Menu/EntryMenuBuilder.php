@@ -9,19 +9,24 @@ use Knp\Menu\ItemInterface;
 use Knp\Menu\Provider\MenuProviderInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Twig\WallabagExtension;
 
-class EntryMenuBuilder
+readonly class EntryMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
-        private readonly MenuProviderInterface $menus,
-        private readonly WallabagExtension $extension,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
+        private MenuProviderInterface $menus,
+        private WallabagExtension $extension,
+        private EntriesList $entriesList,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry')]
     public function createMenu(array $options): ItemInterface
     {
@@ -38,31 +43,48 @@ class EntryMenuBuilder
             'data-controller' => 'materialize--sidenav materialize--collapsible leftbar',
         ]);
 
+        $lastList = $this->entriesList->getLast();
         $menu->addChild('back', [
-            'route' => 'homepage',
             'label' => 'entry.view.left_menu.back_to_homepage',
-            'attributes' => ['class' => 'border-bottom hide-on-med-and-down'],
-            'extras' => ['icon' => 'arrow_back'],
-        ]);
+            'attributes' => [
+                'class' => 'border-bottom hide-on-med-and-down',
+            ],
+            'extras' => [
+                'icon' => 'arrow_back',
+            ],
+        ] + (null === $lastList ? [
+            'route' => 'homepage',
+        ] : [
+            'uri' => $lastList,
+        ]));
         $menu->addChild('original', [
             'uri' => $entry->getUrl(),
             'label' => 'entry.view.left_menu.view_original_article',
-            'attributes' => ['class' => 'border-bottom hide-on-med-and-down'],
+            'attributes' => [
+                'class' => 'border-bottom hide-on-med-and-down',
+            ],
             'linkAttributes' => [
                 'target' => '_blank',
                 'rel' => 'noopener',
                 'data-shortcuts-target' => 'openOriginal',
                 'class' => 'original',
             ],
-            'extras' => ['icon' => 'link'],
+            'extras' => [
+                'icon' => 'link',
+            ],
         ]);
 
         if ($this->authorization->isGranted('RELOAD', $entry)) {
             $menu->addChild('reload', [
                 'route' => 'reload_entry',
-                'routeParameters' => ['id' => $entry->getId()],
+                'routeParameters' => [
+                    'id' => $entry->getId(),
+                    EntriesList::QUERY_PARAMETER => $this->entriesList->getFromQuery(),
+                ],
                 'label' => 'entry.view.left_menu.re_fetch_content',
-                'linkAttributes' => ['title' => 'entry.view.left_menu.re_fetch_content'],
+                'linkAttributes' => [
+                    'title' => 'entry.view.left_menu.re_fetch_content',
+                ],
                 'extras' => [
                     'kind' => 'form',
                     'icon' => 'refresh',
@@ -72,7 +94,10 @@ class EntryMenuBuilder
             ]);
         }
 
-        foreach ($this->menus->get('wallabag_entry_actions', ['entry' => $entry, 'redirect' => $options['redirect']])->getChildren() as $child) {
+        foreach ($this->menus->get('wallabag_entry_actions', [
+            'entry' => $entry,
+            'redirect' => $options['redirect'],
+        ])->getChildren() as $child) {
             $menu->addChild($child->copy());
         }
 
@@ -95,17 +120,25 @@ class EntryMenuBuilder
 
         $menu->addChild('add_tag', [
             'label' => 'entry.view.left_menu.add_a_tag',
-            'attributes' => ['class' => 'border-bottom'],
+            'attributes' => [
+                'class' => 'border-bottom',
+            ],
             'linkAttributes' => [
                 'id' => 'nav-btn-add-tag',
                 'data-action' => 'click->materialize--sidenav#close click->leftbar#toggleAddTagForm',
             ],
-            'extras' => ['kind' => 'button', 'icon' => 'label_outline'],
+            'extras' => [
+                'kind' => 'button',
+                'icon' => 'label_outline',
+            ],
         ]);
 
         $theme = $menu->addChild('theme', [
             'label' => 'entry.view.left_menu.theme_toggle',
-            'extras' => ['kind' => 'group', 'icon' => 'brightness_medium'],
+            'extras' => [
+                'kind' => 'group',
+                'icon' => 'brightness_medium',
+            ],
         ]);
 
         foreach ($this->menus->get('wallabag_theme')->getChildren() as $child) {
@@ -114,51 +147,78 @@ class EntryMenuBuilder
 
         $share = $menu->addChild('share', [
             'label' => 'entry.view.left_menu.share_content',
-            'extras' => ['kind' => 'group', 'icon' => 'share'],
+            'extras' => [
+                'kind' => 'group',
+                'icon' => 'share',
+            ],
         ]);
 
-        foreach ($this->menus->get('wallabag_entry_share', ['entry' => $entry])->getChildren() as $child) {
+        foreach ($this->menus->get('wallabag_entry_share', [
+            'entry' => $entry,
+        ])->getChildren() as $child) {
             $share->addChild($child->copy());
         }
 
         if ($this->settings->get('show_printlink')) {
             $menu->addChild('print', [
                 'label' => 'entry.view.left_menu.print',
-                'attributes' => ['class' => 'border-bottom hide-on-med-and-down'],
+                'attributes' => [
+                    'class' => 'border-bottom hide-on-med-and-down',
+                ],
                 'linkAttributes' => [
                     'data-controller' => 'print',
                     'data-action' => 'click->print#print:prevent',
                     'title' => 'entry.view.left_menu.print',
                 ],
-                'extras' => ['kind' => 'button', 'icon' => 'print'],
+                'extras' => [
+                    'kind' => 'button',
+                    'icon' => 'print',
+                ],
             ]);
         }
 
         if ($this->authorization->isGranted('LIST_ENTRIES')) {
             $menu->addChild('random', [
                 'route' => 'random_entry',
-                'routeParameters' => ['type' => 'all'],
+                'routeParameters' => [
+                    'type' => 'all',
+                ],
                 'label' => 'menu.top.random_entry',
-                'linkAttributes' => ['title' => 'menu.top.random_entry'],
-                'attributes' => ['class' => 'border-top border-bottom'],
-                'extras' => ['icon' => 'casino'],
+                'linkAttributes' => [
+                    'title' => 'menu.top.random_entry',
+                ],
+                'attributes' => [
+                    'class' => 'border-top border-bottom',
+                ],
+                'extras' => [
+                    'icon' => 'casino',
+                ],
             ]);
         }
 
         $exports = $menu->addChild('export', [
             'label' => 'entry.view.left_menu.export',
-            'extras' => ['kind' => 'group', 'icon' => 'file_download'],
+            'extras' => [
+                'kind' => 'group',
+                'icon' => 'file_download',
+            ],
         ]);
 
-        foreach ($this->menus->get('wallabag_entry_exports', ['entry' => $entry])->getChildren() as $child) {
+        foreach ($this->menus->get('wallabag_entry_exports', [
+            'entry' => $entry,
+        ])->getChildren() as $child) {
             $exports->addChild($child->copy());
         }
 
         $menu->addChild('report', [
             'uri' => $this->extension->generateArticleReportingUrl($entry),
             'label' => 'entry.view.left_menu.problem.label',
-            'linkAttributes' => ['title' => 'entry.view.left_menu.problem.description'],
-            'extras' => ['icon' => 'error'],
+            'linkAttributes' => [
+                'title' => 'entry.view.left_menu.problem.description',
+            ],
+            'extras' => [
+                'icon' => 'error',
+            ],
         ]);
 
         return $menu;

@@ -28,7 +28,7 @@ class PocketCsvControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', 1);
+        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', '1');
 
         $crawler = $client->request('GET', '/import/pocket_csv');
 
@@ -36,7 +36,7 @@ class PocketCsvControllerTest extends WallabagTestCase
         $this->assertSame(1, $crawler->filter('form[name=upload_import_file] > button[type=submit]')->count());
         $this->assertSame(1, $crawler->filter('input[type=file]')->count());
 
-        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', 0);
+        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', '0');
     }
 
     public function testImportPocketCsvBadFile(): void
@@ -61,7 +61,7 @@ class PocketCsvControllerTest extends WallabagTestCase
         $this->checkRedis();
         $this->logInAs('admin');
         $client = $this->getTestClient();
-        $client->getContainer()->get(Config::class)->set('import_with_redis', 1);
+        $client->getContainer()->get(Config::class)->set('import_with_redis', '1');
 
         $crawler = $client->request('GET', '/import/pocket_csv');
 
@@ -88,7 +88,7 @@ class PocketCsvControllerTest extends WallabagTestCase
 
         $this->assertNotEmpty($client->getContainer()->get(Client::class)->lpop('wallabag.import.pocket_csv'));
 
-        $client->getContainer()->get(Config::class)->set('import_with_redis', 0);
+        $client->getContainer()->get(Config::class)->set('import_with_redis', '0');
     }
 
     public function testImportWallabagWithPocketCsvFile(): void
@@ -117,10 +117,12 @@ class PocketCsvControllerTest extends WallabagTestCase
         $entries = $client->getContainer()
             ->get(EntityManagerInterface::class)
             ->getRepository(Entry::class)
-            ->findBy(['user' => $this->getLoggedInUserId()]);
+            ->findBy([
+                'user' => $this->getLoggedInUserId(),
+            ]);
 
         $expectedEntries = [
-            'http://youmightnotneedjquery.com/,1600322788',
+            'http://youmightnotneedjquery.com/',
             'https://jp-lambert.me/est-ce-que-jai-besoin-d-un-scrum-master-604f5a471c73',
             'https://www.monde-diplomatique.fr/2020/09/HALIMI/62165',
             'https://www.reddit.com/r/DataHoarder/comments/ioupbk/archivebox_question_how_do_i_import_links_from_a/',
@@ -139,7 +141,7 @@ class PocketCsvControllerTest extends WallabagTestCase
             return null;
         }, $expectedEntries);
 
-        $this->assertCount(\count($expectedEntries), $matchedEntries, 'Should have 7 entries imported from pocket.csv');
+        $this->assertNotContains(null, $matchedEntries, 'Should have 7 entries imported from pocket.csv');
     }
 
     public function testImportWallabagWithEmptyFile(): void

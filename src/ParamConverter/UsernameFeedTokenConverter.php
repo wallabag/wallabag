@@ -16,13 +16,13 @@ use Wallabag\Repository\UserRepository;
  *
  * @see http://stfalcon.com/en/blog/post/symfony2-custom-paramconverter
  */
-class UsernameFeedTokenConverter implements ParamConverterInterface
+readonly class UsernameFeedTokenConverter implements ParamConverterInterface
 {
     /**
      * @param ManagerRegistry $registry Manager registry
      */
     public function __construct(
-        private readonly ?ManagerRegistry $registry = null,
+        private ?ManagerRegistry $registry = null,
     ) {
     }
 
@@ -35,7 +35,7 @@ class UsernameFeedTokenConverter implements ParamConverterInterface
     {
         // If there is no manager, this means that only Doctrine DBAL is configured
         // In this case we can do nothing and just return
-        if (null === $this->registry || !\count($this->registry->getManagers())) {
+        if (!$this->registry instanceof ManagerRegistry || !\count($this->registry->getManagers())) {
             return false;
         }
 
@@ -85,7 +85,7 @@ class UsernameFeedTokenConverter implements ParamConverterInterface
         // Try to find user by its username and config feed_token
         $user = $userRepository->findOneByUsernameAndFeedtoken($username, $feedToken);
 
-        if (null === $user || !($user instanceof User)) {
+        if (!$user instanceof User) {
             throw new NotFoundHttpException(\sprintf('%s not found.', $configuration->getClass()));
         }
 

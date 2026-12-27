@@ -9,6 +9,8 @@ abstract class AbstractFileImport extends AbstractImport implements ImportInterf
         return $this->markAsRead ? $this->setEntryAsRead($importedEntry) : $importedEntry;
     }
 
-    /** @return array */
+    /**
+     * @return array
+     */
     abstract protected function setEntryAsRead(array $importedEntry);
 }

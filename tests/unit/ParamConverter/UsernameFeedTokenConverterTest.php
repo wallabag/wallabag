@@ -13,7 +13,7 @@ use Wallabag\Entity\User;
 use Wallabag\ParamConverter\UsernameFeedTokenConverter;
 use Wallabag\Repository\UserRepository;
 
-class UsernameFeedTokenConverterTest extends TestCase
+final class UsernameFeedTokenConverterTest extends TestCase
 {
     public function testSupportsWithNoRegistry(): void
     {
@@ -25,9 +25,7 @@ class UsernameFeedTokenConverterTest extends TestCase
 
     public function testSupportsWithNoRegistryManagers(): void
     {
-        $registry = $this->getMockBuilder(ManagerRegistry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $registry = $this->createMock(ManagerRegistry::class);
 
         $registry->expects($this->once())
             ->method('getManagers')
@@ -41,13 +39,13 @@ class UsernameFeedTokenConverterTest extends TestCase
 
     public function testSupportsWithNoConfigurationClass(): void
     {
-        $registry = $this->getMockBuilder(ManagerRegistry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $registry = $this->createMock(ManagerRegistry::class);
 
         $registry->expects($this->once())
             ->method('getManagers')
-            ->willReturn(['default' => null]);
+            ->willReturn([
+                'default' => null,
+            ]);
 
         $params = new ParamConverter([]);
         $converter = new UsernameFeedTokenConverter($registry);
@@ -57,37 +55,35 @@ class UsernameFeedTokenConverterTest extends TestCase
 
     public function testSupportsWithNotTheGoodClass(): void
     {
-        $meta = $this->getMockBuilder(ClassMetadata::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $meta = $this->createMock(ClassMetadata::class);
 
         $meta->expects($this->once())
             ->method('getName')
             ->willReturn('nothingrelated');
 
-        $em = $this->getMockBuilder(ObjectManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(ObjectManager::class);
 
         $em->expects($this->once())
             ->method('getClassMetadata')
             ->with('superclass')
             ->willReturn($meta);
 
-        $registry = $this->getMockBuilder(ManagerRegistry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $registry = $this->createMock(ManagerRegistry::class);
 
         $registry->expects($this->once())
             ->method('getManagers')
-            ->willReturn(['default' => null]);
+            ->willReturn([
+                'default' => null,
+            ]);
 
         $registry->expects($this->once())
             ->method('getManagerForClass')
             ->with('superclass')
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => 'superclass']);
+        $params = new ParamConverter([
+            'class' => 'superclass',
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
 
         $this->assertFalse($converter->supports($params));
@@ -95,37 +91,35 @@ class UsernameFeedTokenConverterTest extends TestCase
 
     public function testSupportsWithGoodClass(): void
     {
-        $meta = $this->getMockBuilder(ClassMetadata::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $meta = $this->createMock(ClassMetadata::class);
 
         $meta->expects($this->once())
             ->method('getName')
             ->willReturn(User::class);
 
-        $em = $this->getMockBuilder(ObjectManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(ObjectManager::class);
 
         $em->expects($this->once())
             ->method('getClassMetadata')
             ->with(User::class)
             ->willReturn($meta);
 
-        $registry = $this->getMockBuilder(ManagerRegistry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $registry = $this->createMock(ManagerRegistry::class);
 
         $registry->expects($this->once())
             ->method('getManagers')
-            ->willReturn(['default' => null]);
+            ->willReturn([
+                'default' => null,
+            ]);
 
         $registry->expects($this->once())
             ->method('getManagerForClass')
             ->with(User::class)
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => User::class]);
+        $params = new ParamConverter([
+            'class' => User::class,
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
 
         $this->assertTrue($converter->supports($params));
@@ -146,36 +140,35 @@ class UsernameFeedTokenConverterTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessage('User not found');
 
-        $repo = $this->getMockBuilder(UserRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $repo = $this->createMock(UserRepository::class);
 
         $repo->expects($this->once())
             ->method('findOneByUsernameAndFeedToken')
             ->with('test', 'test')
             ->willReturn(null);
 
-        $em = $this->getMockBuilder(ObjectManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(ObjectManager::class);
 
         $em->expects($this->once())
             ->method('getRepository')
             ->with(User::class)
             ->willReturn($repo);
 
-        $registry = $this->getMockBuilder(ManagerRegistry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $registry = $this->createMock(ManagerRegistry::class);
 
         $registry->expects($this->once())
             ->method('getManagerForClass')
             ->with(User::class)
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => User::class]);
+        $params = new ParamConverter([
+            'class' => User::class,
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
-        $request = new Request([], [], ['username' => 'test', 'token' => 'test']);
+        $request = new Request([], [], [
+            'username' => 'test',
+            'token' => 'test',
+        ]);
 
         $converter->apply($request, $params);
     }
@@ -184,36 +177,36 @@ class UsernameFeedTokenConverterTest extends TestCase
     {
         $user = new User();
 
-        $repo = $this->getMockBuilder(UserRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $repo = $this->createMock(UserRepository::class);
 
         $repo->expects($this->once())
             ->method('findOneByUsernameAndFeedtoken')
             ->with('test', 'test')
             ->willReturn($user);
 
-        $em = $this->getMockBuilder(ObjectManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $em = $this->createMock(ObjectManager::class);
 
         $em->expects($this->once())
             ->method('getRepository')
             ->with(User::class)
             ->willReturn($repo);
 
-        $registry = $this->getMockBuilder(ManagerRegistry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $registry = $this->createMock(ManagerRegistry::class);
 
         $registry->expects($this->once())
             ->method('getManagerForClass')
             ->with(User::class)
             ->willReturn($em);
 
-        $params = new ParamConverter(['class' => User::class, 'name' => 'user']);
+        $params = new ParamConverter([
+            'class' => User::class,
+            'name' => 'user',
+        ]);
         $converter = new UsernameFeedTokenConverter($registry);
-        $request = new Request([], [], ['username' => 'test', 'token' => 'test']);
+        $request = new Request([], [], [
+            'username' => 'test',
+            'token' => 'test',
+        ]);
 
         $converter->apply($request, $params);
 

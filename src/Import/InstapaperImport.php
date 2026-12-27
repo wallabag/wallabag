@@ -44,7 +44,9 @@ class InstapaperImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('InstapaperImport: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('InstapaperImport: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
@@ -112,11 +114,7 @@ class InstapaperImport extends AbstractFileImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['url'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['url']);
     }
 
     public function parseEntry(array $importedEntry)

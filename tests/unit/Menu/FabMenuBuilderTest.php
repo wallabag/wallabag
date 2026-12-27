@@ -9,9 +9,11 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Menu\FabMenuBuilder;
 
-class FabMenuBuilderTest extends TestCase
+final class FabMenuBuilderTest extends TestCase
 {
-    /** @dataProvider actions */
+    /**
+     * @dataProvider actions
+     */
     public function testCompositionPreservesAvailableActions(array $names): void
     {
         $factory = new MenuFactory();
@@ -23,7 +25,10 @@ class FabMenuBuilderTest extends TestCase
 
         $provider = $this->createMock(MenuProviderInterface::class);
         $provider->method('get')->with('wallabag_entry_actions', $this->arrayHasKey('entry'))->willReturn($source);
-        $menu = (new FabMenuBuilder($factory, $provider))->createMenu(['entry' => new Entry(new User()), 'redirect' => '/view/1']);
+        $menu = (new FabMenuBuilder($factory, $provider))->createMenu([
+            'entry' => new Entry(new User()),
+            'redirect' => '/view/1',
+        ]);
         $actions = $menu;
 
         $this->assertSame($names, array_keys($actions->getChildren()));
@@ -34,7 +39,7 @@ class FabMenuBuilderTest extends TestCase
         }
     }
 
-    public function actions(): iterable
+    public static function actions(): iterable
     {
         yield 'none' => [[]];
         yield 'native actions' => [['archive', 'star', 'delete']];
@@ -49,6 +54,8 @@ class FabMenuBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The entry and redirect options are required.');
 
-        $builder->createMenu(['entry' => new Entry(new User())]);
+        $builder->createMenu([
+            'entry' => new Entry(new User()),
+        ]);
     }
 }

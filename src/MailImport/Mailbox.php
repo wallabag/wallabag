@@ -81,7 +81,7 @@ class Mailbox
         try {
             $folder->examine();
 
-            return array_values(array_map(static fn (Folder $folder) => $folder->path, $client->getFolders(false)->all()));
+            return array_values(array_map(static fn (Folder $folder): string => $folder->path, $client->getFolders(false)->all()));
         } finally {
             $client->disconnect();
         }
@@ -94,7 +94,7 @@ class Mailbox
     {
         $client = $this->getClient();
         $client->openFolder($this->folder);
-        $uids = array_map('intval', $client->getConnection()->search(['UNDELETED'], IMAP::ST_UID)->validatedData());
+        $uids = array_map(intval(...), $client->getConnection()->search(['UNDELETED'], IMAP::ST_UID)->validatedData());
         sort($uids);
 
         return \array_slice($uids, 0, $limit);
@@ -111,7 +111,7 @@ class Mailbox
     public static function createMailMessage(Message $message): MailMessage
     {
         $recipients = array_map(
-            static fn (Address $address) => $address->mail,
+            static fn (Address $address): string => $address->mail,
             array_merge($message->getTo()->all(), $message->getCc()->all()),
         );
 
@@ -153,7 +153,7 @@ class Mailbox
 
     public function close(): void
     {
-        if (null === $this->client) {
+        if (!$this->client instanceof Client) {
             return;
         }
 
@@ -188,7 +188,7 @@ class Mailbox
 
     private function getClient(): Client
     {
-        if (null === $this->client) {
+        if (!$this->client instanceof Client) {
             throw new \LogicException('The mailbox is not open.');
         }
 

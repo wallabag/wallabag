@@ -13,15 +13,13 @@ use Wallabag\Entity\User;
 use Wallabag\Repository\SiteCredentialRepository;
 use Wallabag\SiteConfig\GrabySiteConfigBuilder;
 
-class GrabySiteConfigBuilderTest extends TestCase
+final class GrabySiteConfigBuilderTest extends TestCase
 {
-    private $builder;
+    private ?GrabySiteConfigBuilder $builder = null;
 
     public function testBuildConfigExists(): void
     {
-        $grabyConfigBuilderMock = $this->getMockBuilder(ConfigBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $grabyConfigBuilderMock = $this->createMock(ConfigBuilder::class);
 
         $grabySiteConfig = new GrabySiteConfig();
         $grabySiteConfig->requires_login = true;
@@ -40,17 +38,16 @@ class GrabySiteConfigBuilderTest extends TestCase
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 
-        $siteCrentialRepo = $this->getMockBuilder(SiteCredentialRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $siteCrentialRepo = $this->createMock(SiteCredentialRepository::class);
         $siteCrentialRepo->expects($this->once())
             ->method('findOneByHostsAndUser')
             ->with(['api.example.com', '.example.com'], 1)
-            ->willReturn(['username' => 'foo', 'password' => 'bar']);
+            ->willReturn([
+                'username' => 'foo',
+                'password' => 'bar',
+            ]);
 
-        $user = $this->getMockBuilder(User::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $user = $this->createMock(User::class);
         $user->expects($this->once())
             ->method('getId')
             ->willReturn(1);
@@ -74,7 +71,9 @@ class GrabySiteConfigBuilderTest extends TestCase
         $this->assertSame('http://api.example.com/login', $config->getLoginUri());
         $this->assertSame('login', $config->getUsernameField());
         $this->assertSame('password', $config->getPasswordField());
-        $this->assertSame(['field' => 'value'], $config->getExtraFields());
+        $this->assertSame([
+            'field' => 'value',
+        ], $config->getExtraFields());
         $this->assertSame('//div[@class="need-login"]', $config->getNotLoggedInXpath());
         $this->assertSame('foo', $config->getUsername());
         $this->assertSame('bar', $config->getPassword());
@@ -86,9 +85,7 @@ class GrabySiteConfigBuilderTest extends TestCase
 
     public function testBuildConfigDoesntExist(): void
     {
-        $grabyConfigBuilderMock = $this->getMockBuilder(ConfigBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $grabyConfigBuilderMock = $this->createMock(ConfigBuilder::class);
 
         $grabyConfigBuilderMock
             ->method('buildForHost')
@@ -99,17 +96,13 @@ class GrabySiteConfigBuilderTest extends TestCase
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 
-        $siteCrentialRepo = $this->getMockBuilder(SiteCredentialRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $siteCrentialRepo = $this->createMock(SiteCredentialRepository::class);
         $siteCrentialRepo->expects($this->once())
             ->method('findOneByHostsAndUser')
             ->with(['unknown.com', '.com'], 1)
             ->willReturn(null);
 
-        $user = $this->getMockBuilder(User::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $user = $this->createMock(User::class);
         $user->expects($this->once())
             ->method('getId')
             ->willReturn(1);
@@ -137,9 +130,7 @@ class GrabySiteConfigBuilderTest extends TestCase
 
     public function testBuildConfigWithBadExtraFields(): void
     {
-        $grabyConfigBuilderMock = $this->getMockBuilder(ConfigBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $grabyConfigBuilderMock = $this->createMock(ConfigBuilder::class);
 
         $grabySiteConfig = new GrabySiteConfig();
         $grabySiteConfig->requires_login = true;
@@ -158,17 +149,16 @@ class GrabySiteConfigBuilderTest extends TestCase
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 
-        $siteCrentialRepo = $this->getMockBuilder(SiteCredentialRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $siteCrentialRepo = $this->createMock(SiteCredentialRepository::class);
         $siteCrentialRepo->expects($this->once())
             ->method('findOneByHostsAndUser')
             ->with(['example.com', '.com'], 1)
-            ->willReturn(['username' => 'foo', 'password' => 'bar']);
+            ->willReturn([
+                'username' => 'foo',
+                'password' => 'bar',
+            ]);
 
-        $user = $this->getMockBuilder(User::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $user = $this->createMock(User::class);
         $user->expects($this->once())
             ->method('getId')
             ->willReturn(1);
@@ -204,9 +194,7 @@ class GrabySiteConfigBuilderTest extends TestCase
 
     public function testBuildConfigUserNotDefined(): void
     {
-        $grabyConfigBuilderMock = $this->getMockBuilder(ConfigBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $grabyConfigBuilderMock = $this->createMock(ConfigBuilder::class);
 
         $grabyConfigBuilderMock
             ->method('buildForHost')
@@ -217,9 +205,7 @@ class GrabySiteConfigBuilderTest extends TestCase
         $handler = new TestHandler();
         $logger->pushHandler($handler);
 
-        $siteCrentialRepo = $this->getMockBuilder(SiteCredentialRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $siteCrentialRepo = $this->createStub(SiteCredentialRepository::class);
 
         $tokenStorage = new TokenStorage();
 

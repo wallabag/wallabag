@@ -32,7 +32,7 @@ class OpdsControllerTest extends WallabagTestCase
         $this->assertSame(4, $xpath->query('//a:entry/a:link[@rel="subsection"]')->length, 'root feed exposes 4 shelf links');
     }
 
-    public function dataForShelf(): array
+    public static function dataForShelf(): array
     {
         return [
             ['unread'],
@@ -128,7 +128,9 @@ class OpdsControllerTest extends WallabagTestCase
 
         $em = $client->getContainer()->get(EntityManagerInterface::class);
         $admin = $em->getRepository(User::class)->findOneByUsername('admin');
-        $entry = $em->getRepository(Entry::class)->findOneBy(['user' => $admin]);
+        $entry = $em->getRepository(Entry::class)->findOneBy([
+            'user' => $admin,
+        ]);
         $this->assertNotNull($entry, 'fixtures provide at least one entry for admin');
 
         $client->request('GET', '/opds/admin/SUPERTOKEN/entries/' . $entry->getId() . '.epub');
@@ -138,7 +140,7 @@ class OpdsControllerTest extends WallabagTestCase
         $this->assertNotEmpty($client->getResponse()->getContent());
     }
 
-    public function dataForBadToken(): array
+    public static function dataForBadToken(): array
     {
         return [
             ['/opds/admin/WRONGTOKEN'],

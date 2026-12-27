@@ -26,7 +26,7 @@ class WallabagV2Import extends WallabagImport
             'headers' => [
                 'content-type' => $entry['mimetype'],
             ],
-            'is_archived' => (bool) ($entry['is_archived'] || $this->markAsRead),
+            'is_archived' => $entry['is_archived'] || $this->markAsRead,
             'is_starred' => (bool) $entry['is_starred'],
         ] + $entry;
     }

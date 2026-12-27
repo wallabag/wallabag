@@ -20,36 +20,36 @@ use Wallabag\Repository\SiteCredentialRepository;
 use Wallabag\Repository\UserRepository;
 use Wallabag\SiteConfig\GrabySiteConfigBuilder;
 
-class AuthenticationContextTest extends TestCase
+final class AuthenticationContextTest extends TestCase
 {
     public function testMessagesResolveTheirOwnersCredentialsWithoutSharingSessions(): void
     {
         $users = [];
 
         foreach ([42, 43] as $id) {
-            $user = $this->getMockBuilder(User::class)->disableOriginalConstructor()->getMock();
+            $user = $this->createMock(User::class);
             $user->method('getId')->willReturn($id);
             $users[$id] = $user;
         }
         $storage = new TokenStorage();
         $browser = new HttpBrowser();
         $browser->getCookieJar()->set(new Cookie('session', 'old-user', null, '/', 'example.org'));
-        $credentials = $this->getMockBuilder(SiteCredentialRepository::class)->disableOriginalConstructor()->getMock();
+        $credentials = $this->createMock(SiteCredentialRepository::class);
         $credentials->expects(self::exactly(3))->method('findOneByHostsAndUser')
-            ->willReturnCallback(static function ($hosts, $id) {
+            ->willReturnCallback(static function ($hosts, $id): array {
                 return ['username' => 'subscriber-' . $id, 'password' => 'test-only'];
             });
-        $config = $this->getMockBuilder(ConfigBuilder::class)->disableOriginalConstructor()->getMock();
+        $config = $this->createMock(ConfigBuilder::class);
         $config->method('buildForHost')->willReturn(new SiteConfig());
         $builder = new GrabySiteConfigBuilder($config, $storage, $credentials, new NullLogger());
-        $em = $this->createMock(EntityManagerInterface::class);
-        $repository = $this->getMockBuilder(UserRepository::class)->disableOriginalConstructor()->getMock();
+        $em = $this->createStub(EntityManagerInterface::class);
+        $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturnCallback(static fn ($id) => $users[$id]);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
         $import->method('validateEntry')->willReturn(true);
         // The session is kept for the next message of the same user only.
         $expectedCookies = [0, 1, 0];
-        $import->method('parseEntry')->willReturnCallback(static function ($entry) use ($builder, $users, $browser, &$expectedCookies) {
+        $import->method('parseEntry')->willReturnCallback(static function ($entry) use ($builder, $users, $browser, &$expectedCookies): Entry {
             self::assertCount(array_shift($expectedCookies), $browser->getCookieJar()->all());
             $site = $builder->buildForHost('example.org');
             self::assertNotFalse($site);
@@ -73,12 +73,12 @@ class AuthenticationContextTest extends TestCase
         $storage = new TokenStorage();
         $original = new UsernamePasswordToken(new User(), 'main', ['ROLE_USER']);
         $storage->setToken($original);
-        $em = $this->createMock(EntityManagerInterface::class);
-        $repository = $this->getMockBuilder(UserRepository::class)->disableOriginalConstructor()->getMock();
+        $em = $this->createStub(EntityManagerInterface::class);
+        $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
         $import->method('validateEntry')->willReturn(true);
-        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage) {
+        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage): never {
             self::assertSame($user, $storage->getToken()->getUser());
             throw new \RuntimeException('simulated extraction failure');
         });
@@ -101,10 +101,10 @@ class AuthenticationContextTest extends TestCase
         $storage->setToken($original);
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::never())->method('flush');
-        $repository = $this->getMockBuilder(UserRepository::class)->disableOriginalConstructor()->getMock();
+        $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
-        $import->method('validateEntry')->willReturnCallback(static function () use ($user, $storage) {
+        $import->method('validateEntry')->willReturnCallback(static function () use ($user, $storage): bool {
             self::assertSame($user, $storage->getToken()->getUser());
 
             return false;
@@ -124,11 +124,11 @@ class AuthenticationContextTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->method('flush')->willThrowException(new \RuntimeException('simulated database failure'));
         $em->expects(self::never())->method('clear');
-        $repository = $this->getMockBuilder(UserRepository::class)->disableOriginalConstructor()->getMock();
+        $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
         $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
         $import->method('validateEntry')->willReturn(true);
-        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage) {
+        $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage): Entry {
             self::assertSame($user, $storage->getToken()->getUser());
 
             return new Entry($user);

@@ -158,7 +158,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     private $googleAuthenticator = false;
 
     /**
-     * @var array
+     * @var array|null
      */
     #[ORM\Column(type: 'json', nullable: true)]
     private $backupCodes;
@@ -169,7 +169,9 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     #[ORM\Column(type: 'boolean')]
     private $emailTwoFactor = false;
 
-    /** @var Collection<int, FeedUrl> */
+    /**
+     * @var Collection<int, FeedUrl>
+     */
     #[ORM\OneToMany(targetEntity: FeedUrl::class, mappedBy: 'user', cascade: ['remove'])]
     private Collection $feeds;
 
@@ -184,13 +186,9 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     }
 
     /**
-     * Set name.
-     *
      * @param string $name
-     *
-     * @return User
      */
-    public function setName($name)
+    public function setName($name): static
     {
         $this->name = $name;
 
@@ -198,8 +196,6 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     }
 
     /**
-     * Get name.
-     *
      * @return string
      */
     public function getName()
@@ -223,10 +219,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         return $this->updatedAt;
     }
 
-    /**
-     * @return User
-     */
-    public function addEntry(Entry $entry)
+    public function addEntry(Entry $entry): static
     {
         $this->entries[] = $entry;
 
@@ -241,12 +234,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         return $this->entries;
     }
 
-    /**
-     * Set config.
-     *
-     * @return User
-     */
-    public function setConfig(?Config $config = null)
+    public function setConfig(?Config $config = null): static
     {
         $this->config = $config;
 
@@ -254,8 +242,6 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
     }
 
     /**
-     * Get config.
-     *
      * @return Config
      */
     public function getConfig()
@@ -356,10 +342,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
         }
     }
 
-    /**
-     * @return User
-     */
-    public function addClient(Client $client)
+    public function addClient(Client $client): static
     {
         if (!$this->clients->contains($client)) {
             $this->clients->add($client);
@@ -399,7 +382,7 @@ class User extends BaseUser implements EmailTwoFactorInterface, GoogleTwoFactorI
      */
     private function findBackupCode(string $code)
     {
-        foreach ($this->backupCodes as $key => $backupCode) {
+        foreach ($this->backupCodes ?? [] as $key => $backupCode) {
             // backup code are hashed using `password_hash`
             // see ConfigController->otpAppAction
             if (password_verify($code, (string) $backupCode)) {

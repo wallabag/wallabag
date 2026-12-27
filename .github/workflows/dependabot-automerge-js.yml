@@ -1,5 +1,5 @@
 name: Auto-merge Dependabot JS
-on: pull_request_target
+on: pull_request
 
 permissions:
   pull-requests: write
@@ -8,7 +8,7 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'wallabag/wallabag'
     steps:
       - name: Dependabot metadata
         id: metadata

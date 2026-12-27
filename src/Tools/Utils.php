@@ -25,11 +25,11 @@ class Utils
      * For a given text, we calculate reading time for an article based on 200 words per minute.
      *
      * @param string $text
-     *
-     * @return int
      */
-    public static function getReadingTime($text)
+    public static function getReadingTime($text): int
     {
-        return (int) floor(\count(preg_split('~([^\p{L}\p{N}\']+|(\p{Han}|\p{Hiragana}|\p{Katakana}|\p{Hangul}){1,2})~u', strip_tags($text))) / self::DEFAULT_WORDS_PER_MINUTE);
+        $text = preg_replace('~<(?:br\b[^>]*|/(?:p|div|li|h[1-6]|td|th|blockquote|section|article|pre)\s*)>~i', ' ', $text);
+
+        return (int) floor(\count(preg_split('~([^\p{L}\p{N}\']+|(\p{Han}|\p{Hiragana}|\p{Katakana}|\p{Hangul}){1,2})~u', trim(strip_tags($text)))) / self::DEFAULT_WORDS_PER_MINUTE);
     }
 }

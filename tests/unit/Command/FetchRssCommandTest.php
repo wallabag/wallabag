@@ -19,7 +19,7 @@ use Wallabag\Entity\User;
 use Wallabag\Helper\FeedFetcher;
 use Wallabag\Repository\FeedUrlRepository;
 
-class FetchRssCommandTest extends TestCase
+final class FetchRssCommandTest extends TestCase
 {
     public function testRestoresContextAndContinuesAfterFailure(): void
     {

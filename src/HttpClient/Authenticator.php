@@ -14,7 +14,9 @@ use Wallabag\SiteConfig\SiteConfigBuilder;
 
 class Authenticator implements LoggerAwareInterface
 {
-    /** @var LoggerInterface */
+    /**
+     * @var LoggerInterface
+     */
     private $logger;
 
     public function __construct(

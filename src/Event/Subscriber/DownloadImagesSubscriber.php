@@ -43,11 +43,9 @@ class DownloadImagesSubscriber implements EventSubscriberInterface
 
         $html = $this->downloadImages($entry);
 
-        if (false !== $html) {
-            $this->logger->debug('DownloadImagesSubscriber: updated html.');
+        $this->logger->debug('DownloadImagesSubscriber: updated html.');
 
-            $entry->setContent($html);
-        }
+        $entry->setContent($html);
 
         // update preview picture
         $previewPicture = $this->downloadPreviewImage($entry);

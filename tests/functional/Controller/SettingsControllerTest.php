@@ -12,20 +12,20 @@ class SettingsControllerTest extends WallabagTestCase
 {
     public function testSettingsWithAdmin(): void
     {
-        $this->logInAs('admin');
+        $this->logInAsUsingHttp('admin');
         $client = $this->getTestClient();
 
-        $crawler = $client->request('GET', '/settings');
+        $client->request('GET', '/settings');
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
     }
 
     public function testSettingsWithNormalUser(): void
     {
-        $this->logInAs('bob');
+        $this->logInAsUsingHttp('bob');
         $client = $this->getTestClient();
 
-        $crawler = $client->request('GET', '/settings');
+        $client->request('GET', '/settings');
 
         $this->assertSame(404, $client->getResponse()->getStatusCode());
     }

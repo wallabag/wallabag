@@ -23,7 +23,11 @@ On the top right ③ is the main toolbar.
 
 Buttons on ① and ② are respectively for saving a new url and searching through your saved entries.
 
-Button ③ is for quickly opening a random saved entry.
+Button ③ is for quickly opening a random entry from the current view. When the
+list is filtered with the filter modal, the entry is picked among the filtered
+entries. On search results, the search term is not taken into account: the
+entry is picked among all the entries of the list you searched from (for
+example all your starred entries).
 
 Button ④ is for showing the filter modal.
 

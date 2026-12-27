@@ -5,19 +5,19 @@ namespace Wallabag\Tests\Unit\Form\DataTransformer;
 use PHPUnit\Framework\TestCase;
 use Wallabag\Form\DataTransformer\StringToListTransformer;
 
-class StringToListTransformerTest extends TestCase
+final class StringToListTransformerTest extends TestCase
 {
     /**
      * @dataProvider transformProvider
      */
-    public function testTransformWithValidData($inputData, $expectedResult): void
+    public function testTransformWithValidData(?array $inputData, string $expectedResult): void
     {
         $transformer = new StringToListTransformer();
 
         $this->assertSame($expectedResult, $transformer->transform($inputData));
     }
 
-    public function transformProvider()
+    public static function transformProvider(): array
     {
         return [
             [null, ''],
@@ -30,14 +30,14 @@ class StringToListTransformerTest extends TestCase
     /**
      * @dataProvider reverseTransformProvider
      */
-    public function testReverseTransformWithValidData($inputData, $expectedResult): void
+    public function testReverseTransformWithValidData(?string $inputData, ?array $expectedResult): void
     {
         $transformer = new StringToListTransformer();
 
         $this->assertSame($expectedResult, $transformer->reverseTransform($inputData));
     }
 
-    public function reverseTransformProvider()
+    public static function reverseTransformProvider(): array
     {
         return [
             [null, null],

@@ -99,7 +99,9 @@ class FeedFetcher
         return \count($new);
     }
 
-    /** @param array{url?: string, href?: string, type?: string, length?: int|string} $enclosure */
+    /**
+     * @param array{url?: string, href?: string, type?: string, length?: int|string} $enclosure
+     */
     private function getEnclosureImage(array $enclosure): ?string
     {
         $url = $enclosure['url'] ?? $enclosure['href'] ?? null;

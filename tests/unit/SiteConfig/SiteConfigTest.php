@@ -5,13 +5,14 @@ namespace Wallabag\Tests\Unit\SiteConfig;
 use PHPUnit\Framework\TestCase;
 use Wallabag\SiteConfig\SiteConfig;
 
-class SiteConfigTest extends TestCase
+final class SiteConfigTest extends TestCase
 {
     public function testInitSiteConfig(): void
     {
         $config = new SiteConfig([]);
 
-        $this->assertInstanceOf(SiteConfig::class, $config);
+        $this->assertSame([], $config->getExtraFields());
+        $this->assertSame([], $config->getHttpHeaders());
     }
 
     public function testUnknownProperty(): void
@@ -19,7 +20,9 @@ class SiteConfigTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Unknown property: "bad"');
 
-        new SiteConfig(['bad' => true]);
+        new SiteConfig([
+            'bad' => true,
+        ]);
     }
 
     public function testInitSiteConfigWillFullOptions(): void
@@ -42,6 +45,14 @@ class SiteConfigTest extends TestCase
             ],
         ]);
 
-        $this->assertInstanceOf(SiteConfig::class, $config);
+        $this->assertSame('example.com', $config->getHost());
+        $this->assertTrue($config->requiresLogin());
+        $this->assertSame([
+            'action' => 'login',
+            'foo' => 'bar',
+        ], $config->getExtraFields());
+        $this->assertSame([
+            'user-agent' => 'Wallabag (Guzzle/5)',
+        ], $config->getHttpHeaders());
     }
 }

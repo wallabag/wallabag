@@ -31,7 +31,7 @@ class ChromeController extends BrowserController
         return parent::indexAction($request, $translator);
     }
 
-    protected function getImportService()
+    protected function getImportService(): ChromeImport
     {
         if ($this->craueConfig->get('import_with_rabbitmq')) {
             $this->chromeImport->setProducer($this->rabbitMqProducer);

@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 
-class EntryTest extends TestCase
+final class EntryTest extends TestCase
 {
     public function testGetLanguage(): void
     {

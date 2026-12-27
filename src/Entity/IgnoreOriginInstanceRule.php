@@ -37,8 +37,6 @@ class IgnoreOriginInstanceRule implements IgnoreOriginRuleInterface, RuleInterfa
     private $rule;
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -46,12 +44,7 @@ class IgnoreOriginInstanceRule implements IgnoreOriginRuleInterface, RuleInterfa
         return $this->id;
     }
 
-    /**
-     * Set rule.
-     *
-     * @return IgnoreOriginRuleInterface
-     */
-    public function setRule(string $rule)
+    public function setRule(string $rule): static
     {
         $this->rule = $rule;
 
@@ -59,8 +52,6 @@ class IgnoreOriginInstanceRule implements IgnoreOriginRuleInterface, RuleInterfa
     }
 
     /**
-     * Get rule.
-     *
      * @return string
      */
     public function getRule()

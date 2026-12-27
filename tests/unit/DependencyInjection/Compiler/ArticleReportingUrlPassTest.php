@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Wallabag\DependencyInjection\Compiler\ArticleReportingUrlPass;
 
-class ArticleReportingUrlPassTest extends TestCase
+final class ArticleReportingUrlPassTest extends TestCase
 {
     private const ENV_NAME = 'WALLABAG_ARTICLE_REPORTING_URL';
     private const DEFAULT_REPORTING_URL = 'mailto:siteconfig@wallabag.org?subject=Wrong%20display%20in%20wallabag';
@@ -62,12 +62,12 @@ class ArticleReportingUrlPassTest extends TestCase
 
         $reportingUrl = $container->getParameter('wallabag.article_reporting_url');
 
-        $this->assertIsString($reportingUrl);
+        $this->assertSame(str_replace('%', '%%', $expectedUrl), $reportingUrl);
         $this->assertStringNotContainsString('env_', $reportingUrl);
         $this->assertSame($expectedUrl, $container->getParameterBag()->unescapeValue($reportingUrl));
     }
 
-    public function validArticleReportingUrlProvider(): iterable
+    public static function validArticleReportingUrlProvider(): iterable
     {
         yield 'unset value uses the default' => [null, self::DEFAULT_REPORTING_URL];
         yield 'empty value uses the default' => ['', self::DEFAULT_REPORTING_URL];
@@ -96,7 +96,7 @@ class ArticleReportingUrlPassTest extends TestCase
         (new ArticleReportingUrlPass())->process($container);
     }
 
-    public function invalidArticleReportingUrlProvider(): iterable
+    public static function invalidArticleReportingUrlProvider(): iterable
     {
         yield 'whitespace' => [' '];
         yield 'relative URL' => ['/issues/new'];

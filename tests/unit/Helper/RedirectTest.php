@@ -11,28 +11,22 @@ use Wallabag\Entity\Config;
 use Wallabag\Entity\User;
 use Wallabag\Helper\Redirect;
 
-class RedirectTest extends TestCase
+final class RedirectTest extends TestCase
 {
-    /** @var Router&MockObject */
+    /**
+     * @var Router&MockObject
+     */
     private $routerMock;
 
-    /** @var Redirect */
-    private $redirect;
+    private ?Redirect $redirect = null;
 
-    /** @var User */
-    private $user;
-
-    /** @var UsernamePasswordToken */
-    private $token;
+    private ?User $user = null;
 
     protected function setUp(): void
     {
-        $this->routerMock = $this->getMockBuilder(Router::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->routerMock = $this->createMock(Router::class);
 
-        $this->routerMock->expects($this->any())
-            ->method('generate')
+        $this->routerMock->method('generate')
             ->with('unread')
             ->willReturn('/');
 
@@ -52,9 +46,9 @@ class RedirectTest extends TestCase
 
         $this->user->setConfig($config);
 
-        $this->token = new UsernamePasswordToken($this->user, 'key');
+        $token = new UsernamePasswordToken($this->user, 'key');
         $tokenStorage = new TokenStorage();
-        $tokenStorage->setToken($this->token);
+        $tokenStorage->setToken($token);
 
         $this->redirect = new Redirect($this->routerMock, $tokenStorage);
     }

@@ -5,7 +5,7 @@ namespace Wallabag\Tests\Unit\MailImport;
 use PHPUnit\Framework\TestCase;
 use Wallabag\MailImport\MessageParser;
 
-class MessageParserTest extends TestCase
+final class MessageParserTest extends TestCase
 {
     public function testToken(): void
     {

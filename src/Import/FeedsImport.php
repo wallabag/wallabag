@@ -15,14 +15,17 @@ class FeedsImport extends AbstractImport
         $previousProducer = $this->producer;
         $this->setUser($user);
         $this->producer = $producer;
-        $entry = ['url' => $url, 'title' => $title];
+        $entry = [
+            'url' => $url,
+            'title' => $title,
+        ];
 
-        if (null !== $publishedAt) {
+        if ($publishedAt instanceof \DateTimeInterface) {
             $entry['published_at'] = $publishedAt->getTimestamp();
         }
 
         try {
-            if (null !== $producer) {
+            if ($producer instanceof ProducerInterface) {
                 $this->parseEntriesForProducer([$entry]);
             } else {
                 $this->parseEntries([$entry]);
@@ -54,7 +57,10 @@ class FeedsImport extends AbstractImport
         $entry = new Entry($this->user);
         $entry->setUrl($url);
         $entry->setTitle($importedEntry['title'] ?? null);
-        $this->fetchContent($entry, $url, ['url' => $url, 'title' => $entry->getTitle()]);
+        $this->fetchContent($entry, $url, [
+            'url' => $url,
+            'title' => $entry->getTitle(),
+        ]);
         $publishedAt = $importedEntry['published_at'] ?? null;
 
         if (\is_int($publishedAt)) {

@@ -18,7 +18,9 @@ class UserFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        $user = $manager->getRepository(User::class)->findOneBy([], ['id' => 'ASC']);
+        $user = $manager->getRepository(User::class)->findOneBy([], [
+            'id' => 'ASC',
+        ]);
 
         if (!$user) {
             $user = new User();

@@ -23,20 +23,16 @@ class FirefoxImport extends BrowserImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['uri'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['uri']);
     }
 
-    protected function prepareEntry(array $entry = [])
+    protected function prepareEntry(array $entry = []): array
     {
         $data = [
             'title' => $entry['title'],
             'html' => false,
             'url' => $entry['uri'],
-            'is_archived' => (int) $this->markAsRead,
+            'is_archived' => (int) ($this->markAsRead || ($entry['is_archived'] ?? false)),
             'is_starred' => false,
             'tags' => '',
             'created_at' => substr((string) $entry['dateAdded'], 0, 10),

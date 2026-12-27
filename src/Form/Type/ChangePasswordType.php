@@ -18,22 +18,30 @@ class ChangePasswordType extends AbstractType
     {
         $builder
             ->add('old_password', PasswordType::class, [
-                'constraints' => new UserPassword(['message' => 'validator.password_wrong_value']),
+                'constraints' => new UserPassword([
+                    'message' => 'validator.password_wrong_value',
+                ]),
                 'label' => 'config.form_password.old_password_label',
             ])
             ->add('new_password', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'invalid_message' => 'validator.password_must_match',
                 'required' => true,
-                'first_options' => ['label' => 'config.form_password.new_password_label'],
-                'second_options' => ['label' => 'config.form_password.repeat_new_password_label'],
+                'first_options' => [
+                    'label' => 'config.form_password.new_password_label',
+                ],
+                'second_options' => [
+                    'label' => 'config.form_password.repeat_new_password_label',
+                ],
                 'constraints' => [
                     new Length([
                         'min' => 8,
                         'minMessage' => 'validator.password_too_short',
                     ]),
                     new NotBlank(),
-                    new NotCompromisedPassword(['skipOnError' => true]),
+                    new NotCompromisedPassword([
+                        'skipOnError' => true,
+                    ]),
                 ],
                 'label' => 'config.form_password.new_password_label',
             ])

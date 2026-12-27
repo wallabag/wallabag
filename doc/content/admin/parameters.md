@@ -61,6 +61,7 @@ After changing configuration in production, clear the cache with
 | WALLABAG_REMEMBER_ME_COOKIE_NAME | Name of the "remember me" cookie | `REMEMBERME` |
 | WALLABAG_TRUSTED_DEVICE_COOKIE_NAME | Name of the two-factor trusted device cookie | `wllbg_trusted_computer` |
 | WALLABAG_FETCH_BLOCKED_HOSTS | Optional comma-separated hostname deny-list for outgoing fetches | empty |
+| WALLABAG_UPDATE_CHECK | Check once a day on wallabag.org if a new version is available, and show it to the admins | `1` |
 | WALLABAG_OAUTH_ACCESS_TOKEN_LIFETIME | OAuth access-token lifetime in seconds | `3600` |
 | WALLABAG_OAUTH_REFRESH_TOKEN_LIFETIME | OAuth refresh-token lifetime in seconds | `1209600` |
 | WALLABAG_TABLE_PREFIX | Prefix added to wallabag database tables | `wallabag_` |
@@ -69,6 +70,7 @@ After changing configuration in production, clear the cache with
 | WALLABAG_MAIL_IMPORT_ADDRESS | Address of the mailbox used to [save articles by email]({{< relref "mail_import.md" >}}) | empty |
 | WALLABAG_MAIL_IMPORT_DSN | IMAP connection to this mailbox, like `imaps://user:password@imap.example.org:993/INBOX` | empty |
 | WALLABAG_MAIL_IMPORT_MAX_LINKS | Maximum number of links saved from a single email | `10` |
+| WALLABAG_DISABLED_IMPORTERS | Comma-separated list of importers to remove from the web interface (their pages return a 404) and from the `wallabag:import` command. Their queues and workers are kept, so that pending imports can still be processed. The cache must be cleared after a change. Use their aliases (`readability`, `instapaper`, `pinboard`, `delicious`, `omnivore`, `wallabag_v1`, `wallabag_v2`, `elcurator`, `firefox`, `chrome`, `shaarli`, `pocket_html`, `pocket_csv`, `url_list`) | empty |
 | SENTRY_DSN | Optional Sentry DSN used to report application errors | empty |
 
 ### Compromised-password protection

@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -18,7 +17,7 @@ use Wallabag\Import\PocketCsvImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class PocketCsvImportTest extends TestCase
+final class PocketCsvImportTest extends TestCase
 {
     protected $user;
 
@@ -44,22 +43,15 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport(false, 7);
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(7))
             ->method('findByUrlAndUserId')
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $this->contentProxy
             ->expects($this->exactly(7))
@@ -68,7 +60,11 @@ class PocketCsvImportTest extends TestCase
         $res = $pocketCsvImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 7, 'queued' => 0], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 7,
+            'queued' => 0,
+        ], $pocketCsvImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -76,16 +72,13 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport(false, 1);
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(7))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -95,9 +88,12 @@ class PocketCsvImportTest extends TestCase
 
         // check that every entry persisted are archived
         $this->em
-            ->expects($this->any())
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue($persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $pocketCsvImport
             ->setMarkAsRead(true)
@@ -105,7 +101,11 @@ class PocketCsvImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 6, 'imported' => 1, 'queued' => 0], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 6,
+            'imported' => 1,
+            'queued' => 0,
+        ], $pocketCsvImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -113,9 +113,7 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport();
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -124,17 +122,11 @@ class PocketCsvImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(7))
@@ -145,7 +137,11 @@ class PocketCsvImportTest extends TestCase
         $res = $pocketCsvImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 7], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 7,
+        ], $pocketCsvImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -153,9 +149,7 @@ class PocketCsvImportTest extends TestCase
         $pocketCsvImport = $this->getPocketCsvImport();
         $pocketCsvImport->setFilepath(__DIR__ . '/../../fixtures/Import/pocket.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -163,10 +157,6 @@ class PocketCsvImportTest extends TestCase
         $this->em
             ->expects($this->never())
             ->method('getRepository');
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $this->contentProxy
             ->expects($this->never())
@@ -183,9 +173,13 @@ class PocketCsvImportTest extends TestCase
         $res = $pocketCsvImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 7], $pocketCsvImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 7,
+        ], $pocketCsvImport->getSummary());
 
-        $this->assertNotEmpty($redisMock->lpop('pocket_csv'));
+        $this->assertTrue(json_decode($redisMock->lpop('pocket_csv'), true)['is_archived']);
     }
 
     public function testImportReadsColumnsByHeader(): void
@@ -199,8 +193,8 @@ class PocketCsvImportTest extends TestCase
 
         $this->assertTrue($pocketCsvImport->import());
 
-        $entries = array_map(static fn () => json_decode($redisMock->lpop('pocket_csv'), true), range(1, 3));
-        usort($entries, static fn ($a, $b) => strcmp($a['url'], $b['url']));
+        $entries = array_map(static fn (): mixed => json_decode($redisMock->lpop('pocket_csv'), true), range(1, 3));
+        usort($entries, static fn (array $a, array $b): int => strcmp($a['url'], $b['url']));
         $this->assertSame(['reading|tech', false], [$entries[0]['tags'], $entries[0]['is_archived']]);
         $this->assertSame(['Title', 'https://example.net/'], [$entries[1]['title'], $entries[1]['url']]);
         $this->assertSame(['tech', true], [$entries[2]['tags'], $entries[2]['is_archived']]);
@@ -234,25 +228,17 @@ class PocketCsvImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getPocketCsvImport($unsetUser = false, $dispatched = 0)
+    private function getPocketCsvImport(bool $unsetUser = false, int $dispatched = 0): PocketCsvImport
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

@@ -4,7 +4,7 @@ namespace Wallabag\Tests\Unit\Twig;
 
 use PHPUnit\Framework\TestCase;
 
-class JavaScriptOnlyLinkTest extends TestCase
+final class JavaScriptOnlyLinkTest extends TestCase
 {
     private const BOOKMARKLET_TEMPLATE = 'templates/Static/_bookmarklet.html.twig';
 
@@ -54,7 +54,7 @@ class JavaScriptOnlyLinkTest extends TestCase
         );
     }
 
-    public function anchors(): iterable
+    public static function anchors(): iterable
     {
         $projectDirectory = \dirname(__DIR__, 3);
         $templates = new \RecursiveIteratorIterator(

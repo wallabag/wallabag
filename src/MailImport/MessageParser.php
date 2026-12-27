@@ -72,7 +72,10 @@ class MessageParser
         foreach ($matches[0] as $url) {
             $url = rtrim($url, '.,;!?');
 
-            foreach ([')' => '(', ']' => '['] as $closing => $opening) {
+            foreach ([
+                ')' => '(',
+                ']' => '[',
+            ] as $closing => $opening) {
                 while (str_ends_with($url, $closing) && substr_count($url, $closing) > substr_count($url, $opening)) {
                     $url = substr($url, 0, -1);
                 }

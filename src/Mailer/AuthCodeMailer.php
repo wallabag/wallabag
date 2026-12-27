@@ -18,7 +18,7 @@ class AuthCodeMailer implements AuthCodeMailerInterface
 {
     /**
      * @param string $senderEmail sender email address
-     * @param string $senderName  sender name
+     * @param string $senderName
      * @param string $supportUrl  support URL to report any bugs
      */
     public function __construct(

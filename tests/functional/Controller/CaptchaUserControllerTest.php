@@ -42,7 +42,9 @@ class CaptchaUserControllerTest extends WallabagTestCase
         $this->assertTrue($client->getResponse()->isRedirect());
         $this->assertNotNull($client->getContainer()->get(EntityManagerInterface::class)
             ->getRepository(User::class)
-            ->findOneBy(['username' => 'captcha-admin']));
+            ->findOneBy([
+                'username' => 'captcha-admin',
+            ]));
     }
 
     public function testIncorrectCaptchaRedisplaysFormWithoutCreatingUser(): void
@@ -106,7 +108,9 @@ class CaptchaUserControllerTest extends WallabagTestCase
     {
         $user = $this->getTestClient()->getContainer()->get(EntityManagerInterface::class)
             ->getRepository(User::class)
-            ->findOneBy(['username' => $username]);
+            ->findOneBy([
+                'username' => $username,
+            ]);
 
         self::assertNull($user);
     }

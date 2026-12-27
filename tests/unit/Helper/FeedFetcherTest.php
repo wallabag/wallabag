@@ -20,7 +20,7 @@ use Wallabag\Helper\TagsAssigner;
 use Wallabag\Import\FeedsImport;
 use Wallabag\Repository\FeedItemRepository;
 
-class FeedFetcherTest extends TestCase
+final class FeedFetcherTest extends TestCase
 {
     private const ARTICLE_URL = 'https://example.org/article';
 
@@ -45,11 +45,20 @@ class FeedFetcherTest extends TestCase
     public function testRabbitMqReceivesTheHistoricalMessageAndTheItemIsRecorded(): void
     {
         $this->rabbit->expects(self::once())->method('publish')->with(self::callback(static function (string $message): bool {
-            return ['url' => self::ARTICLE_URL, 'title' => 'Example', 'userId' => 42] === json_decode($message, true);
+            self::assertSame([
+                'url' => self::ARTICLE_URL,
+                'title' => 'Example',
+                'userId' => 42,
+            ], json_decode($message, true));
+
+            return true;
         }));
-        $this->entityManager->expects(self::once())->method('persist')->with(self::callback(
-            static fn (FeedItem $item): bool => self::ARTICLE_URL === $item->getUrl() && $item->isTrashed(),
-        ));
+        $this->entityManager->expects(self::once())->method('persist')->with(self::callback(static function (FeedItem $item): bool {
+            self::assertSame(self::ARTICLE_URL, $item->getUrl());
+            self::assertTrue($item->isTrashed());
+
+            return true;
+        }));
 
         self::assertSame(1, $this->createFetcher()->fetch($this->feed));
         self::assertNotNull($this->feed->getUpdatedAt());
@@ -71,7 +80,9 @@ class FeedFetcherTest extends TestCase
         }
     }
 
-    /** @dataProvider processingModes */
+    /**
+     * @dataProvider processingModes
+     */
     public function testSelectsConfiguredTransport(bool $rabbit, bool $redis, ?string $expected): void
     {
         $producer = match ($expected) {
@@ -86,7 +97,7 @@ class FeedFetcherTest extends TestCase
         self::assertSame(1, $this->createFetcher($rabbit, $redis, $import)->fetch($this->feed));
     }
 
-    public function processingModes(): iterable
+    public static function processingModes(): iterable
     {
         yield 'synchronous' => [false, false, null];
         yield 'RabbitMQ' => [true, false, 'rabbitmq'];
@@ -105,7 +116,10 @@ class FeedFetcherTest extends TestCase
         $entry->method('getLink')->willReturn(self::ARTICLE_URL);
         $entry->method('getTitle')->willReturn('Example');
         $reader = $this->createMock(FeedReader::class);
-        $reader->method('read')->willReturn(['url' => $this->feed->getUrl(), 'entries' => [$entry]]);
+        $reader->method('read')->willReturn([
+            'url' => $this->feed->getUrl(),
+            'entries' => [$entry],
+        ]);
         $items = $this->createMock(FeedItemRepository::class);
 
         return new FeedFetcher(

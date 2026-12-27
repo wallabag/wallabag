@@ -17,9 +17,9 @@ class DownloadImages
 {
     public const REGENERATE_PICTURES_QUALITY = 80;
 
-    private $mimeTypes;
+    private MimeTypes $mimeTypes;
 
-    private $wallabagUrl;
+    private string $wallabagUrl;
 
     public function __construct(
         private readonly HttpClientInterface $client,
@@ -45,7 +45,7 @@ class DownloadImages
      *
      * @return string[]
      */
-    public static function extractImagesUrlsFromHtml($html)
+    public static function extractImagesUrlsFromHtml($html): array
     {
         $crawler = new Crawler($html);
         $imagesCrawler = $crawler->filterXpath('//img');
@@ -108,15 +108,13 @@ class DownloadImages
      *
      * @return string|false Relative url to access the image from the web
      */
-    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null)
+    public function processSingleImage($entryId, $imagePath, $url, $relativePath = null): string|false
     {
         if (null === $imagePath) {
             return false;
         }
 
-        if (null === $relativePath) {
-            $relativePath = $this->getRelativePath($entryId);
-        }
+        $relativePath ??= $this->getRelativePath($entryId);
 
         $this->logger->debug('DownloadImages: working on image');
 
@@ -131,11 +129,20 @@ class DownloadImages
             return false;
         }
 
+        // Updating an entry can pass its previously downloaded images back to us.
+        $urlPrefix = $this->wallabagUrl . '/assets/images/' . $relativePath . '/';
+
+        if (null !== InstanceImageLocator::locateInFolder($absolutePath, $urlPrefix, $folderPath)) {
+            return $absolutePath;
+        }
+
         try {
             $res = $this->client->request(Request::METHOD_GET, $absolutePath);
             $ext = $this->getExtensionFromResponse($res, $imagePath);
         } catch (\Exception $e) {
-            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', ['exception_type' => $e::class]);
+            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', [
+                'exception_type' => $e::class,
+            ]);
 
             return false;
         }
@@ -146,7 +153,7 @@ class DownloadImages
 
         $hashImage = hash('crc32', $absolutePath);
         $localPath = $folderPath . '/' . $hashImage . '.' . $ext;
-        $urlPath = $this->wallabagUrl . '/assets/images/' . $relativePath . '/' . $hashImage . '.' . $ext;
+        $urlPath = $urlPrefix . $hashImage . '.' . $ext;
 
         // custom case for SVG (because GD doesn't support SVG)
         if ('svg' === $ext) {
@@ -158,7 +165,9 @@ class DownloadImages
 
                 // add an extra validation by checking about `<svg `
                 if (false === $cleanSVG || !str_contains($cleanSVG, '<svg ')) {
-                    $this->logger->error('DownloadImages: Bad SVG given', ['path' => $imagePath]);
+                    $this->logger->error('DownloadImages: Bad SVG given', [
+                        'path' => $imagePath,
+                    ]);
 
                     return false;
                 }
@@ -167,7 +176,10 @@ class DownloadImages
 
                 return $urlPath;
             } catch (\Exception $e) {
-                $this->logger->error('DownloadImages: Error while sanitize SVG', ['path' => $imagePath, 'message' => $e->getMessage()]);
+                $this->logger->error('DownloadImages: Error while sanitize SVG', [
+                    'path' => $imagePath,
+                    'message' => $e->getMessage(),
+                ]);
 
                 return false;
             }
@@ -180,7 +192,9 @@ class DownloadImages
         }
 
         if (false === $im) {
-            $this->logger->error('DownloadImages: Error while regenerating image', ['path' => $localPath]);
+            $this->logger->error('DownloadImages: Error while regenerating image', [
+                'path' => $localPath,
+            ]);
 
             return false;
         }
@@ -239,7 +253,9 @@ class DownloadImages
         try {
             $im = imagecreatefromstring($this->client->request(Request::METHOD_GET, $imageUrl)->getContent());
         } catch (\Exception $e) {
-            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', ['exception_type' => $e::class]);
+            $this->logger->error('DownloadImages: Can not retrieve image, skipping.', [
+                'exception_type' => $e::class,
+            ]);
 
             return null;
         }
@@ -252,7 +268,11 @@ class DownloadImages
         imagejpeg($im, null, self::REGENERATE_PICTURES_QUALITY);
         imagedestroy($im);
 
-        return ['content' => (string) ob_get_clean(), 'extension' => 'jpg', 'mimetype' => 'image/jpeg'];
+        return [
+            'content' => (string) ob_get_clean(),
+            'extension' => 'jpg',
+            'mimetype' => 'image/jpeg',
+        ];
     }
 
     /**
@@ -301,7 +321,10 @@ class DownloadImages
             mkdir($folderPath, 0777, true);
         }
 
-        $this->logger->debug('DownloadImages: Folder used for that Entry id', ['folder' => $folderPath, 'entryId' => $entryId]);
+        $this->logger->debug('DownloadImages: Folder used for that Entry id', [
+            'folder' => $folderPath,
+            'entryId' => $entryId,
+        ]);
 
         return $relativePath;
     }
@@ -329,8 +352,8 @@ class DownloadImages
                 $pattern = "/(?:[^\"'\s]+\s*(?:\d+[wx])+)/";
                 preg_match_all($pattern, $srcsetAttribute, $matches);
 
-                $srcset = \call_user_func_array('array_merge', $matches);
-                $srcsetUrls = array_map(static fn ($src) => trim(explode(' ', (string) $src, 2)[0]), $srcset);
+                $srcset = \call_user_func_array(array_merge(...), $matches);
+                $srcsetUrls = array_map(static fn ($src): string => trim(explode(' ', (string) $src, 2)[0]), $srcset);
                 $urls = array_merge($srcsetUrls, $urls);
             }
 
@@ -372,14 +395,20 @@ class DownloadImages
             $base = new Uri($base);
             $uri = new Uri($url);
         } catch (\InvalidArgumentException) {
-            $this->logger->error('DownloadImages: Can not parse the url', ['base' => $base, 'url' => $url]);
+            $this->logger->error('DownloadImages: Can not parse the url', [
+                'base' => $base,
+                'url' => $url,
+            ]);
 
             return false;
         }
 
         // in case the url has no scheme & host
         if ('' === $base->getAuthority() || '' === $base->getScheme()) {
-            $this->logger->error('DownloadImages: Can not make an absolute link', ['base' => $base, 'url' => $url]);
+            $this->logger->error('DownloadImages: Can not make an absolute link', [
+                'base' => $base,
+                'url' => $url,
+            ]);
 
             return false;
         }
@@ -402,7 +431,10 @@ class DownloadImages
         }
 
         $ext = current($this->mimeTypes->getExtensions(current($res->getHeaders()['content-type'] ?? [])));
-        $this->logger->debug('DownloadImages: Checking extension', ['ext' => $ext, 'header' => $res->getHeaders()['content-type'] ?? []]);
+        $this->logger->debug('DownloadImages: Checking extension', [
+            'ext' => $ext,
+            'header' => $res->getHeaders()['content-type'] ?? [],
+        ]);
 
         // ok header doesn't have the extension, try a different way
         if (empty($ext)) {
@@ -421,7 +453,9 @@ class DownloadImages
                 }
             }
 
-            $this->logger->debug('DownloadImages: Checking extension (alternative)', ['ext' => $ext]);
+            $this->logger->debug('DownloadImages: Checking extension (alternative)', [
+                'ext' => $ext,
+            ]);
         }
 
         if (!\in_array($ext, ['jpeg', 'jpg', 'gif', 'png', 'webp', 'svg'], true)) {

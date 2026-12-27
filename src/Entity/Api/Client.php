@@ -62,8 +62,6 @@ class Client extends BaseClient
     }
 
     /**
-     * Get name.
-     *
      * @return string
      */
     public function getName()
@@ -72,13 +70,9 @@ class Client extends BaseClient
     }
 
     /**
-     * Set name.
-     *
      * @param string $name
-     *
-     * @return Client
      */
-    public function setName($name)
+    public function setName($name): static
     {
         $this->name = $name;
 
@@ -103,7 +97,7 @@ class Client extends BaseClient
     #[VirtualProperty]
     #[SerializedName('client_id')]
     #[Groups(['user_api_with_client'])]
-    public function getClientId()
+    public function getClientId(): string
     {
         return $this->getId() . '_' . $this->getRandomId();
     }

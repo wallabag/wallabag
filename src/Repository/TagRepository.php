@@ -26,10 +26,8 @@ class TagRepository extends ServiceEntityRepository
      *
      * @param int $userId
      * @param int $cacheLifeTime Duration of the cache for this query
-     *
-     * @return int
      */
-    public function countAllTags($userId, $cacheLifeTime = null)
+    public function countAllTags($userId, $cacheLifeTime = null): int
     {
         $query = $this->createQueryBuilder('t')
             ->select('t.slug')
@@ -53,10 +51,8 @@ class TagRepository extends ServiceEntityRepository
      * This'll still be fastest than the previous query.
      *
      * @param int $userId
-     *
-     * @return array
      */
-    public function findAllTags($userId)
+    public function findAllTags($userId): array
     {
         $ids = $this->getQueryBuilderByUser($userId)
             ->select('t.id')
@@ -90,6 +86,24 @@ class TagRepository extends ServiceEntityRepository
     }
 
     /**
+     * Find the labels of all tags used by a user, sorted alphabetically.
+     *
+     * @param int $userId
+     *
+     * @return string[]
+     */
+    public function findAllLabelsByUser($userId): array
+    {
+        $tags = $this->getQueryBuilderByUser($userId)
+            ->select('t.label')
+            ->orderBy('t.label')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($tags, 'label');
+    }
+
+    /**
      * Find all tags per user with nb entries.
      *
      * @param int $userId
@@ -119,7 +133,7 @@ class TagRepository extends ServiceEntityRepository
         return $query->getResult();
     }
 
-    public function findByLabelsAndUser($labels, $userId)
+    public function findByLabelsAndUser($labels, $userId): array
     {
         $qb = $this->getQueryBuilderByUser($userId)
             ->select('t.id');
@@ -153,7 +167,7 @@ class TagRepository extends ServiceEntityRepository
             ->getSingleResult();
     }
 
-    public function findForArchivedArticlesByUser($userId)
+    public function findForArchivedArticlesByUser($userId): array
     {
         $ids = $this->getQueryBuilderByUser($userId)
             ->select('t.id')

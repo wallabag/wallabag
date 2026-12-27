@@ -56,10 +56,8 @@ class EntriesExport
      * catalog, which authenticates via feed token under PUBLIC_ACCESS and so has
      * no security token). When unset, the user is read from the token storage,
      * preserving the behaviour for session-authenticated callers.
-     *
-     * @return EntriesExport
      */
-    public function setUser(User $user)
+    public function setUser(User $user): static
     {
         $this->user = $user;
 
@@ -70,10 +68,8 @@ class EntriesExport
      * Define entries.
      *
      * @param array|Entry $entries An array of entries or one entry
-     *
-     * @return EntriesExport
      */
-    public function setEntries($entries)
+    public function setEntries($entries): static
     {
         if (!\is_array($entries)) {
             $this->language = $entries->getLanguage();
@@ -89,10 +85,8 @@ class EntriesExport
      * Sets the category of which we want to get articles, or just one entry.
      *
      * @param string $method Method to get articles
-     *
-     * @return EntriesExport
      */
-    public function updateTitle($method)
+    public function updateTitle($method): static
     {
         $this->title = $method . ' articles';
 
@@ -109,10 +103,8 @@ class EntriesExport
      * The publishers are used, or the domain name if empty.
      *
      * @param string $method Method to get articles
-     *
-     * @return EntriesExport
      */
-    public function updateAuthor($method)
+    public function updateAuthor($method): static
     {
         if ('entry' !== $method) {
             $this->author = 'Various authors';
@@ -248,7 +240,9 @@ class EntriesExport
                 '<dl>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.view.published_by')) . '</dt><dd>' . $this->escapeXml($authors) . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.published_on')) . '</dt><dd>' . $publishedDate . '</dd>' .
-                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time')) . '</dt><dd>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time_minutes_short', ['%readingTime%' => $readingTime])) . '</dd>' .
+                '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time')) . '</dt><dd>' . $this->escapeXml($this->translator->trans('entry.metadata.reading_time_minutes_short', [
+                    '%readingTime%' => $readingTime,
+                ])) . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.added_on')) . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.address')) . '</dt><dd><a href="' . $this->escapeXml($entry->getUrl()) . '">' . $this->escapeXml($entry->getUrl()) . '</a></dd>' .
                 (!empty($tagLabels) ? '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.tags')) . '</dt><dd>' . $this->escapeXml(implode(', ', $tagLabels)) . '</dd>' : '') .
@@ -326,7 +320,9 @@ class EntriesExport
             $html = '<h1>' . $entry->getTitle() . '</h1>' .
                 '<dl>' .
                 '<dt>' . $this->translator->trans('entry.view.published_by') . '</dt><dd>' . $authors . '</dd>' .
-                '<dt>' . $this->translator->trans('entry.metadata.reading_time') . '</dt><dd>' . $this->translator->trans('entry.metadata.reading_time_minutes_short', ['%readingTime%' => $readingTime]) . '</dd>' .
+                '<dt>' . $this->translator->trans('entry.metadata.reading_time') . '</dt><dd>' . $this->translator->trans('entry.metadata.reading_time_minutes_short', [
+                    '%readingTime%' => $readingTime,
+                ]) . '</dd>' .
                 '<dt>' . $this->translator->trans('entry.metadata.added_on') . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
                 '<dt>' . $this->translator->trans('entry.metadata.address') . '</dt><dd><a href="' . $entry->getUrl() . '">' . $entry->getUrl() . '</a></dd>' .
                 (!empty($tagLabels) ? '<dt>' . $this->translator->trans('entry.metadata.tags') . '</dt><dd>' . implode(', ', $tagLabels) . '</dd>' : '') .
@@ -450,7 +446,10 @@ class EntriesExport
 
         foreach ($this->entries as $entry) {
             $content .= "\n\n" . $bar . "\n\n" . $entry->getTitle() . "\n\n" . $bar . "\n\n";
-            $html = new Html2Text($entry->getContent(), ['do_links' => 'none', 'width' => 100]);
+            $html = new Html2Text($entry->getContent(), [
+                'do_links' => 'none',
+                'width' => 100,
+            ]);
             $content .= $html->getText();
         }
 
@@ -471,11 +470,16 @@ class EntriesExport
     private function produceMd(): Response
     {
         $content = '';
+        $separator = '';
         $converter = new HtmlConverter();
         $converter->getConfig()->setOption('strip_tags', true);
 
         foreach ($this->entries as $entry) {
-            $content .= $converter->convert('<h1>' . $entry->getTitle() . '</h1>' . $entry->getContent());
+            // titles can already contain HTML entities, keep them as they are
+            $title = htmlspecialchars((string) $entry->getTitle(), \ENT_QUOTES | \ENT_SUBSTITUTE | \ENT_HTML5, 'UTF-8', false);
+
+            $content .= $separator . $converter->convert('<h1>' . $title . '</h1>' . $entry->getContent());
+            $separator = "\n\n";
         }
 
         return new Response(
@@ -492,11 +496,9 @@ class EntriesExport
     /**
      * Return a Serializer object for producing processes that need it (JSON & XML).
      *
-     * @param string $format
-     *
      * @return string
      */
-    private function prepareSerializingContent($format)
+    private function prepareSerializingContent(string $format)
     {
         $serializer = SerializerBuilder::create()->build();
 
@@ -514,7 +516,7 @@ class EntriesExport
      *
      * @return string
      */
-    private function getExportInformation($type)
+    private function getExportInformation(string $type)
     {
         $info = $this->translator->trans('export.footer_template', [
             '%method%' => $type,
@@ -553,7 +555,11 @@ class EntriesExport
         $localImage = $this->imageLocator->locate($previewPicture);
 
         if (null !== $localImage) {
-            return ['content' => file_get_contents($localImage['path']), 'extension' => $localImage['extension'], 'mimetype' => $localImage['mimetype']];
+            return [
+                'content' => file_get_contents($localImage['path']),
+                'extension' => $localImage['extension'],
+                'mimetype' => $localImage['mimetype'],
+            ];
         }
 
         return $this->downloadImages->fetchImage($previewPicture);

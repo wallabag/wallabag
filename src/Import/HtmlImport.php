@@ -25,7 +25,9 @@ abstract class HtmlImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('Wallabag HTML Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('Wallabag HTML Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
@@ -40,7 +42,7 @@ abstract class HtmlImport extends AbstractFileImport
             return false;
         }
 
-        $entries = $hrefs->each(static fn (Crawler $node) => [
+        $entries = $hrefs->each(static fn (Crawler $node): array => [
             'url' => $node->attr('href'),
             'title' => trim($node->text()),
             'tags' => $node->attr('tags'),
@@ -145,10 +147,8 @@ abstract class HtmlImport extends AbstractFileImport
 
         $this->em->flush();
 
-        if (!empty($entryToBeFlushed)) {
-            foreach ($entryToBeFlushed as $entry) {
-                $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
-            }
+        foreach ($entryToBeFlushed as $entry) {
+            $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
         }
     }
 

@@ -17,30 +17,27 @@ use Wallabag\Entity\User;
 use Wallabag\Helper\RuleBasedIgnoreOriginProcessor;
 use Wallabag\Repository\IgnoreOriginInstanceRuleRepository;
 
-class RuleBasedIgnoreOriginProcessorTest extends TestCase
+final class RuleBasedIgnoreOriginProcessorTest extends TestCase
 {
     private $rulerz;
 
-    private $processor;
-
-    private $validator;
+    private ?RuleBasedIgnoreOriginProcessor $processor = null;
 
     private $ignoreOriginInstanceRuleRepository;
 
-    private $logger;
-
-    private $handler;
+    private TestHandler $handler;
 
     protected function setUp(): void
     {
         $this->rulerz = $this->getRulerZMock();
-        $this->logger = $this->getLogger();
         $this->ignoreOriginInstanceRuleRepository = $this->getIgnoreOriginInstanceRuleRepositoryMock();
         $this->handler = new TestHandler();
-        $this->logger->pushHandler($this->handler);
 
-        $this->validator = $this->createMock(ValidatorInterface::class);
-        $this->validator->method('validate')->willReturnCallback(static function ($rule) {
+        $logger = $this->getLogger();
+        $logger->pushHandler($this->handler);
+
+        $validator = $this->createMock(ValidatorInterface::class);
+        $validator->method('validate')->willReturnCallback(static function ($rule): ConstraintViolationList {
             if ('invalid rule' !== $rule->getRule()) {
                 return new ConstraintViolationList();
             }
@@ -48,7 +45,7 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
             return new ConstraintViolationList([new ConstraintViolation('invalid', null, [], $rule, 'rule', $rule->getRule())]);
         });
 
-        $this->processor = new RuleBasedIgnoreOriginProcessor($this->rulerz, $this->logger, $this->ignoreOriginInstanceRuleRepository, $this->validator);
+        $this->processor = new RuleBasedIgnoreOriginProcessor($this->rulerz, $logger, $this->ignoreOriginInstanceRuleRepository, $validator);
     }
 
     public function testProcessWithNoRule(): void
@@ -150,7 +147,7 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
         $this->rulerz
             ->method('satisfies')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $result = $this->processor->process($entry);
 
@@ -194,14 +191,14 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
         $this->rulerz
             ->method('satisfies')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $result = $this->processor->process($entry);
 
         $this->assertTrue($result);
     }
 
-    private function getUser(array $ignoreOriginRules = [])
+    private function getUser(array $ignoreOriginRules = []): User
     {
         $user = new User();
         $config = new Config($user);
@@ -215,7 +212,7 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
         return $user;
     }
 
-    private function getIgnoreOriginUserRule($rule)
+    private function getIgnoreOriginUserRule(string $rule): IgnoreOriginUserRule
     {
         $ignoreOriginUserRule = new IgnoreOriginUserRule();
         $ignoreOriginUserRule->setRule($rule);
@@ -223,7 +220,7 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
         return $ignoreOriginUserRule;
     }
 
-    private function getIgnoreOriginInstanceRule($rule)
+    private function getIgnoreOriginInstanceRule(string $rule): IgnoreOriginInstanceRule
     {
         $ignoreOriginInstanceRule = new IgnoreOriginInstanceRule();
         $ignoreOriginInstanceRule->setRule($rule);
@@ -233,19 +230,15 @@ class RuleBasedIgnoreOriginProcessorTest extends TestCase
 
     private function getRulerZMock()
     {
-        return $this->getMockBuilder(RulerZ::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(RulerZ::class);
     }
 
     private function getIgnoreOriginInstanceRuleRepositoryMock()
     {
-        return $this->getMockBuilder(IgnoreOriginInstanceRuleRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(IgnoreOriginInstanceRuleRepository::class);
     }
 
-    private function getLogger()
+    private function getLogger(): Logger
     {
         return new Logger('foo');
     }

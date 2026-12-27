@@ -18,7 +18,7 @@ use Wallabag\Import\UrlListImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class UrlListImportTest extends TestCase
+final class UrlListImportTest extends TestCase
 {
     protected $user;
 
@@ -44,9 +44,7 @@ class UrlListImportTest extends TestCase
         $urlListImport = $this->getUrlListImport(false, 3);
         $urlListImport->setFilepath(__DIR__ . '/../../fixtures/Import/url-list.txt');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         // comments, empty lines, invalid & duplicated urls are ignored
         $entryRepo->expects($this->exactly(3))
@@ -54,7 +52,6 @@ class UrlListImportTest extends TestCase
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -70,12 +67,20 @@ class UrlListImportTest extends TestCase
         $this->em
             ->expects($this->exactly(3))
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => false === $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertFalse($persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $urlListImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 3, 'queued' => 0], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 3,
+            'queued' => 0,
+        ], $urlListImport->getSummary());
         $this->assertSame([
             'http://youmightnotneedjquery.com/',
             'https://wallabag.org/',
@@ -91,16 +96,13 @@ class UrlListImportTest extends TestCase
         $urlListImport = $this->getUrlListImport(false, 2);
         $urlListImport->setFilepath($filepath);
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -127,16 +129,13 @@ class UrlListImportTest extends TestCase
         $urlListImport = $this->getUrlListImport(false, 1);
         $urlListImport->setFilepath(__DIR__ . '/../../fixtures/Import/url-list.txt');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(3))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, true));
+            ->willReturnOnConsecutiveCalls(false, true, true);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -148,7 +147,11 @@ class UrlListImportTest extends TestCase
         $this->em
             ->expects($this->once())
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue((bool) $persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $urlListImport
             ->setMarkAsRead(true)
@@ -156,7 +159,11 @@ class UrlListImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 2, 'imported' => 1, 'queued' => 0], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 2,
+            'imported' => 1,
+            'queued' => 0,
+        ], $urlListImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -164,9 +171,7 @@ class UrlListImportTest extends TestCase
         $urlListImport = $this->getUrlListImport();
         $urlListImport->setFilepath(__DIR__ . '/../../fixtures/Import/url-list.txt');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -179,9 +184,7 @@ class UrlListImportTest extends TestCase
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(3))
@@ -192,7 +195,11 @@ class UrlListImportTest extends TestCase
         $res = $urlListImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 3], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 3,
+        ], $urlListImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -200,9 +207,7 @@ class UrlListImportTest extends TestCase
         $urlListImport = $this->getUrlListImport();
         $urlListImport->setFilepath(__DIR__ . '/../../fixtures/Import/url-list.txt');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -226,7 +231,11 @@ class UrlListImportTest extends TestCase
         $res = $urlListImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 3], $urlListImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 3,
+        ], $urlListImport->getSummary());
 
         // entries are pushed on the left of the list, the last one is retrieved first
         $message = json_decode($redisMock->lpop('url_list'), true);
@@ -239,16 +248,34 @@ class UrlListImportTest extends TestCase
     {
         $urlListImport = $this->getUrlListImport();
 
-        $this->assertTrue($urlListImport->validateEntry(['url' => 'https://example.com/article']));
-        $this->assertTrue($urlListImport->validateEntry(['url' => 'HTTP://example.com/']));
-        $this->assertTrue($urlListImport->validateEntry(['url' => 'https://example.com/été']));
+        $this->assertTrue($urlListImport->validateEntry([
+            'url' => 'https://example.com/article',
+        ]));
+        $this->assertTrue($urlListImport->validateEntry([
+            'url' => 'HTTP://example.com/',
+        ]));
+        $this->assertTrue($urlListImport->validateEntry([
+            'url' => 'https://example.com/été',
+        ]));
         $this->assertFalse($urlListImport->validateEntry([]));
-        $this->assertFalse($urlListImport->validateEntry(['url' => '']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'not an url']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'example.com/article']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'ftp://example.com/file.txt']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'javascript:alert(1)']));
-        $this->assertFalse($urlListImport->validateEntry(['url' => 'https://']));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => '',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'not an url',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'example.com/article',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'ftp://example.com/file.txt',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'javascript:alert(1)',
+        ]));
+        $this->assertFalse($urlListImport->validateEntry([
+            'url' => 'https://',
+        ]));
     }
 
     public function testImportFileWithoutUrl(): void
@@ -293,25 +320,17 @@ class UrlListImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getUrlListImport($unsetUser = false, $dispatched = 0)
+    private function getUrlListImport(bool $unsetUser = false, int $dispatched = 0): UrlListImport
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

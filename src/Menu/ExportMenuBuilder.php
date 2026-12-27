@@ -9,15 +9,18 @@ use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
 
-class ExportMenuBuilder
+readonly class ExportMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry_exports')]
     public function createEntryMenu(array $options): ItemInterface
     {
@@ -30,12 +33,17 @@ class ExportMenuBuilder
         $menu = $this->factory->createItem('entry_exports');
 
         if ($this->authorization->isGranted('EXPORT', $entry)) {
-            $this->addFormats($menu, 'export_entry', ['entry' => $entry->getId()]);
+            $this->addFormats($menu, 'export_entry', [
+                'entry' => $entry->getId(),
+            ]);
         }
 
         return $menu;
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_list_exports')]
     public function createListMenu(array $options): ItemInterface
     {
@@ -45,15 +53,24 @@ class ExportMenuBuilder
 
         $category = $options['category'];
         $filters = $options['filters'];
-        $parameters = ['category' => $category];
+        $parameters = [
+            'category' => $category,
+        ];
 
         if ('tag_entries' === $category) {
             $parameters['tag'] = $filters['tag'] ?? null;
         } elseif ('search' === $category) {
-            $parameters['search_entry'] = ['term' => $filters['search_entry']['term'] ?? ''];
+            $parameters['search_entry'] = [
+                'term' => $filters['search_entry']['term'] ?? '',
+            ];
             $parameters['currentRoute'] = $filters['currentRoute'] ?? '';
         } elseif ('same_domain' === $category) {
             $parameters['entry'] = $filters['entry'] ?? null;
+        }
+
+        if (isset($filters['entry_filter']) && \is_array($filters['entry_filter'])) {
+            // filters applied on the entries list
+            $parameters['entry_filter'] = $filters['entry_filter'];
         }
 
         $menu = $this->factory->createItem('list_exports');
@@ -72,70 +89,126 @@ class ExportMenuBuilder
         if ($this->settings->get('export_epub')) {
             $menu->addChild('epub', [
                 'route' => $route,
-                'routeParameters' => $parameters + ['format' => 'epub'],
+                'routeParameters' => $parameters + [
+                    'format' => 'epub',
+                ],
                 'label' => 'EPUB',
-                'attributes' => $listExport ? ['class' => 'bold'] : [],
-                'linkAttributes' => $listExport ? ['class' => 'waves-effect'] : ['title' => 'Generate ePub file'],
+                'attributes' => $listExport ? [
+                    'class' => 'bold',
+                ] : [],
+                'linkAttributes' => $listExport ? [
+                    'class' => 'waves-effect',
+                ] : [
+                    'title' => 'Generate ePub file',
+                ],
             ]);
         }
 
         if ($this->settings->get('export_pdf')) {
             $menu->addChild('pdf', [
                 'route' => $route,
-                'routeParameters' => $parameters + ['format' => 'pdf'],
+                'routeParameters' => $parameters + [
+                    'format' => 'pdf',
+                ],
                 'label' => 'PDF',
-                'attributes' => $listExport ? ['class' => 'bold'] : [],
-                'linkAttributes' => $listExport ? ['class' => 'waves-effect'] : ['title' => 'Generate PDF file'],
+                'attributes' => $listExport ? [
+                    'class' => 'bold',
+                ] : [],
+                'linkAttributes' => $listExport ? [
+                    'class' => 'waves-effect',
+                ] : [
+                    'title' => 'Generate PDF file',
+                ],
             ]);
         }
 
         if ($this->settings->get('export_csv')) {
             $menu->addChild('csv', [
                 'route' => $route,
-                'routeParameters' => $parameters + ['format' => 'csv'],
+                'routeParameters' => $parameters + [
+                    'format' => 'csv',
+                ],
                 'label' => 'CSV',
-                'attributes' => $listExport ? ['class' => 'bold'] : [],
-                'linkAttributes' => $listExport ? ['class' => 'waves-effect'] : ['title' => 'Generate CSV file'],
+                'attributes' => $listExport ? [
+                    'class' => 'bold',
+                ] : [],
+                'linkAttributes' => $listExport ? [
+                    'class' => 'waves-effect',
+                ] : [
+                    'title' => 'Generate CSV file',
+                ],
             ]);
         }
 
         if ($this->settings->get('export_json')) {
             $menu->addChild('json', [
                 'route' => $route,
-                'routeParameters' => $parameters + ['format' => 'json'],
+                'routeParameters' => $parameters + [
+                    'format' => 'json',
+                ],
                 'label' => 'JSON',
-                'attributes' => $listExport ? ['class' => 'bold'] : [],
-                'linkAttributes' => $listExport ? ['class' => 'waves-effect'] : ['title' => 'Generate JSON file'],
+                'attributes' => $listExport ? [
+                    'class' => 'bold',
+                ] : [],
+                'linkAttributes' => $listExport ? [
+                    'class' => 'waves-effect',
+                ] : [
+                    'title' => 'Generate JSON file',
+                ],
             ]);
         }
 
         if ($this->settings->get('export_txt')) {
             $menu->addChild('txt', [
                 'route' => $route,
-                'routeParameters' => $parameters + ['format' => 'txt'],
+                'routeParameters' => $parameters + [
+                    'format' => 'txt',
+                ],
                 'label' => 'TXT',
-                'attributes' => $listExport ? ['class' => 'bold'] : [],
-                'linkAttributes' => $listExport ? ['class' => 'waves-effect'] : ['title' => 'Generate TXT file'],
+                'attributes' => $listExport ? [
+                    'class' => 'bold',
+                ] : [],
+                'linkAttributes' => $listExport ? [
+                    'class' => 'waves-effect',
+                ] : [
+                    'title' => 'Generate TXT file',
+                ],
             ]);
         }
 
         if ($this->settings->get('export_xml')) {
             $menu->addChild('xml', [
                 'route' => $route,
-                'routeParameters' => $parameters + ['format' => 'xml'],
+                'routeParameters' => $parameters + [
+                    'format' => 'xml',
+                ],
                 'label' => 'XML',
-                'attributes' => $listExport ? ['class' => 'bold'] : [],
-                'linkAttributes' => $listExport ? ['class' => 'waves-effect'] : ['title' => 'Generate XML file'],
+                'attributes' => $listExport ? [
+                    'class' => 'bold',
+                ] : [],
+                'linkAttributes' => $listExport ? [
+                    'class' => 'waves-effect',
+                ] : [
+                    'title' => 'Generate XML file',
+                ],
             ]);
         }
 
         if ($this->settings->get('export_md')) {
             $menu->addChild('md', [
                 'route' => $route,
-                'routeParameters' => $parameters + ['format' => 'md'],
+                'routeParameters' => $parameters + [
+                    'format' => 'md',
+                ],
                 'label' => 'Markdown',
-                'attributes' => $listExport ? ['class' => 'bold'] : [],
-                'linkAttributes' => $listExport ? ['class' => 'waves-effect'] : ['title' => 'Generate MD file'],
+                'attributes' => $listExport ? [
+                    'class' => 'bold',
+                ] : [],
+                'linkAttributes' => $listExport ? [
+                    'class' => 'waves-effect',
+                ] : [
+                    'title' => 'Generate MD file',
+                ],
             ]);
         }
     }

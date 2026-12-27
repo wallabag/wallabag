@@ -24,7 +24,9 @@ abstract class BrowserImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('Wallabag Browser Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('Wallabag Browser Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
@@ -168,10 +170,8 @@ abstract class BrowserImport extends AbstractFileImport
 
         $this->em->flush();
 
-        if (!empty($entryToBeFlushed)) {
-            foreach ($entryToBeFlushed as $entry) {
-                $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
-            }
+        foreach ($entryToBeFlushed as $entry) {
+            $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
         }
     }
 

@@ -7,11 +7,11 @@ use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class AdministrationMenuBuilder
+readonly class AdministrationMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
     ) {
     }
 
@@ -24,7 +24,9 @@ class AdministrationMenuBuilder
             $menu->addChild('users', [
                 'route' => 'user_index',
                 'label' => 'menu.left.users_management',
-                'extras' => ['icon' => 'people'],
+                'extras' => [
+                    'icon' => 'people',
+                ],
             ]);
         }
 
@@ -32,7 +34,9 @@ class AdministrationMenuBuilder
             $menu->addChild('settings', [
                 'route' => 'craue_config_settings_modify',
                 'label' => 'menu.left.internal_settings',
-                'extras' => ['icon' => 'settings'],
+                'extras' => [
+                    'icon' => 'settings',
+                ],
             ]);
         }
 
@@ -40,7 +44,9 @@ class AdministrationMenuBuilder
             $menu->addChild('ignore_origin', [
                 'route' => 'ignore_origin_instance_rules_index',
                 'label' => 'menu.left.ignore_origin_instance_rules',
-                'extras' => ['icon' => 'build'],
+                'extras' => [
+                    'icon' => 'build',
+                ],
             ]);
         }
 

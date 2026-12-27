@@ -1,1 +1,35 @@
-{}
+settings_changed: Konfigurationen har uppdaterats
+download_pictures: Hämta bilder till din server
+diaspora_url: URL till diaspora*, om tjänsten är aktiverad
+export_epub: Aktivera ePub-export
+export_pdf: Aktivera PDF-export
+export_csv: Aktivera CSV-export
+export_json: Aktivera JSON-export
+export_txt: Aktivera TXT-export
+export_xml: Aktivera XML-export
+import_with_rabbitmq: Aktivera RabbitMQ för asynkron import av data
+import_with_redis: Aktivera Redis för asynkron import av data
+shaarli_url: URL till Shaarli, om tjänsten är aktiverad
+unmark_url: URL till Unmark, om tjänsten är aktiverad
+share_diaspora: Aktivera delning till diaspora*
+share_mail: Aktivera delning via e-post
+share_shaarli: Aktivera delning till Shaarli
+share_twitter: Aktivera delning till Twitter
+share_unmark: Aktivera delning till Unmark.it
+share_linkding: Aktivera delning till Linkding
+show_printlink: Visa en länk för att skriva ut innehållet
+wallabag_support_url: URL till supporten för wallabag
+entry: artikel
+export: export
+import: import
+misc: övrigt
+modify_settings: tillämpa
+matomo_host: Värddator för din webbplats i Matomo (utan http:// eller https://)
+matomo_site_id: Din webbplats ID i Matomo
+matomo_enabled: Aktivera Matomo
+share_public: Tillåt offentliga URL:er för poster
+download_images_enabled: Hämta bilder lokalt
+restricted_access: Aktivera autentisering för webbplatser med betalvägg
+api_user_registration: Aktivera användarregistrering via API:et
+store_article_headers: Aktivera om wallabag ska lagra HTTP-huvuden för varje artikel
+shaarli_share_origin_url: Aktivera delning av ursprunglig URL till Shaarli, om tjänsten är aktiverad

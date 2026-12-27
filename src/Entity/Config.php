@@ -163,8 +163,6 @@ class Config
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -173,13 +171,9 @@ class Config
     }
 
     /**
-     * Set itemsPerPage.
-     *
      * @param int $itemsPerPage
-     *
-     * @return Config
      */
-    public function setItemsPerPage($itemsPerPage)
+    public function setItemsPerPage($itemsPerPage): static
     {
         $this->itemsPerPage = $itemsPerPage;
 
@@ -187,8 +181,6 @@ class Config
     }
 
     /**
-     * Get itemsPerPage.
-     *
      * @return int
      */
     public function getItemsPerPage()
@@ -197,13 +189,9 @@ class Config
     }
 
     /**
-     * Set language.
-     *
      * @param string $language
-     *
-     * @return Config
      */
-    public function setLanguage($language)
+    public function setLanguage($language): static
     {
         $this->language = $language;
 
@@ -211,8 +199,6 @@ class Config
     }
 
     /**
-     * Get language.
-     *
      * @return string
      */
     public function getLanguage()
@@ -220,12 +206,7 @@ class Config
         return $this->language;
     }
 
-    /**
-     * Set user.
-     *
-     * @return Config
-     */
-    public function setUser(?User $user = null)
+    public function setUser(?User $user = null): static
     {
         $this->user = $user;
 
@@ -233,8 +214,6 @@ class Config
     }
 
     /**
-     * Get user.
-     *
      * @return User
      */
     public function getUser()
@@ -243,13 +222,9 @@ class Config
     }
 
     /**
-     * Set feed Token.
-     *
      * @param string|null $feedToken
-     *
-     * @return Config
      */
-    public function setFeedToken($feedToken)
+    public function setFeedToken($feedToken): static
     {
         $this->feedToken = $feedToken;
 
@@ -257,8 +232,6 @@ class Config
     }
 
     /**
-     * Get feedToken.
-     *
      * @return string|null
      */
     public function getFeedToken()
@@ -267,13 +240,9 @@ class Config
     }
 
     /**
-     * Set Feed Limit.
-     *
      * @param int $feedLimit
-     *
-     * @return Config
      */
-    public function setFeedLimit($feedLimit)
+    public function setFeedLimit($feedLimit): static
     {
         $this->feedLimit = $feedLimit;
 
@@ -281,8 +250,6 @@ class Config
     }
 
     /**
-     * Get Feed Limit.
-     *
      * @return int
      */
     public function getFeedLimit()
@@ -303,13 +270,9 @@ class Config
     }
 
     /**
-     * Set readingSpeed.
-     *
      * @param float $readingSpeed
-     *
-     * @return Config
      */
-    public function setReadingSpeed($readingSpeed)
+    public function setReadingSpeed($readingSpeed): static
     {
         $this->readingSpeed = $readingSpeed;
 
@@ -317,8 +280,6 @@ class Config
     }
 
     /**
-     * Get readingSpeed.
-     *
      * @return float
      */
     public function getReadingSpeed()
@@ -336,10 +297,8 @@ class Config
 
     /**
      * @param int $actionMarkAsRead
-     *
-     * @return Config
      */
-    public function setActionMarkAsRead($actionMarkAsRead)
+    public function setActionMarkAsRead($actionMarkAsRead): static
     {
         $this->actionMarkAsRead = $actionMarkAsRead;
 
@@ -356,10 +315,8 @@ class Config
 
     /**
      * @param int $listMode
-     *
-     * @return Config
      */
-    public function setListMode($listMode)
+    public function setListMode($listMode): static
     {
         $this->listMode = $listMode;
 
@@ -371,10 +328,7 @@ class Config
         return (bool) $this->displayThumbnails;
     }
 
-    /**
-     * @return Config
-     */
-    public function setDisplayThumbnails(bool $displayThumbnails)
+    public function setDisplayThumbnails(bool $displayThumbnails): static
     {
         $this->displayThumbnails = $displayThumbnails ? 1 : 0;
 
@@ -468,10 +422,7 @@ class Config
         return $this;
     }
 
-    /**
-     * @return Config
-     */
-    public function addTaggingRule(TaggingRule $rule)
+    public function addTaggingRule(TaggingRule $rule): static
     {
         $this->taggingRules[] = $rule;
 
@@ -486,10 +437,7 @@ class Config
         return $this->taggingRules;
     }
 
-    /**
-     * @return Config
-     */
-    public function addIgnoreOriginRule(IgnoreOriginUserRule $rule)
+    public function addIgnoreOriginRule(IgnoreOriginUserRule $rule): static
     {
         $this->ignoreOriginRules[] = $rule;
 

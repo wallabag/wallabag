@@ -8,23 +8,19 @@ use Pagerfanta\Pagerfanta;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Wallabag\Entity\User;
 
-class PreparePagerForEntries
+readonly class PreparePagerForEntries
 {
     public function __construct(
-        private readonly TokenStorageInterface $tokenStorage,
+        private TokenStorageInterface $tokenStorage,
     ) {
     }
 
     /**
      * @param User $user If user isn't logged in, we can force it (like for feed)
-     *
-     * @return Pagerfanta
      */
-    public function prepare(AdapterInterface $adapter, ?User $user = null)
+    public function prepare(AdapterInterface $adapter, ?User $user = null): Pagerfanta
     {
-        if (null === $user) {
-            $user = $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
-        }
+        $user ??= $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
 
         if (!$user instanceof User) {
             return new Pagerfanta(new NullAdapter());

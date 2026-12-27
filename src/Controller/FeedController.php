@@ -148,7 +148,9 @@ class FeedController extends AbstractController
                 'tag' => $tag->getSlug(),
                 'updated' => $this->prepareFeedUpdatedDate($entries, $sort),
             ],
-            new Response('', 200, ['Content-Type' => 'application/atom+xml']),
+            new Response('', 200, [
+                'Content-Type' => 'application/atom+xml',
+            ]),
         );
     }
 
@@ -220,6 +222,8 @@ class FeedController extends AbstractController
             'user' => $user->getUsername(),
             'version' => $this->version,
             'updated' => $this->prepareFeedUpdatedDate($entries),
-        ], new Response('', 200, ['Content-Type' => 'application/atom+xml']));
+        ], new Response('', 200, [
+            'Content-Type' => 'application/atom+xml',
+        ]));
     }
 }

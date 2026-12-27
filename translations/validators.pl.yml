@@ -8,3 +8,4 @@ validator:
     item_per_page_too_low: Wartość ta powinna być większa lub równa 1.
     feed_limit_too_low: Wartość ta powinna być większa lub równa 1.
     captcha_invalid: Kod bezpieczeństwa jest nieprawidłowy lub wygasł. Spróbuj ponownie.
+'The CSRF token is invalid. Please try to resubmit the form.': Ze względów bezpieczeństwa Twoje żądanie nie mogło zostać zweryfikowane. Spróbuj ponownie.

@@ -19,7 +19,7 @@ use Wallabag\Import\WallabagV2Import;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class WallabagV2ImportTest extends TestCase
+final class WallabagV2ImportTest extends TestCase
 {
     protected $user;
 
@@ -47,16 +47,13 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import(false, 2);
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(6))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, false));
+            ->willReturnOnConsecutiveCalls(false, true, false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -67,7 +64,11 @@ class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 4, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 4,
+            'imported' => 2,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -75,16 +76,13 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import(false, 2);
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2-read.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, false));
+            ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -94,15 +92,22 @@ class WallabagV2ImportTest extends TestCase
 
         // check that every entry persisted are archived
         $this->em
-            ->expects($this->any())
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue((bool) $persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $wallabagV2Import->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -110,9 +115,7 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import();
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -125,9 +128,7 @@ class WallabagV2ImportTest extends TestCase
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(6))
@@ -138,7 +139,11 @@ class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 6], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 6,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -146,9 +151,7 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import();
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -172,7 +175,11 @@ class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 6], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 6,
+        ], $wallabagV2Import->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('wallabag_v2'));
     }
@@ -213,7 +220,11 @@ class WallabagV2ImportTest extends TestCase
         $res = $wallabagV2Import->import();
 
         $this->assertFalse($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
     public function testImportWithExceptionFromGraby(): void
@@ -221,63 +232,52 @@ class WallabagV2ImportTest extends TestCase
         $wallabagV2Import = $this->getWallabagV2Import(false, 2);
         $wallabagV2Import->setFilepath(__DIR__ . '/../../fixtures/Import/wallabag-v2.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(6))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, false));
+            ->willReturnOnConsecutiveCalls(false, true, false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
         $this->contentProxy
             ->expects($this->exactly(2))
             ->method('updateEntry')
-            ->will($this->throwException(new \Exception()));
+            ->willThrowException(new \Exception());
 
         $res = $wallabagV2Import->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 4, 'imported' => 2, 'queued' => 0], $wallabagV2Import->getSummary());
+        $this->assertSame([
+            'skipped' => 4,
+            'imported' => 2,
+            'queued' => 0,
+        ], $wallabagV2Import->getSummary());
     }
 
-    private function getWallabagV2Import($unsetUser = false, $dispatched = 0)
+    private function getWallabagV2Import(bool $unsetUser = false, int $dispatched = 0): WallabagV2Import
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->uow = $this->getMockBuilder(UnitOfWork::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->uow = $this->createMock(UnitOfWork::class);
 
         $this->em
-            ->expects($this->any())
             ->method('getUnitOfWork')
             ->willReturn($this->uow);
 
         $this->uow
-            ->expects($this->any())
             ->method('getScheduledEntityInsertions')
             ->willReturn([]);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

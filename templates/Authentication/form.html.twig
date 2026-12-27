@@ -1,6 +1,10 @@
 {# Override `vendor/scheb/two-factor-bundle/Resources/views/Authentication/form.html.twig` #}
 {% extends "@FOSUser/layout.html.twig" %}
 
+{% block header %}
+    {% include 'Authentication/logout_form.html.twig' %}
+{% endblock %}
+
 {% block fos_user_content %}
 <form action="{{ path("2fa_login_check") }}" method="post">
     <div class="card-content">
@@ -31,14 +35,11 @@
         </div>
     </div>
     <div class="card-action center">
-        <button type="submit" form="two-factor-logout" data-shortcuts-target="logout" class="waves-effect waves-light grey btn">{{ 'security.login.cancel'|trans }}</button>
+        <button type="submit" form="logout-form" class="waves-effect waves-light grey btn">{{ 'security.login.cancel'|trans }}</button>
         <button class="btn waves-effect waves-light" type="submit" name="send">
             {{ "login"|trans({}, 'SchebTwoFactorBundle') }}
             <i class="material-icons right">send</i>
         </button>
     </div>
-</form>
-<form id="two-factor-logout" action="{{ path('fos_user_security_logout') }}" method="post">
-    <input type="hidden" name="token" value="{{ csrf_token('logout') }}"/>
 </form>
 {% endblock %}

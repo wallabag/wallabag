@@ -57,7 +57,7 @@ class RuleBasedTagger
      *
      * @return array<Entry> A list of modified entries
      */
-    public function tagAllForUser(User $user)
+    public function tagAllForUser(User $user): array
     {
         $rules = $this->getRulesForUser($user);
         $entriesToUpdate = [];
@@ -78,9 +78,7 @@ class RuleBasedTagger
 
                 foreach ($rule->getTags() as $label) {
                     // avoid new tag duplicate by manually caching them
-                    if (!isset($tagsCache[$label])) {
-                        $tagsCache[$label] = $this->getTag($label);
-                    }
+                    $tagsCache[$label] ??= $this->getTag($label);
 
                     $tag = $tagsCache[$label];
 
@@ -119,13 +117,15 @@ class RuleBasedTagger
      *
      * @return list<TaggingRule>
      */
-    private function getRulesForUser(User $user)
+    private function getRulesForUser(User $user): array
     {
         $rules = [];
 
         foreach ($user->getConfig()->getTaggingRules() as $rule) {
             if (0 < \count($this->validator->validate($rule))) {
-                $this->logger->warning('Ignoring invalid tagging rule.', ['rule' => $rule->getRule()]);
+                $this->logger->warning('Ignoring invalid tagging rule.', [
+                    'rule' => $rule->getRule(),
+                ]);
 
                 continue;
             }

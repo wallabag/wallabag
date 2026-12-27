@@ -6,8 +6,17 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Wallabag\Tools\Utils;
 
-class UtilsTest extends TestCase
+final class UtilsTest extends TestCase
 {
+    public function testReadingTimeRespectsBlockBoundaries(): void
+    {
+        $words = array_fill(0, Utils::DEFAULT_WORDS_PER_MINUTE, 'word');
+
+        static::assertSame(1, Utils::getReadingTime('<p>' . implode('</p><p>', $words) . '</p>'));
+        static::assertSame(1, Utils::getReadingTime(implode('<br />', $words)));
+        static::assertSame(0, Utils::getReadingTime(implode('<em>x</em>', $words)));
+    }
+
     /**
      * @dataProvider examples
      */
@@ -16,7 +25,7 @@ class UtilsTest extends TestCase
         static::assertSame($expectedCount, Utils::getReadingTime($text), 'Reading time for: ' . $filename);
     }
 
-    public function examples()
+    public static function examples(): array
     {
         $examples = [];
         $finder = (new Finder())->in(__DIR__ . '/../../Tools/samples');

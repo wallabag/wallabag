@@ -20,7 +20,7 @@ use Wallabag\Helper\RuleBasedTagger;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\TagRepository;
 
-class RuleBasedTaggerTest extends TestCase
+final class RuleBasedTaggerTest extends TestCase
 {
     private $rulerz;
 
@@ -28,25 +28,22 @@ class RuleBasedTaggerTest extends TestCase
 
     private $entryRepository;
 
-    private $tagger;
+    private ?RuleBasedTagger $tagger = null;
 
-    private $validator;
-
-    private $logger;
-
-    private $handler;
+    private TestHandler $handler;
 
     protected function setUp(): void
     {
         $this->rulerz = $this->getRulerZMock();
         $this->tagRepository = $this->getTagRepositoryMock();
         $this->entryRepository = $this->getEntryRepositoryMock();
-        $this->logger = $this->getLogger();
         $this->handler = new TestHandler();
-        $this->logger->pushHandler($this->handler);
 
-        $this->validator = $this->createMock(ValidatorInterface::class);
-        $this->validator->method('validate')->willReturnCallback(static function ($rule) {
+        $logger = $this->getLogger();
+        $logger->pushHandler($this->handler);
+
+        $validator = $this->createMock(ValidatorInterface::class);
+        $validator->method('validate')->willReturnCallback(static function ($rule): ConstraintViolationList {
             if ('invalid rule' !== $rule->getRule()) {
                 return new ConstraintViolationList();
             }
@@ -54,7 +51,7 @@ class RuleBasedTaggerTest extends TestCase
             return new ConstraintViolationList([new ConstraintViolation('invalid', null, [], $rule, 'rule', $rule->getRule())]);
         });
 
-        $this->tagger = new RuleBasedTagger($this->rulerz, $this->tagRepository, $this->entryRepository, $this->logger, $this->validator);
+        $this->tagger = new RuleBasedTagger($this->rulerz, $this->tagRepository, $this->entryRepository, $logger, $validator);
     }
 
     public function testTagWithNoRule(): void
@@ -143,7 +140,7 @@ class RuleBasedTaggerTest extends TestCase
 
         $this->rulerz
             ->method('satisfies')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $this->tagger->tag($entry);
 
@@ -248,18 +245,14 @@ class RuleBasedTaggerTest extends TestCase
             ->method('satisfies')
             ->willReturn(true);
 
-        $query = $this->getMockBuilder(AbstractQuery::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $query = $this->createMock(AbstractQuery::class);
 
         $query
             ->expects($this->once())
             ->method('getResult')
             ->willReturn([new Entry($user), new Entry($user)]);
 
-        $qb = $this->getMockBuilder(QueryBuilder::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $qb = $this->createMock(QueryBuilder::class);
 
         $qb
             ->expects($this->once())
@@ -283,7 +276,7 @@ class RuleBasedTaggerTest extends TestCase
         }
     }
 
-    private function getUser(array $taggingRules = [])
+    private function getUser(array $taggingRules = []): User
     {
         $user = new User();
         $config = new Config($user);
@@ -298,7 +291,10 @@ class RuleBasedTaggerTest extends TestCase
         return $user;
     }
 
-    private function getTaggingRule($rule, array $tags)
+    /**
+     * @param string[] $tags
+     */
+    private function getTaggingRule(string $rule, array $tags): TaggingRule
     {
         $taggingRule = new TaggingRule();
         $taggingRule->setRule($rule);
@@ -309,26 +305,20 @@ class RuleBasedTaggerTest extends TestCase
 
     private function getRulerZMock()
     {
-        return $this->getMockBuilder(RulerZ::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(RulerZ::class);
     }
 
     private function getTagRepositoryMock()
     {
-        return $this->getMockBuilder(TagRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(TagRepository::class);
     }
 
     private function getEntryRepositoryMock()
     {
-        return $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        return $this->createMock(EntryRepository::class);
     }
 
-    private function getLogger()
+    private function getLogger(): Logger
     {
         return new Logger('foo');
     }

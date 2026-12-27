@@ -15,13 +15,15 @@ use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\FeedItemRepository;
 use Wallabag\Repository\TagRepository;
 
-class MainMenuBuilderTest extends TestCase
+final class MainMenuBuilderTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testOnlyGrantedSectionsAreAdded(array $grants, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn ($permission) => \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn ($permission): bool => \in_array($permission, $grants, true));
         $builder = new MainMenuBuilder(
             new MenuFactory(),
             $authorization,
@@ -60,8 +62,20 @@ class MainMenuBuilderTest extends TestCase
         $stack = new RequestStack();
         $voter = new RouteVoter($stack);
 
-        foreach (['homepage' => 'unread', 'unread' => 'unread', 'starred' => 'starred', 'archive' => 'archive', 'annotated' => 'annotated', 'all' => 'all', 'untagged' => null] as $route => $expected) {
-            $stack->push(new Request(['currentRoute' => $route], [], ['_route' => 'search']));
+        foreach ([
+            'homepage' => 'unread',
+            'unread' => 'unread',
+            'starred' => 'starred',
+            'archive' => 'archive',
+            'annotated' => 'annotated',
+            'all' => 'all',
+            'untagged' => null,
+        ] as $route => $expected) {
+            $stack->push(new Request([
+                'currentRoute' => $route,
+            ], [], [
+                '_route' => 'search',
+            ]));
 
             foreach ($menu->getChildren() as $name => $item) {
                 $this->assertSame($name === $expected ? true : null, $voter->matchItem($item), $route . ' / ' . $name);
@@ -71,7 +85,7 @@ class MainMenuBuilderTest extends TestCase
         }
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'none' => [[], []];
         yield 'tags only' => [['LIST_TAGS'], ['tags']];

@@ -42,6 +42,60 @@ class TagControllerTest extends WallabagTestCase
         $this->assertStringContainsString('(1)', $tagText);
     }
 
+    public function testListTagLabelsRequiresLogin(): void
+    {
+        $client = $this->getTestClient();
+
+        $client->request('GET', '/tag/labels');
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertStringContainsString('login', $client->getResponse()->headers->get('location'));
+    }
+
+    public function testListTagLabels(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $client->request('GET', '/tag/labels');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('application/json', $client->getResponse()->headers->get('Content-Type'));
+
+        $labels = json_decode((string) $client->getResponse()->getContent(), true);
+
+        // only the tags of the logged in user are returned, sorted by label
+        $this->assertSame(['bar', 'baz', 'foo'], $labels);
+    }
+
+    public function testTagInputsSuggestExistingTags(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $tag = new Tag();
+        $tag->setLabel($this->tagName);
+
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl('http://0.0.0.0/tag-autocomplete');
+        $entry->addTag($tag);
+        $this->getEntityManager()->persist($entry);
+        $this->getEntityManager()->flush();
+
+        $crawler = $client->request('GET', '/view/' . $entry->getId());
+
+        $input = $crawler->filter('form[name=tag] input[name="tag[label]"]');
+        $this->assertSame('tag-autocomplete', $input->attr('data-controller'));
+        $this->assertSame('/tag/labels', $input->attr('data-tag-autocomplete-url-value'));
+        $this->assertSame([$this->tagName], json_decode($input->attr('data-tag-autocomplete-excluded-value'), true));
+
+        $crawler = $client->request('GET', '/unread/list');
+
+        $input = $crawler->filter('input.mass-action-tags-input');
+        $this->assertSame('tag-autocomplete', $input->attr('data-controller'));
+        $this->assertSame('/tag/labels', $input->attr('data-tag-autocomplete-url-value'));
+    }
+
     public function testAddTagToEntry(): void
     {
         $this->logInAs('admin');
@@ -122,8 +176,8 @@ class TagControllerTest extends WallabagTestCase
         }
 
         $this->assertGreaterThanOrEqual(2, \count($tags));
-        $this->assertNotFalse(array_search('foo2', $tags, true), 'Tag foo2 is assigned to the entry');
-        $this->assertNotFalse(array_search('bar2', $tags, true), 'Tag bar2 is assigned to the entry');
+        $this->assertContains('foo2', $tags, 'Tag foo2 is assigned to the entry');
+        $this->assertContains('bar2', $tags, 'Tag bar2 is assigned to the entry');
     }
 
     public function testRemoveTagFromEntry(): void
@@ -315,7 +369,7 @@ class TagControllerTest extends WallabagTestCase
             $tags[$key] = $item->getLabel();
         }
 
-        $this->assertFalse(array_search($tag->getLabel(), $tags, true), 'Previous tag is not attach to entries anymore.');
+        $this->assertNotContains($tag->getLabel(), $tags, 'Previous tag is not attach to entries anymore.');
 
         $newTag = $client->getContainer()
             ->get(EntityManagerInterface::class)
@@ -371,7 +425,7 @@ class TagControllerTest extends WallabagTestCase
             $tags[$key] = $item->getLabel();
         }
 
-        $this->assertNotFalse(array_search($tag->getLabel(), $tags, true), 'Tag is still assigned to the entry.');
+        $this->assertContains($tag->getLabel(), $tags, 'Tag is still assigned to the entry.');
 
         $newTag = $client->getContainer()
             ->get(EntityManagerInterface::class)
@@ -428,7 +482,7 @@ class TagControllerTest extends WallabagTestCase
             $tags[$key] = $item->getLabel();
         }
 
-        $this->assertFalse(array_search($newTagLabel, $tags, true));
+        $this->assertNotContains($newTagLabel, $tags);
 
         $tagFromRepo = $client->getContainer()
             ->get(EntityManagerInterface::class)
@@ -558,8 +612,8 @@ class TagControllerTest extends WallabagTestCase
         }
 
         $this->assertGreaterThanOrEqual(2, \count($tags));
-        $this->assertNotFalse(array_search('cache', $tags, true), 'Tag cache is assigned to the entry');
-        $this->assertNotFalse(array_search('caché', $tags, true), 'Tag caché is assigned to the entry');
+        $this->assertContains('cache', $tags, 'Tag cache is assigned to the entry');
+        $this->assertContains('caché', $tags, 'Tag caché is assigned to the entry');
     }
 
     public function testAssignTagsOnSearchResults(): void

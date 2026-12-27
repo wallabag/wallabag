@@ -28,7 +28,7 @@ class WallabagV1ControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', 1);
+        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', '1');
 
         $crawler = $client->request('GET', '/import/wallabag-v1');
 
@@ -36,7 +36,7 @@ class WallabagV1ControllerTest extends WallabagTestCase
         $this->assertSame(1, $crawler->filter('form[name=upload_import_file] > button[type=submit]')->count());
         $this->assertSame(1, $crawler->filter('input[type=file]')->count());
 
-        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', 0);
+        $client->getContainer()->get(Config::class)->set('import_with_rabbitmq', '0');
     }
 
     public function testImportWallabagBadFile(): void
@@ -62,7 +62,7 @@ class WallabagV1ControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $client->getContainer()->get(Config::class)->set('import_with_redis', 1);
+        $client->getContainer()->get(Config::class)->set('import_with_redis', '1');
 
         $crawler = $client->request('GET', '/import/wallabag-v1');
 
@@ -89,7 +89,7 @@ class WallabagV1ControllerTest extends WallabagTestCase
 
         $this->assertNotEmpty($client->getContainer()->get(Client::class)->lpop('wallabag.import.wallabag_v1'));
 
-        $client->getContainer()->get(Config::class)->set('import_with_redis', 0);
+        $client->getContainer()->get(Config::class)->set('import_with_redis', '0');
     }
 
     public function testImportWallabagWithFile(): void
@@ -124,8 +124,8 @@ class WallabagV1ControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.import.notice.summary', $body[0]);
 
         $this->assertInstanceOf(Entry::class, $content);
-        $this->assertSame($content->getMimetype(), 'text/html', 'Mimetype for http://www.framablog.org is empty');
-        $this->assertSame($content->getPreviewPicture(), 'http://www.framablog.org/public/_img/framablog/wallaby_baby.jpg');
+        $this->assertSame('text/html', $content->getMimetype(), 'Mimetype for http://www.framablog.org is empty');
+        $this->assertSame('http://www.framablog.org/public/_img/framablog/wallaby_baby.jpg', $content->getPreviewPicture());
         $this->assertEmpty($content->getLanguage(), 'Language for http://www.framablog.org is empty');
 
         $tags = $content->getTagsLabel();

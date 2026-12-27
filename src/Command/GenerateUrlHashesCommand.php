@@ -4,6 +4,7 @@ namespace Wallabag\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,12 +14,9 @@ use Wallabag\Helper\UrlHasher;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:generate-hashed-urls', description: 'Generates hashed urls for each entry')]
 class GenerateUrlHashesCommand extends Command
 {
-    protected static $defaultName = 'wallabag:generate-hashed-urls';
-
-    protected static $defaultDescription = 'Generates hashed urls for each entry';
-
     protected OutputInterface $output;
 
     public function __construct(

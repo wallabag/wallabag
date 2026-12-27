@@ -7,11 +7,11 @@ use ScssPhp\ScssPhp\Compiler;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Wallabag\Event\ConfigUpdatedEvent;
 
-class GenerateCustomCSSSubscriber implements EventSubscriberInterface
+readonly class GenerateCustomCSSSubscriber implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly Compiler $compiler,
+        private EntityManagerInterface $em,
+        private Compiler $compiler,
     ) {
     }
 

@@ -13,15 +13,13 @@ use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Wallabag\Event\Listener\AuthenticationFailureListener;
 
-class AuthenticationFailureListenerTest extends TestCase
+final class AuthenticationFailureListenerTest extends TestCase
 {
-    private $requestStack;
+    private ?RequestStack $requestStack = null;
 
-    private $logHandler;
+    private ?TestHandler $logHandler = null;
 
-    private $listener;
-
-    private $dispatcher;
+    private ?EventDispatcher $dispatcher = null;
 
     protected function setUp(): void
     {
@@ -34,24 +32,20 @@ class AuthenticationFailureListenerTest extends TestCase
         $this->logHandler = new TestHandler();
         $logger = new Logger('test', [$this->logHandler]);
 
-        $this->listener = new AuthenticationFailureListener(
+        $listener = new AuthenticationFailureListener(
             $this->requestStack,
             $logger,
         );
 
         $this->dispatcher = new EventDispatcher();
-        $this->dispatcher->addSubscriber($this->listener);
+        $this->dispatcher->addSubscriber($listener);
     }
 
     public function testOnAuthenticationFailure(): void
     {
-        $authenticator = $this->getMockBuilder(AuthenticatorInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createStub(AuthenticatorInterface::class);
 
-        $exception = $this->getMockBuilder(AuthenticationException::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $exception = $this->createStub(AuthenticationException::class);
 
         $event = new LoginFailureEvent($exception, $authenticator, $this->requestStack->getMainRequest(), null, 'main', null);
 

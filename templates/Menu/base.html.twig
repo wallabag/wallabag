@@ -21,7 +21,7 @@
 {% endblock %}
 
 {% block spanElement %}
-    {% if item.extra('kind') in ['button', 'form', 'group'] %}
+    {% if item.extra('kind') in ['button', 'form', 'group', 'submit'] %}
         {{ block('control') }}
     {% else %}
         {{ parent() }}
@@ -66,6 +66,8 @@
 
             <button type="submit"{{ knp_menu.attributes(control_attributes) }}>{{ block('label') }}</button>
         </form>
+    {% elseif item.extra('kind') == 'submit' %}
+        <button type="submit"{{ knp_menu.attributes(control_attributes) }}>{{ block('label') }}</button>
     {% elseif item.extra('kind') in ['button', 'group'] %}
         <button type="button"{{ knp_menu.attributes(control_attributes) }}>{{ block('label') }}</button>
     {% elseif item.uri is not empty %}

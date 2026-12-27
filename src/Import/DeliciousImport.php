@@ -44,7 +44,9 @@ class DeliciousImport extends AbstractFileImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('DeliciousImport: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('DeliciousImport: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
@@ -70,11 +72,7 @@ class DeliciousImport extends AbstractFileImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['url'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['url']);
     }
 
     public function parseEntry(array $importedEntry)

@@ -6,13 +6,16 @@ use Knp\Menu\Attribute\AsMenuBuilder;
 use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 
-class InternalSettingsTabsMenuBuilder
+readonly class InternalSettingsTabsMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
+        private FactoryInterface $factory,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_internal_settings_tabs')]
     public function createMenu(array $options): ItemInterface
     {
@@ -30,7 +33,9 @@ class InternalSettingsTabsMenuBuilder
             $menu->addChild('section_' . $section, [
                 'uri' => '#set-' . $section,
                 'label' => (string) $section,
-                'extras' => ['translation_domain' => 'CraueConfigBundle'],
+                'extras' => [
+                    'translation_domain' => 'CraueConfigBundle',
+                ],
             ]);
         }
 

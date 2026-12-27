@@ -11,11 +11,11 @@ use Wallabag\Entity\User;
 /**
  * Manage redirections to avoid redirecting to empty routes.
  */
-class Redirect
+readonly class Redirect
 {
     public function __construct(
-        private readonly UrlGeneratorInterface $router,
-        private readonly TokenStorageInterface $tokenStorage,
+        private UrlGeneratorInterface $router,
+        private TokenStorageInterface $tokenStorage,
     ) {
     }
 

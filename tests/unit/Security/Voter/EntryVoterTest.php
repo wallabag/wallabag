@@ -9,15 +9,15 @@ use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\EntryVoter;
 
-class EntryVoterTest extends TestCase
+final class EntryVoterTest extends TestCase
 {
     private $token;
 
-    private $user;
+    private User $user;
 
-    private $entry;
+    private Entry $entry;
 
-    private $entryVoter;
+    private EntryVoter $entryVoter;
 
     protected function setUp(): void
     {

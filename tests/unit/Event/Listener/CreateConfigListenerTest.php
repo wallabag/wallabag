@@ -14,30 +14,22 @@ use Wallabag\Entity\Config;
 use Wallabag\Entity\User;
 use Wallabag\Event\Listener\CreateConfigListener;
 
-class CreateConfigListenerTest extends TestCase
+final class CreateConfigListenerTest extends TestCase
 {
     private $em;
 
-    private $listener;
-
-    private $dispatcher;
+    private ?EventDispatcher $dispatcher = null;
 
     private $request;
 
-    private $response;
-
-    private $requestStack;
+    private ?Response $response = null;
 
     protected function setUp(): void
     {
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-        $this->requestStack = $this->getMockBuilder(RequestStack::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
+        $requestStack = $this->createMock(RequestStack::class);
 
-        $this->listener = new CreateConfigListener(
+        $listener = new CreateConfigListener(
             $this->em,
             20,
             50,
@@ -46,11 +38,11 @@ class CreateConfigListenerTest extends TestCase
             1,
             1,
             1,
-            $this->requestStack,
+            $requestStack,
         );
 
         $this->dispatcher = new EventDispatcher();
-        $this->dispatcher->addSubscriber($this->listener);
+        $this->dispatcher->addSubscriber($listener);
 
         $this->request = Request::create('/');
         $this->response = new Response();

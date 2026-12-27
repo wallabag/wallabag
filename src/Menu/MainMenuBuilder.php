@@ -14,17 +14,17 @@ use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\FeedItemRepository;
 use Wallabag\Repository\TagRepository;
 
-class MainMenuBuilder
+readonly class MainMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly TokenStorageInterface $tokenStorage,
-        private readonly EntryRepository $entryRepository,
-        private readonly AnnotationRepository $annotationRepository,
-        private readonly TagRepository $tagRepository,
-        private readonly int $lifeTime,
-        private readonly FeedItemRepository $feedItemRepository,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private TokenStorageInterface $tokenStorage,
+        private EntryRepository $entryRepository,
+        private AnnotationRepository $annotationRepository,
+        private TagRepository $tagRepository,
+        private int $lifeTime,
+        private FeedItemRepository $feedItemRepository,
     ) {
     }
 
@@ -37,61 +37,111 @@ class MainMenuBuilder
             $menu->addChild('unread', [
                 'route' => 'unread',
                 'label' => 'menu.left.unread',
-                'attributes' => ['class' => 'bold'],
-                'linkAttributes' => ['class' => 'waves-effect'],
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
                 'extras' => [
                     'counter' => $this->countEntries('unread'),
                     'routes' => [
-                        ['route' => 'search', 'query_parameters' => ['currentRoute' => 'unread']],
-                        ['route' => 'search', 'query_parameters' => ['currentRoute' => 'homepage']],
+                        [
+                            'route' => 'search',
+                            'query_parameters' => [
+                                'currentRoute' => 'unread',
+                            ],
+                        ],
+                        [
+                            'route' => 'search',
+                            'query_parameters' => [
+                                'currentRoute' => 'homepage',
+                            ],
+                        ],
                     ],
                 ],
             ]);
             $menu->addChild('starred', [
                 'route' => 'starred',
                 'label' => 'menu.left.starred',
-                'attributes' => ['class' => 'bold'],
-                'linkAttributes' => ['class' => 'waves-effect'],
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
                 'extras' => [
                     'counter' => $this->countEntries('starred'),
                     'routes' => [
-                        ['route' => 'search', 'query_parameters' => ['currentRoute' => 'starred']],
+                        [
+                            'route' => 'search',
+                            'query_parameters' => [
+                                'currentRoute' => 'starred',
+                            ],
+                        ],
                     ],
                 ],
             ]);
             $menu->addChild('archive', [
                 'route' => 'archive',
                 'label' => 'menu.left.archive',
-                'attributes' => ['class' => 'bold'],
-                'linkAttributes' => ['class' => 'waves-effect'],
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
                 'extras' => [
                     'counter' => $this->countEntries('archive'),
                     'routes' => [
-                        ['route' => 'search', 'query_parameters' => ['currentRoute' => 'archive']],
+                        [
+                            'route' => 'search',
+                            'query_parameters' => [
+                                'currentRoute' => 'archive',
+                            ],
+                        ],
                     ],
                 ],
             ]);
             $menu->addChild('annotated', [
                 'route' => 'annotated',
                 'label' => 'menu.left.with_annotations',
-                'attributes' => ['class' => 'bold'],
-                'linkAttributes' => ['class' => 'waves-effect'],
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
                 'extras' => [
                     'counter' => $this->countEntries('annotated'),
                     'routes' => [
-                        ['route' => 'search', 'query_parameters' => ['currentRoute' => 'annotated']],
+                        [
+                            'route' => 'search',
+                            'query_parameters' => [
+                                'currentRoute' => 'annotated',
+                            ],
+                        ],
                     ],
                 ],
             ]);
             $menu->addChild('all', [
                 'route' => 'all',
                 'label' => 'menu.left.all_articles',
-                'attributes' => ['class' => 'bold'],
-                'linkAttributes' => ['class' => 'waves-effect'],
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
                 'extras' => [
                     'counter' => $this->countEntries('all'),
                     'routes' => [
-                        ['route' => 'search', 'query_parameters' => ['currentRoute' => 'all']],
+                        [
+                            'route' => 'search',
+                            'query_parameters' => [
+                                'currentRoute' => 'all',
+                            ],
+                        ],
                     ],
                 ],
             ]);
@@ -101,9 +151,15 @@ class MainMenuBuilder
             $menu->addChild('tags', [
                 'route' => 'tag',
                 'label' => 'menu.left.tags',
-                'attributes' => ['class' => 'bold'],
-                'linkAttributes' => ['class' => 'waves-effect'],
-                'extras' => ['counter' => $this->countTags()],
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
+                'extras' => [
+                    'counter' => $this->countTags(),
+                ],
             ]);
         }
 
@@ -111,8 +167,12 @@ class MainMenuBuilder
             $menu->addChild('feeds', [
                 'route' => 'all_import_feed',
                 'label' => 'feeds.page_title',
-                'attributes' => ['class' => 'bold'],
-                'linkAttributes' => ['class' => 'waves-effect'],
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
                 'extras' => [
                     'counter' => $this->countPendingFeedItems(),
                     'routes' => ['new_feed', 'edit_feed', 'display_feed_items'],

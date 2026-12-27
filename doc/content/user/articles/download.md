@@ -19,3 +19,6 @@ these formats. For example, on **Unread** view, click on this icon in
 the top bar:
 
 ![download articles](/img/user/download_articles.png)
+
+When the list is [filtered]({{< relref "../filters.md" >}}), only the filtered
+articles are downloaded.

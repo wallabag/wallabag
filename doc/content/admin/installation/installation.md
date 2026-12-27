@@ -142,6 +142,13 @@ a persistent volume and HTTPS. It asks for a password and creates the
 
 [Install wallabag on Pethost](https://pethost.dev/templates/wallabag/)
 
+### Weeny.Cloud
+
+Weeny.Cloud runs wallabag on a VM with private HTTPS, SQLite and persistent images.
+Setup replaces the default password with a generated one before publishing the HTTPS address.
+
+[Install wallabag on Weeny.Cloud](https://weeny.cloud/deploy/wallabag)
+
 ### Hostim
 
 Hostim has a one-click template that runs the wallabag Docker image with a
@@ -189,3 +196,17 @@ free SSL on your own domain.
 The SynoCommunity provides a package to install wallabag on your Synology NAS.
 
 [Install wallabag with Synology](https://synocommunity.com/package/wallabag)
+
+### Nife
+
+Nife is an application platform for deploying and operating workloads across cloud, edge and private infrastructure from one control plane. wallabag is packaged in Nife's OpenHub one-click catalog and can be deployed in one click.
+
+[Deploy wallabag on Nife](https://launch.nife.io/marketplace/Wallabag?autodeploy=true)
+
+### Selfhost.dev
+
+Deploy your own wallabag instance in one click on a dedicated cloud server. Selfhost.dev takes care of the initial setup, Docker configuration, persistent storage and HTTPS, so you can start using wallabag without dealing with server administration.
+
+Get full root access, your own public IP and predictable pay-as-you-go pricing with no monthly commitments.
+
+[Install wallabag on Selfhost.dev](https://selfhost.dev/deploy/wallabag/?utm_source=wallabag&utm_medium=docs&utm_campaign=oss_partnerships)

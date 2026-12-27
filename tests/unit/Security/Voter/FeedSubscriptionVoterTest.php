@@ -9,9 +9,11 @@ use Wallabag\Entity\FeedUrl;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\FeedSubscriptionVoter;
 
-class FeedSubscriptionVoterTest extends TestCase
+final class FeedSubscriptionVoterTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testOnlyTheOwnerCanUseEachPermission(string $permission): void
     {
         $owner = new User();
@@ -27,7 +29,9 @@ class FeedSubscriptionVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token(null), $subject, [$permission]));
     }
 
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testAbstainsForUnsupportedSubjectsAndAttributes(string $permission): void
     {
         $owner = new User();
@@ -39,7 +43,7 @@ class FeedSubscriptionVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, $subject, ['INVALID']));
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'edit' => ['EDIT'];
         yield 'list articles' => ['LIST_ITEMS'];

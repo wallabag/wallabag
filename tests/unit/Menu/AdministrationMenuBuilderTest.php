@@ -7,19 +7,21 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Menu\AdministrationMenuBuilder;
 
-class AdministrationMenuBuilderTest extends TestCase
+final class AdministrationMenuBuilderTest extends TestCase
 {
-    /** @dataProvider permissions */
+    /**
+     * @dataProvider permissions
+     */
     public function testAvailableItems(array $grants, array $expected): void
     {
         $authorization = $this->createMock(AuthorizationCheckerInterface::class);
-        $authorization->method('isGranted')->willReturnCallback(static fn (string $permission) => \in_array($permission, $grants, true));
+        $authorization->method('isGranted')->willReturnCallback(static fn (string $permission): bool => \in_array($permission, $grants, true));
         $builder = new AdministrationMenuBuilder(new MenuFactory(), $authorization);
 
         $this->assertSame($expected, array_keys($builder->createMenu([])->getChildren()));
     }
 
-    public function permissions(): iterable
+    public static function permissions(): iterable
     {
         yield 'none' => [[], []];
         yield 'users' => [['LIST_USERS'], ['users']];

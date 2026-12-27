@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use FOS\UserBundle\Event\UserEvent;
 use FOS\UserBundle\FOSUserEvents;
 use FOS\UserBundle\Model\UserManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -25,12 +26,9 @@ use Wallabag\Entity\IgnoreOriginInstanceRule;
 use Wallabag\Entity\InternalSetting;
 use Wallabag\Entity\User;
 
+#[AsCommand(name: 'wallabag:install', description: 'wallabag installer.')]
 class InstallCommand extends Command
 {
-    protected static $defaultName = 'wallabag:install';
-
-    protected static $defaultDescription = 'wallabag installer.';
-
     private InputInterface $defaultInput;
 
     private SymfonyStyle $io;
@@ -39,6 +37,9 @@ class InstallCommand extends Command
 
     private bool $adminUserCreated = false;
 
+    /**
+     * @var string[]
+     */
     private array $functionExists = [
         'curl_exec',
         'curl_multi_init',
@@ -109,7 +110,10 @@ class InstallCommand extends Command
 
         $this->io->text('Loading dev fixtures...');
 
-        $this->runCommand('doctrine:fixtures:load', ['--append' => true, '--no-interaction' => true]);
+        $this->runCommand('doctrine:fixtures:load', [
+            '--append' => true,
+            '--no-interaction' => true,
+        ]);
 
         $this->io->text('<info>Dev fixtures successfully loaded.</info>');
     }
@@ -121,7 +125,7 @@ class InstallCommand extends Command
         $this->io->newLine();
     }
 
-    private function checkRequirements()
+    private function checkRequirements(): static
     {
         $this->io->section('Step 1 of 4: Checking system requirements.');
 
@@ -228,11 +232,11 @@ class InstallCommand extends Command
             'pdo_mysql', 'mysqli' => 'pdo_mysql',
             'pdo_pgsql', 'pgsql' => 'pdo_pgsql',
             'pdo_sqlite', 'sqlite3' => 'pdo_sqlite',
-            default => throw new \RuntimeException('Unsupported database driver: ' . (string) $driver),
+            default => throw new \RuntimeException('Unsupported database driver: ' . $driver),
         };
     }
 
-    private function setupDatabase()
+    private function setupDatabase(): static
     {
         $this->io->section('Step 2 of 4: Setting up database.');
 
@@ -243,15 +247,22 @@ class InstallCommand extends Command
         if (true === $this->defaultInput->getOption('reset')) {
             $this->io->text('Dropping database, creating database and schema');
 
-            $this->runCommand('doctrine:schema:drop', ['--force' => true, '--full-database' => true]);
+            $this->runCommand('doctrine:schema:drop', [
+                '--force' => true,
+                '--full-database' => true,
+            ]);
 
             if (!$databasePlatform instanceof PostgreSQLPlatform) {
-                $this->runCommand('doctrine:database:drop', ['--force' => true]);
+                $this->runCommand('doctrine:database:drop', [
+                    '--force' => true,
+                ]);
                 $this->runCommand('doctrine:database:create');
             }
 
             $this
-                ->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true])
+                ->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ])
             ;
 
             $this->io->newLine();
@@ -264,7 +275,9 @@ class InstallCommand extends Command
 
             $this
                 ->runCommand('doctrine:database:create')
-                ->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true])
+                ->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ])
             ;
 
             $this->io->newLine();
@@ -275,20 +288,29 @@ class InstallCommand extends Command
         if ($this->io->confirm('It appears that your database already exists. Would you like to reset it?', false)) {
             $this->io->text('Dropping database, creating database and schema...');
 
-            $this->runCommand('doctrine:schema:drop', ['--force' => true, '--full-database' => true]);
+            $this->runCommand('doctrine:schema:drop', [
+                '--force' => true,
+                '--full-database' => true,
+            ]);
 
             if (!$databasePlatform instanceof PostgreSQLPlatform) {
-                $this->runCommand('doctrine:database:drop', ['--force' => true]);
+                $this->runCommand('doctrine:database:drop', [
+                    '--force' => true,
+                ]);
                 $this->runCommand('doctrine:database:create');
             }
 
-            $this->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true]);
+            $this->runCommand('doctrine:migrations:migrate', [
+                '--no-interaction' => true,
+            ]);
         } elseif ($this->isSchemaPresent()) {
             if ($this->io->confirm('Seems like your database contains schema. Do you want to reset it?', false)) {
                 $this->io->text('Dropping schema and creating schema...');
 
                 $this->dropWallabagSchemaOnly();
-                $this->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true]);
+                $this->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ]);
             } else {
                 $this->schemaIsNew = false;
             }
@@ -296,7 +318,9 @@ class InstallCommand extends Command
             $this->io->text('Creating schema...');
 
             $this
-                ->runCommand('doctrine:migrations:migrate', ['--no-interaction' => true])
+                ->runCommand('doctrine:migrations:migrate', [
+                    '--no-interaction' => true,
+                ])
             ;
         }
 
@@ -306,7 +330,7 @@ class InstallCommand extends Command
         return $this;
     }
 
-    private function setupAdmin()
+    private function setupAdmin(): static
     {
         $this->io->section('Step 3 of 4: Administration setup.');
 
@@ -346,7 +370,7 @@ class InstallCommand extends Command
         return $this;
     }
 
-    private function setupConfig()
+    private function setupConfig(): static
     {
         $this->io->section('Step 4 of 4: Config setup.');
 
@@ -380,13 +404,14 @@ class InstallCommand extends Command
     /**
      * Run a command.
      *
-     * @param string $command
-     * @param array  $parameters Parameters to this command (usually 'force' => true)
+     * @param array $parameters Parameters to this command (usually 'force' => true)
      */
-    private function runCommand($command, $parameters = [])
+    private function runCommand(string $command, $parameters = []): static
     {
         $parameters = array_merge(
-            ['command' => $command],
+            [
+                'command' => $command,
+            ],
             $parameters,
             [
                 '--no-debug' => true,
@@ -395,7 +420,9 @@ class InstallCommand extends Command
         );
 
         if ($this->defaultInput->getOption('no-interaction')) {
-            $parameters = array_merge($parameters, ['--no-interaction' => true]);
+            $parameters = array_merge($parameters, [
+                '--no-interaction' => true,
+            ]);
         }
 
         $this->getApplication()->setAutoExit(false);
@@ -418,10 +445,8 @@ class InstallCommand extends Command
 
     /**
      * Check if the database already exists.
-     *
-     * @return bool
      */
-    private function isDatabasePresent()
+    private function isDatabasePresent(): bool
     {
         $connection = $this->entityManager->getConnection();
         $params = $connection->getParams();
@@ -450,11 +475,7 @@ class InstallCommand extends Command
 
         // custom verification for sqlite, since `getListDatabasesSQL` doesn't work for sqlite
         if ($connection->getDatabasePlatform() instanceof SqlitePlatform) {
-            if (isset($params['path']) && file_exists($params['path'])) {
-                return true;
-            }
-
-            return false;
+            return isset($params['path']) && file_exists($params['path']);
         }
 
         try {
@@ -479,7 +500,9 @@ class InstallCommand extends Command
 
     private function dropWallabagSchemaOnly(): void
     {
-        $this->runCommand('doctrine:schema:drop', ['--force' => true]);
+        $this->runCommand('doctrine:schema:drop', [
+            '--force' => true,
+        ]);
 
         $connection = $this->entityManager->getConnection();
         $databasePlatform = $connection->getDatabasePlatform();

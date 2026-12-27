@@ -61,7 +61,7 @@ class SiteCredential
 
     #[ORM\JoinColumn(nullable: false)]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'siteCredentials')]
-    private $user;
+    private User $user;
 
     /*
      * @param User     $user
@@ -72,8 +72,6 @@ class SiteCredential
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -82,13 +80,9 @@ class SiteCredential
     }
 
     /**
-     * Set host.
-     *
      * @param string $host
-     *
-     * @return SiteCredential
      */
-    public function setHost($host)
+    public function setHost($host): static
     {
         $this->host = $host;
 
@@ -96,8 +90,6 @@ class SiteCredential
     }
 
     /**
-     * Get host.
-     *
      * @return string
      */
     public function getHost()
@@ -106,13 +98,9 @@ class SiteCredential
     }
 
     /**
-     * Set username.
-     *
      * @param string $username
-     *
-     * @return SiteCredential
      */
-    public function setUsername($username)
+    public function setUsername($username): static
     {
         $this->username = $username;
 
@@ -120,8 +108,6 @@ class SiteCredential
     }
 
     /**
-     * Get username.
-     *
      * @return string
      */
     public function getUsername()
@@ -130,13 +116,9 @@ class SiteCredential
     }
 
     /**
-     * Set password.
-     *
      * @param string $password
-     *
-     * @return SiteCredential
      */
-    public function setPassword($password)
+    public function setPassword($password): static
     {
         $this->password = $password;
 
@@ -144,8 +126,6 @@ class SiteCredential
     }
 
     /**
-     * Get password.
-     *
      * @return string
      */
     public function getPassword()
@@ -154,13 +134,9 @@ class SiteCredential
     }
 
     /**
-     * Set createdAt.
-     *
      * @param \DateTime $createdAt
-     *
-     * @return SiteCredential
      */
-    public function setCreatedAt($createdAt)
+    public function setCreatedAt($createdAt): static
     {
         $this->createdAt = $createdAt;
 
@@ -168,8 +144,6 @@ class SiteCredential
     }
 
     /**
-     * Get createdAt.
-     *
      * @return \DateTime
      */
     public function getCreatedAt()
@@ -178,8 +152,6 @@ class SiteCredential
     }
 
     /**
-     * Get updatedAt.
-     *
      * @return \DateTime|null
      */
     public function getUpdatedAt()
@@ -187,10 +159,7 @@ class SiteCredential
         return $this->updatedAt;
     }
 
-    /**
-     * @return User
-     */
-    public function getUser()
+    public function getUser(): User
     {
         return $this->user;
     }

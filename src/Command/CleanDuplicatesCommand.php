@@ -4,6 +4,7 @@ namespace Wallabag\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,12 +16,9 @@ use Wallabag\Event\EntryDeletedEvent;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:clean-duplicates', description: 'Cleans the database for duplicates')]
 class CleanDuplicatesCommand extends Command
 {
-    protected static $defaultName = 'wallabag:clean-duplicates';
-
-    protected static $defaultDescription = 'Cleans the database for duplicates';
-
     protected SymfonyStyle $io;
 
     protected int $duplicates = 0;

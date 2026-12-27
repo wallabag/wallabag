@@ -4,6 +4,7 @@ namespace Wallabag\Command\Import;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\BrowserKit\HttpBrowser;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -23,14 +24,11 @@ use Wallabag\MailImport\MessageParser;
 use Wallabag\Repository\ConfigRepository;
 use Wallabag\Repository\EntryRepository;
 
+#[AsCommand(name: 'wallabag:import:mail', description: 'Save the links of the emails sent to the private addresses')]
 class MailCommand extends Command
 {
     public const REJECTED_RETENTION_DAYS = 30;
     public const DEFAULT_LIMIT = 50;
-
-    protected static $defaultName = 'wallabag:import:mail';
-
-    protected static $defaultDescription = 'Save the links of the emails sent to the private addresses';
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -85,7 +83,11 @@ class MailCommand extends Command
             return $this->check($io);
         }
 
-        $limit = filter_var($input->getOption('limit'), \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $limit = filter_var($input->getOption('limit'), \FILTER_VALIDATE_INT, [
+            'options' => [
+                'min_range' => 1,
+            ],
+        ]);
 
         if (false === $limit) {
             $io->error('The limit must be a positive integer.');
@@ -142,7 +144,7 @@ class MailCommand extends Command
                     $message = $this->mailbox->fetch($uid);
                     $config = $this->findConfig($message);
 
-                    if (null === $config) {
+                    if (!$config instanceof Config) {
                         $io->warning(\sprintf('Message %d rejected: unknown or revoked address, or disabled user.', $uid));
                         $this->mailbox->reject($uid);
 
@@ -183,7 +185,9 @@ class MailCommand extends Command
             return null;
         }
 
-        $config = $this->configRepository->findOneBy(['mailImportToken' => $token]);
+        $config = $this->configRepository->findOneBy([
+            'mailImportToken' => $token,
+        ]);
 
         if (null === $config || !$config->getUser()->isEnabled()) {
             return null;

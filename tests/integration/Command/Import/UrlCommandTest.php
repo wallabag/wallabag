@@ -10,7 +10,7 @@ use Wallabag\Tests\Integration\WallabagKernelTestCase;
 
 class UrlCommandTest extends WallabagKernelTestCase
 {
-    private $url = 'https://www.20minutes.fr/sport/football/4158082-20250612-euro-espoirs-su-souffrir-ensemble-decimes-bleuets-retiennent-positif-apres-nul-face-portugal';
+    private string $url = 'https://www.20minutes.fr/sport/football/4158082-20250612-euro-espoirs-su-souffrir-ensemble-decimes-bleuets-retiennent-positif-apres-nul-face-portugal';
 
     public function testRunUrlCommandWithoutArguments(): void
     {

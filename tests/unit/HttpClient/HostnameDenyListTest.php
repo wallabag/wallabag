@@ -5,7 +5,7 @@ namespace Wallabag\Tests\Unit\HttpClient;
 use PHPUnit\Framework\TestCase;
 use Wallabag\HttpClient\HostnameDenyList;
 
-class HostnameDenyListTest extends TestCase
+final class HostnameDenyListTest extends TestCase
 {
     public function testDefaultsToEmptyConfiguration(): void
     {
@@ -104,7 +104,7 @@ class HostnameDenyListTest extends TestCase
     /**
      * @dataProvider invalidHostnameProvider
      */
-    public function testRejectsMalformedConfiguration($hostname): void
+    public function testRejectsMalformedConfiguration(int|string $hostname): void
     {
         $this->expectException(\InvalidArgumentException::class);
 

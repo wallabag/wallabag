@@ -11,15 +11,15 @@ use Wallabag\SiteConfig\ArraySiteConfigBuilder;
 use Wallabag\SiteConfig\LoginFormAuthenticator;
 use Wallabag\SiteConfig\SiteConfig;
 
-class AuthenticatorTest extends TestCase
+final class AuthenticatorTest extends TestCase
 {
     public function testLoginIfRequiredNotRequired(): void
     {
-        $authenticator = $this->getMockBuilder(LoginFormAuthenticator::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => []]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -40,9 +40,7 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequiredWithNotLoggedInUser(): void
     {
-        $authenticator = $this->getMockBuilder(LoginFormAuthenticator::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createMock(LoginFormAuthenticator::class);
 
         $authenticator->expects($this->once())
             ->method('isLoggedIn')
@@ -51,7 +49,11 @@ class AuthenticatorTest extends TestCase
         $authenticator->expects($this->once())
             ->method('login');
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => ['requiresLogin' => true]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -72,32 +74,35 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequiredLogsInWithResolvedSiteConfig(): void
     {
-        $authenticator = $this->getMockBuilder(LoginFormAuthenticator::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createMock(LoginFormAuthenticator::class);
 
         $authenticator->expects($this->once())
             ->method('isLoggedIn')
-            ->with($this->callback(static function (SiteConfig $siteConfig): bool {
-                return 'example.com' === $siteConfig->getHost()
-                    && 'http://example.com/login' === $siteConfig->getLoginUri();
-            }))
-            ->willReturn(false);
+            ->willReturnCallback(static function (SiteConfig $siteConfig): bool {
+                self::assertSame('example.com', $siteConfig->getHost());
+                self::assertSame('http://example.com/login', $siteConfig->getLoginUri());
+
+                return false;
+            });
 
         $authenticator->expects($this->once())
             ->method('login')
             ->with($this->callback(static function (SiteConfig $siteConfig): bool {
-                return 'example.com' === $siteConfig->getHost()
-                    && 'johndoe' === $siteConfig->getUsername()
-                    && 'unkn0wn' === $siteConfig->getPassword();
+                self::assertSame('example.com', $siteConfig->getHost());
+                self::assertSame('johndoe', $siteConfig->getUsername());
+                self::assertSame('unkn0wn', $siteConfig->getPassword());
+
+                return true;
             }));
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'loginUri' => 'http://example.com/login',
-            'username' => 'johndoe',
-            'password' => 'unkn0wn',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'loginUri' => 'http://example.com/login',
+                'username' => 'johndoe',
+                'password' => 'unkn0wn',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $this->assertTrue($subscriber->loginIfRequired('http://www.example.com/article'));
@@ -105,11 +110,11 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequestedNotRequired(): void
     {
-        $authenticator = $this->getMockBuilder(LoginFormAuthenticator::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => []]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -118,13 +123,11 @@ class AuthenticatorTest extends TestCase
 
         $subscriber->setLogger($logger);
 
-        $response = $this->getMockBuilder(ResponseInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $response = $this->createMock(ResponseInterface::class);
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $login = $subscriber->loginIfRequested($response);
@@ -139,18 +142,18 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequestedNotRequested(): void
     {
-        $authenticator = $this->getMockBuilder(LoginFormAuthenticator::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createMock(LoginFormAuthenticator::class);
 
         $authenticator->expects($this->once())
             ->method('isLoginRequired')
             ->willReturn(false);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'notLoggedInXpath' => '//html',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'notLoggedInXpath' => '//html',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -159,13 +162,11 @@ class AuthenticatorTest extends TestCase
 
         $subscriber->setLogger($logger);
 
-        $response = $this->getMockBuilder(ResponseInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $response = $this->createMock(ResponseInterface::class);
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $response->expects($this->once())
@@ -184,9 +185,7 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequestedRequested(): void
     {
-        $authenticator = $this->getMockBuilder(LoginFormAuthenticator::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createMock(LoginFormAuthenticator::class);
 
         $authenticator->expects($this->once())
             ->method('isLoginRequired')
@@ -195,10 +194,12 @@ class AuthenticatorTest extends TestCase
         $authenticator->expects($this->once())
             ->method('login');
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'notLoggedInXpath' => '//html',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'notLoggedInXpath' => '//html',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -207,13 +208,11 @@ class AuthenticatorTest extends TestCase
 
         $subscriber->setLogger($logger);
 
-        $response = $this->getMockBuilder(ResponseInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $response = $this->createMock(ResponseInterface::class);
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $response->expects($this->once())
@@ -232,14 +231,14 @@ class AuthenticatorTest extends TestCase
 
     public function testLoginIfRequestedRedirect(): void
     {
-        $authenticator = $this->getMockBuilder(LoginFormAuthenticator::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $authenticator = $this->createStub(LoginFormAuthenticator::class);
 
-        $builder = new ArraySiteConfigBuilder(['example.com' => [
-            'requiresLogin' => true,
-            'notLoggedInXpath' => '//html',
-        ]]);
+        $builder = new ArraySiteConfigBuilder([
+            'example.com' => [
+                'requiresLogin' => true,
+                'notLoggedInXpath' => '//html',
+            ],
+        ]);
         $subscriber = new Authenticator($builder, $authenticator);
 
         $logger = new Logger('foo');
@@ -248,13 +247,11 @@ class AuthenticatorTest extends TestCase
 
         $subscriber->setLogger($logger);
 
-        $response = $this->getMockBuilder(ResponseInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $response = $this->createMock(ResponseInterface::class);
 
         $response->expects($this->once())
             ->method('getInfo')
-            ->with($this->equalTo('url'))
+            ->with('url')
             ->willReturn('http://www.example.com');
 
         $response->expects($this->once())

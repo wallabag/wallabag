@@ -13,10 +13,10 @@ use Simpleue\Queue\RedisQueue;
  * kind of class which implements the same interface.
  * So we can inject either a RabbitMQ producer or a Redis producer with the same signature
  */
-class Producer implements ProducerInterface
+readonly class Producer implements ProducerInterface
 {
     public function __construct(
-        private readonly RedisQueue $queue,
+        private RedisQueue $queue,
     ) {
     }
 

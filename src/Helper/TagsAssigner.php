@@ -22,7 +22,7 @@ class TagsAssigner
      *
      * @return Tag[]
      */
-    public function assignTagsToEntry(Entry $entry, $tags, array $entitiesReady = [])
+    public function assignTagsToEntry(Entry $entry, $tags, array $entitiesReady = []): array
     {
         $tagsEntities = [];
 

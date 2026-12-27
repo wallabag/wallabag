@@ -26,7 +26,9 @@ class WallabagClient implements HttpClientInterface
 
     public function request(string $method, string $url, array $options = []): ResponseInterface
     {
-        $this->logger->log('debug', 'Restricted access config enabled?', ['enabled' => (int) $this->restrictedAccess]);
+        $this->logger->log('debug', 'Restricted access config enabled?', [
+            'enabled' => (int) $this->restrictedAccess,
+        ]);
 
         if (0 === (int) $this->restrictedAccess) {
             return $this->httpClient->request($method, $url, $options);

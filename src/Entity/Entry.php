@@ -168,10 +168,13 @@ class Entry
     #[Groups(['entries_for_user', 'export_all'])]
     private $starredAt;
 
+    /**
+     * @var Collection<Annotation>
+     */
     #[ORM\JoinTable]
     #[ORM\OneToMany(targetEntity: Annotation::class, mappedBy: 'entry', cascade: ['persist', 'remove'])]
     #[Groups(['entries_for_user', 'export_all'])]
-    private $annotations;
+    private Collection $annotations;
 
     /**
      * @var string|null
@@ -251,11 +254,10 @@ class Entry
     {
         $this->user = $user;
         $this->tags = new ArrayCollection();
+        $this->annotations = new ArrayCollection();
     }
 
     /**
-     * Get id.
-     *
      * @return int
      */
     public function getId()
@@ -264,13 +266,9 @@ class Entry
     }
 
     /**
-     * Set title.
-     *
      * @param string $title
-     *
-     * @return Entry
      */
-    public function setTitle($title)
+    public function setTitle($title): static
     {
         $this->title = $title;
 
@@ -278,8 +276,6 @@ class Entry
     }
 
     /**
-     * Get title.
-     *
      * @return string|null
      */
     public function getTitle()
@@ -288,13 +284,9 @@ class Entry
     }
 
     /**
-     * Set url.
-     *
      * @param string $url
-     *
-     * @return Entry
      */
-    public function setUrl($url)
+    public function setUrl($url): static
     {
         $this->url = $url;
         $this->hashedUrl = UrlHasher::hashUrl($url);
@@ -303,8 +295,6 @@ class Entry
     }
 
     /**
-     * Get url.
-     *
      * @return string
      */
     public function getUrl()
@@ -316,10 +306,8 @@ class Entry
      * Set isArchived.
      *
      * @param bool $isArchived
-     *
-     * @return Entry
      */
-    public function setArchived($isArchived)
+    public function setArchived($isArchived): static
     {
         $this->isArchived = $isArchived;
 
@@ -330,10 +318,8 @@ class Entry
      * update isArchived and archive_at fields.
      *
      * @param bool $isArchived
-     *
-     * @return Entry
      */
-    public function updateArchived($isArchived = false)
+    public function updateArchived($isArchived = false): static
     {
         $this->setArchived($isArchived);
         $this->setArchivedAt(null);
@@ -355,10 +341,8 @@ class Entry
 
     /**
      * @param \DateTimeInterface|null $archivedAt
-     *
-     * @return Entry
      */
-    public function setArchivedAt($archivedAt = null)
+    public function setArchivedAt($archivedAt = null): static
     {
         $this->archivedAt = $archivedAt;
 
@@ -378,12 +362,12 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('is_archived')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function is_Archived()
+    public function is_Archived(): int
     {
         return (int) $this->isArchived();
     }
 
-    public function toggleArchive()
+    public function toggleArchive(): static
     {
         $this->updateArchived((bool) ($this->isArchived() ^ 1));
 
@@ -394,10 +378,8 @@ class Entry
      * Set isStarred.
      *
      * @param bool $isStarred
-     *
-     * @return Entry
      */
-    public function setStarred($isStarred)
+    public function setStarred($isStarred): static
     {
         $this->isStarred = $isStarred;
 
@@ -417,12 +399,12 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('is_starred')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function is_Starred()
+    public function is_Starred(): int
     {
         return (int) $this->isStarred();
     }
 
-    public function toggleStar()
+    public function toggleStar(): static
     {
         $this->isStarred = !$this->isStarred();
 
@@ -430,13 +412,9 @@ class Entry
     }
 
     /**
-     * Set content.
-     *
      * @param string|null $content
-     *
-     * @return Entry
      */
-    public function setContent($content)
+    public function setContent($content): static
     {
         $this->content = $content;
 
@@ -444,8 +422,6 @@ class Entry
     }
 
     /**
-     * Get content.
-     *
      * @return string|null
      */
     public function getContent()
@@ -485,10 +461,8 @@ class Entry
     /**
      * Set created_at.
      * Only used when importing data from an other service.
-     *
-     * @return Entry
      */
-    public function setCreatedAt(\DateTimeInterface $createdAt)
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
         $this->createdAt = $createdAt;
 
@@ -521,10 +495,8 @@ class Entry
 
     /**
      * @param \DateTimeInterface|null $starredAt
-     *
-     * @return Entry
      */
-    public function setStarredAt($starredAt = null)
+    public function setStarredAt($starredAt = null): static
     {
         $this->starredAt = $starredAt;
 
@@ -535,10 +507,8 @@ class Entry
      * update isStarred and starred_at fields.
      *
      * @param bool $isStarred
-     *
-     * @return Entry
      */
-    public function updateStar($isStarred = false)
+    public function updateStar($isStarred = false): static
     {
         $this->setStarred($isStarred);
         $this->setStarredAt(null);
@@ -551,7 +521,7 @@ class Entry
     }
 
     /**
-     * @return ArrayCollection<Annotation>
+     * @return Collection<Annotation>
      */
     public function getAnnotations()
     {
@@ -619,10 +589,7 @@ class Entry
         $this->domainName = $domainName;
     }
 
-    /**
-     * @return Collection
-     */
-    public function getTags()
+    public function getTags(): Collection
     {
         return $this->tags;
     }
@@ -644,7 +611,7 @@ class Entry
     #[VirtualProperty]
     #[SerializedName('tags')]
     #[Groups(['entries_for_user', 'export_all'])]
-    public function getSerializedTags()
+    public function getSerializedTags(): array
     {
         $data = [];
 
@@ -697,13 +664,9 @@ class Entry
     }
 
     /**
-     * Set previewPicture.
-     *
      * @param string|null $previewPicture
-     *
-     * @return Entry
      */
-    public function setPreviewPicture($previewPicture)
+    public function setPreviewPicture($previewPicture): static
     {
         $this->previewPicture = $previewPicture;
 
@@ -711,8 +674,6 @@ class Entry
     }
 
     /**
-     * Get previewPicture.
-     *
      * @return string|null
      */
     public function getPreviewPicture()
@@ -721,13 +682,9 @@ class Entry
     }
 
     /**
-     * Set language.
-     *
      * @param string|null $language
-     *
-     * @return Entry
      */
-    public function setLanguage($language)
+    public function setLanguage($language): static
     {
         $this->language = $language;
 
@@ -735,8 +692,6 @@ class Entry
     }
 
     /**
-     * Get language.
-     *
      * @return string|null
      */
     public function getLanguage()
@@ -767,10 +722,8 @@ class Entry
 
     /**
      * @param string $uid
-     *
-     * @return Entry
      */
-    public function setUid($uid)
+    public function setUid($uid): static
     {
         $this->uid = $uid;
 
@@ -779,10 +732,8 @@ class Entry
 
     public function generateUid(): void
     {
-        if (null === $this->uid) {
-            // @see http://blog.kevingomez.fr/til/2015/07/26/why-is-uniqid-slow/ for true parameter
-            $this->uid = uniqid('', true);
-        }
+        // @see http://blog.kevingomez.fr/til/2015/07/26/why-is-uniqid-slow/ for true parameter
+        $this->uid ??= uniqid('', true);
     }
 
     public function cleanUid(): void
@@ -793,13 +744,11 @@ class Entry
     /**
      * Used in the entries filter so it's more explicit for the end user than the uid.
      * Also used in the API.
-     *
-     * @return bool
      */
     #[VirtualProperty]
     #[SerializedName('is_public')]
     #[Groups(['entries_for_user'])]
-    public function isPublic()
+    public function isPublic(): bool
     {
         return null !== $this->uid;
     }
@@ -814,10 +763,8 @@ class Entry
 
     /**
      * @param string $httpStatus
-     *
-     * @return Entry
      */
-    public function setHttpStatus($httpStatus)
+    public function setHttpStatus($httpStatus): static
     {
         $this->httpStatus = $httpStatus;
 
@@ -832,10 +779,7 @@ class Entry
         return $this->publishedAt;
     }
 
-    /**
-     * @return Entry
-     */
-    public function setPublishedAt(?\DateTimeInterface $publishedAt)
+    public function setPublishedAt(?\DateTimeInterface $publishedAt): static
     {
         $this->publishedAt = $publishedAt;
 
@@ -852,18 +796,16 @@ class Entry
 
     /**
      * @param array|null $publishedBy
-     *
-     * @return Entry
      */
-    public function setPublishedBy($publishedBy)
+    public function setPublishedBy($publishedBy): static
     {
         if (\is_array($publishedBy)) {
             $publishedBy = array_values(array_filter(
                 array_map(
-                    static fn ($author) => \is_scalar($author) ? trim((string) $author) : '',
+                    static fn ($author): string => \is_scalar($author) ? trim((string) $author) : '',
                     $publishedBy,
                 ),
-                static fn ($author) => '' !== $author,
+                static fn ($author): bool => '' !== $author,
             ));
         }
 
@@ -882,10 +824,8 @@ class Entry
 
     /**
      * @param array $headers
-     *
-     * @return Entry
      */
-    public function setHeaders($headers)
+    public function setHeaders($headers): static
     {
         $this->headers = $headers;
 
@@ -893,13 +833,9 @@ class Entry
     }
 
     /**
-     * Set origin url.
-     *
      * @param string $originUrl
-     *
-     * @return Entry
      */
-    public function setOriginUrl($originUrl)
+    public function setOriginUrl($originUrl): static
     {
         $this->originUrl = $originUrl;
 
@@ -907,8 +843,6 @@ class Entry
     }
 
     /**
-     * Get origin url.
-     *
      * @return string
      */
     public function getOriginUrl()
@@ -917,13 +851,9 @@ class Entry
     }
 
     /**
-     * Set given url.
-     *
      * @param string $givenUrl
-     *
-     * @return Entry
      */
-    public function setGivenUrl($givenUrl)
+    public function setGivenUrl($givenUrl): static
     {
         $this->givenUrl = $givenUrl;
         $this->hashedGivenUrl = UrlHasher::hashUrl($givenUrl);
@@ -932,8 +862,6 @@ class Entry
     }
 
     /**
-     * Get given url.
-     *
      * @return string
      */
     public function getGivenUrl()
@@ -949,10 +877,7 @@ class Entry
         return $this->hashedUrl;
     }
 
-    /**
-     * @return Entry
-     */
-    public function setHashedUrl($hashedUrl)
+    public function setHashedUrl($hashedUrl): static
     {
         $this->hashedUrl = $hashedUrl;
 
@@ -961,10 +886,8 @@ class Entry
 
     /**
      * Set isNotParsed.
-     *
-     * @return Entry
      */
-    public function setNotParsed(bool $isNotParsed)
+    public function setNotParsed(bool $isNotParsed): static
     {
         $this->isNotParsed = $isNotParsed;
 

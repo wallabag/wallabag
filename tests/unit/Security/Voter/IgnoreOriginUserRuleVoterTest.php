@@ -10,11 +10,11 @@ use Wallabag\Entity\IgnoreOriginUserRule;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\IgnoreOriginUserRuleVoter;
 
-class IgnoreOriginUserRuleVoterTest extends TestCase
+final class IgnoreOriginUserRuleVoterTest extends TestCase
 {
     private $token;
 
-    private $ignoreOriginUserRuleVoter;
+    private IgnoreOriginUserRuleVoter $ignoreOriginUserRuleVoter;
 
     protected function setUp(): void
     {

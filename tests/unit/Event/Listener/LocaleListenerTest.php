@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Wallabag\Event\Listener\LocaleListener;
 
-class LocaleListenerTest extends TestCase
+final class LocaleListenerTest extends TestCase
 {
     public function testWithoutSession(): void
     {
@@ -76,11 +76,9 @@ class LocaleListenerTest extends TestCase
         $this->assertSame('fr', $request->getLocale());
     }
 
-    private function getEvent(Request $request)
+    private function getEvent(Request $request): RequestEvent
     {
-        $kernel = $this->getMockBuilder(HttpKernelInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $kernel = $this->createMock(HttpKernelInterface::class);
 
         return new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST);
     }

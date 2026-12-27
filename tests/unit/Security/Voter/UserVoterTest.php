@@ -9,13 +9,13 @@ use Symfony\Component\Security\Core\Security;
 use Wallabag\Entity\User;
 use Wallabag\Security\Voter\UserVoter;
 
-class UserVoterTest extends TestCase
+final class UserVoterTest extends TestCase
 {
     private $security;
 
     private $token;
 
-    private $userVoter;
+    private ?UserVoter $userVoter = null;
 
     protected function setUp(): void
     {

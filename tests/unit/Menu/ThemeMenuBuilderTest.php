@@ -6,7 +6,7 @@ use Knp\Menu\MenuFactory;
 use PHPUnit\Framework\TestCase;
 use Wallabag\Menu\ThemeMenuBuilder;
 
-class ThemeMenuBuilderTest extends TestCase
+final class ThemeMenuBuilderTest extends TestCase
 {
     public function testThemeActionsAndTheirOrder(): void
     {

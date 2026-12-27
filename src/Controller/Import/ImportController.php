@@ -16,6 +16,7 @@ class ImportController extends AbstractController
     public function __construct(
         private readonly RabbitMQConsumerTotalProxy $rabbitMQConsumerTotalProxy,
         private readonly Client $redisClient,
+        private readonly array $importQueues,
     ) {
     }
 
@@ -46,43 +47,25 @@ class ImportController extends AbstractController
         if ($craueConfig->get('import_with_rabbitmq')) {
             // in case rabbit is activated but not installed
             try {
-                $nbRabbitMessages = $this->rabbitMQConsumerTotalProxy->getTotalMessage('readability')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('wallabag_v1')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('wallabag_v2')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('firefox')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('chrome')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('instapaper')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('pinboard')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('delicious')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('elcurator')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('shaarli')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('pocket_html')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('pocket_csv')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('omnivore')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('url_list')
-                    + $this->rabbitMQConsumerTotalProxy->getTotalMessage('feeds')
-                ;
+                $total = 0;
+
+                foreach ($this->importQueues as $queue) {
+                    $total += $this->rabbitMQConsumerTotalProxy->getTotalMessage($queue);
+                }
+
+                $nbRabbitMessages = $total;
             } catch (\Exception) {
                 $rabbitNotInstalled = true;
             }
         } elseif ($craueConfig->get('import_with_redis')) {
             try {
-                $nbRedisMessages = $this->redisClient->llen('wallabag.import.readability')
-                    + $this->redisClient->llen('wallabag.import.wallabag_v1')
-                    + $this->redisClient->llen('wallabag.import.wallabag_v2')
-                    + $this->redisClient->llen('wallabag.import.firefox')
-                    + $this->redisClient->llen('wallabag.import.chrome')
-                    + $this->redisClient->llen('wallabag.import.instapaper')
-                    + $this->redisClient->llen('wallabag.import.pinboard')
-                    + $this->redisClient->llen('wallabag.import.delicious')
-                    + $this->redisClient->llen('wallabag.import.elcurator')
-                    + $this->redisClient->llen('wallabag.import.shaarli')
-                    + $this->redisClient->llen('wallabag.import.pocket_html')
-                    + $this->redisClient->llen('wallabag.import.pocket_csv')
-                    + $this->redisClient->llen('wallabag.import.omnivore')
-                    + $this->redisClient->llen('wallabag.import.url_list')
-                    + $this->redisClient->llen('wallabag.import.feeds')
-                ;
+                $total = 0;
+
+                foreach ($this->importQueues as $queue) {
+                    $total += $this->redisClient->llen('wallabag.import.' . $queue);
+                }
+
+                $nbRedisMessages = $total;
             } catch (\Exception) {
                 $redisNotInstalled = true;
             }

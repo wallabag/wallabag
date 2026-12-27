@@ -20,6 +20,8 @@ class NotEmptyEnvVarProcessor implements EnvVarProcessorInterface
 
     public static function getProvidedTypes(): array
     {
-        return ['not_empty' => 'string'];
+        return [
+            'not_empty' => 'string',
+        ];
     }
 }

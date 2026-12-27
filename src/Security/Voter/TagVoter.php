@@ -25,11 +25,7 @@ class TagVoter extends Voter
             return false;
         }
 
-        if (!\in_array($attribute, [self::VIEW, self::EDIT, self::DELETE], true)) {
-            return false;
-        }
-
-        return true;
+        return \in_array($attribute, [self::VIEW, self::EDIT, self::DELETE], true);
     }
 
     protected function voteOnAttribute(string $attribute, $subject, TokenInterface $token): bool

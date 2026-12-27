@@ -51,6 +51,11 @@ services:
         resource: '../../src/*'
         exclude: ['../../src/{Consumer,Controller,Entity,DataFixtures,Redis}', '../../src/Event/*Event.php', '../../src/HttpClient/PrivateNetworkResponse.php', '../../src/MailImport/MailMessage.php']
 
+    Wallabag\Helper\UpdateChecker:
+        arguments:
+            $currentVersion: '%wallabag.version%'
+            $enabled: '%env(bool:WALLABAG_UPDATE_CHECK)%'
+
     Wallabag\HttpClient\WallabagClient:
         lazy: true
         arguments:
@@ -70,6 +75,10 @@ services:
         class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
         arguments:
             $client: '@Wallabag\HttpClient\HostnameDenyListHttpClient.inner'
+
+    Wallabag\Event\Subscriber\DisabledImporterSubscriber:
+        arguments:
+            $disabledImporters: '%wallabag.import.disabled_importers%'
 
     Wallabag\HttpClient\HostnameDenyList:
         arguments:
@@ -185,9 +194,6 @@ services:
     Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface:
         alias: scheb_two_factor.security.google_authenticator
 
-    Symfony\Component\HttpFoundation\Session\SessionInterface:
-        alias: session
-
     Symfony\Component\EventDispatcher\EventDispatcherInterface:
         alias: event_dispatcher
 
@@ -225,13 +231,13 @@ services:
 
     Wallabag\Event\Subscriber\TablePrefixSubscriber:
         tags:
-            - { name: doctrine.event_subscriber }
+            - { name: doctrine.event_listener, event: loadClassMetadata }
 
     Wallabag\Event\Subscriber\SchemaAdapterSubscriber:
         arguments:
             $databaseTablePrefix: '%env(WALLABAG_TABLE_PREFIX)%'
         tags:
-            - { name: doctrine.event_subscriber }
+            - { name: doctrine.event_listener, event: postGenerateSchema }
 
     psr18.wallabag.client:
         class: Symfony\Component\HttpClient\Psr18Client
@@ -286,9 +292,19 @@ services:
         arguments:
             $parameters: '%env(REDIS_URL)%'
 
+    Wallabag\Command\Import\RedisWorkerCommand:
+        arguments:
+            $container: '@service_container'
+
     Wallabag\Event\Subscriber\SQLiteCascadeDeleteSubscriber:
         tags:
-            - { name: doctrine.event_subscriber }
+            - { name: doctrine.event_listener, event: preRemove }
+
+    Wallabag\Doctrine\SQLiteSynchronousMiddleware:
+        autoconfigure: false
+        tags:
+            # Runs before test middleware opens a transaction around the connection.
+            - { name: doctrine.middleware, priority: 200 }
 
     Wallabag\Event\Subscriber\DownloadImagesSubscriber:
         arguments:

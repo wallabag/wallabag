@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -18,7 +17,7 @@ use Wallabag\Import\FirefoxImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class FirefoxImportTest extends TestCase
+final class FirefoxImportTest extends TestCase
 {
     protected $user;
 
@@ -44,22 +43,15 @@ class FirefoxImportTest extends TestCase
         $firefoxImport = $this->getFirefoxImport(false, 2);
         $firefoxImport->setFilepath(__DIR__ . '/../../fixtures/Import/firefox-bookmarks.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $this->contentProxy
             ->expects($this->exactly(2))
@@ -68,7 +60,11 @@ class FirefoxImportTest extends TestCase
         $res = $firefoxImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -76,16 +72,13 @@ class FirefoxImportTest extends TestCase
         $firefoxImport = $this->getFirefoxImport(false, 1);
         $firefoxImport->setFilepath(__DIR__ . '/../../fixtures/Import/firefox-bookmarks.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -95,15 +88,22 @@ class FirefoxImportTest extends TestCase
 
         // check that every entry persisted are archived
         $this->em
-            ->expects($this->any())
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue((bool) $persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $firefoxImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -111,9 +111,7 @@ class FirefoxImportTest extends TestCase
         $firefoxImport = $this->getFirefoxImport();
         $firefoxImport->setFilepath(__DIR__ . '/../../fixtures/Import/firefox-bookmarks.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -122,17 +120,11 @@ class FirefoxImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(1))
@@ -143,7 +135,11 @@ class FirefoxImportTest extends TestCase
         $res = $firefoxImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 1,
+        ], $firefoxImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -151,9 +147,7 @@ class FirefoxImportTest extends TestCase
         $firefoxImport = $this->getFirefoxImport();
         $firefoxImport->setFilepath(__DIR__ . '/../../fixtures/Import/firefox-bookmarks.json');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -161,10 +155,6 @@ class FirefoxImportTest extends TestCase
         $this->em
             ->expects($this->never())
             ->method('getRepository');
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $this->contentProxy
             ->expects($this->never())
@@ -181,9 +171,48 @@ class FirefoxImportTest extends TestCase
         $res = $firefoxImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 1], $firefoxImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 1,
+        ], $firefoxImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('firefox'));
+    }
+
+    /**
+     * @dataProvider archivedStateProvider
+     */
+    public function testParseQueuedEntryPreservesArchivedState(array $archiveData, bool $expectedArchived): void
+    {
+        $import = $this->getFirefoxImport();
+
+        $entryRepo = $this->createMock(EntryRepository::class);
+        $entryRepo->expects($this->once())
+            ->method('findByUrlAndUserId')
+            ->willReturn(false);
+
+        $this->em
+            ->method('getRepository')
+            ->willReturn($entryRepo);
+
+        $bookmarks = json_decode(file_get_contents(__DIR__ . '/../../fixtures/Import/firefox-bookmarks.json'), true);
+        $queuedEntry = $bookmarks['children'][0]['children'][0];
+        $queuedEntry += $archiveData;
+
+        $entry = $import->parseEntry($queuedEntry);
+
+        $this->assertNotNull($entry);
+        $this->assertSame($expectedArchived, (bool) $entry->isArchived());
+    }
+
+    public static function archivedStateProvider(): array
+    {
+        return [
+            'read' => [['is_archived' => 1], true],
+            'unread' => [['is_archived' => 0], false],
+            'missing state' => [[], false],
+        ];
     }
 
     public function testImportBadFile(): void
@@ -214,25 +243,17 @@ class FirefoxImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getFirefoxImport($unsetUser = false, $dispatched = 0)
+    private function getFirefoxImport(bool $unsetUser = false, int $dispatched = 0): FirefoxImport
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

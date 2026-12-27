@@ -33,8 +33,12 @@ class FeedSubscriptionController extends AbstractController
 
         return $this->render('FeedSubscription/index.html.twig', [
             'feeds' => $this->entityManager->getRepository(FeedUrl::class)->findBy(
-                ['user' => $user],
-                ['id' => 'ASC'],
+                [
+                    'user' => $user,
+                ],
+                [
+                    'id' => 'ASC',
+                ],
             ),
             'pendingFeeds' => array_fill_keys($items->findPendingFeedIds($user), true),
         ]);
@@ -104,7 +108,9 @@ class FeedSubscriptionController extends AbstractController
             return $this->redirectToRoute('all_import_feed');
         }
 
-        return $this->redirectToRoute('display_feed_items', ['id' => $feed->getId()]);
+        return $this->redirectToRoute('display_feed_items', [
+            'id' => $feed->getId(),
+        ]);
     }
 
     #[Route(path: '/atom/delete/{id}', name: 'delete_feed', requirements: ['id' => '\d+'], methods: ['POST'])]

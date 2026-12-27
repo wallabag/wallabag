@@ -49,7 +49,7 @@ export default class extends Controller {
     });
     this.bindShortcut('g l', () => {
       if (this.hasLogoutTarget) {
-        this.logoutTarget.click();
+        this.logoutTarget.requestSubmit();
       }
     });
 

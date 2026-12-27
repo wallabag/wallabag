@@ -194,8 +194,9 @@ class EntryRepository extends ServiceEntityRepository
 
         // We lower() all parts here because PostgreSQL 'LIKE' verb is case-sensitive
         // Annotations are checked with a subquery: joining them would repeat each entry once per annotation
+        // Its alias isn't "a", which the annotated entries filter uses to join the annotations
         $qb
-            ->andWhere('lower(e.content) LIKE lower(:term) OR lower(e.title) LIKE lower(:term) OR lower(e.url) LIKE lower(:term) OR e.id IN (SELECT IDENTITY(a.entry) FROM ' . Annotation::class . ' a WHERE a.user = :userId AND lower(a.text) LIKE lower(:term))')
+            ->andWhere('lower(e.content) LIKE lower(:term) OR lower(e.title) LIKE lower(:term) OR lower(e.url) LIKE lower(:term) OR e.id IN (SELECT IDENTITY(a2.entry) FROM ' . Annotation::class . ' a2 WHERE a2.user = :userId AND lower(a2.text) LIKE lower(:term))')
             ->setParameter('term', '%' . $term . '%');
 
         return $qb;
@@ -246,10 +247,8 @@ class EntryRepository extends ServiceEntityRepository
      * Retrieve the number of untagged entries for a user.
      *
      * @param int $userId
-     *
-     * @return int
      */
-    public function countUntaggedEntriesByUser($userId)
+    public function countUntaggedEntriesByUser($userId): int
     {
         return (int) $this->getRawBuilderForUntaggedByUser($userId)
             ->select('count(e.id)')
@@ -258,8 +257,6 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find Entries.
-     *
      * @param int    $userId
      * @param bool   $isArchived
      * @param bool   $isStarred
@@ -289,7 +286,7 @@ class EntryRepository extends ServiceEntityRepository
 
         if ('metadata' === $detail) {
             $fieldNames = $this->getClassMetadata()->getFieldNames();
-            $fields = array_filter($fieldNames, static fn ($k) => 'content' !== $k);
+            $fields = array_filter($fieldNames, static fn ($k): bool => 'content' !== $k);
             $qb->select(\sprintf('partial e.{%s}', implode(',', $fields)));
         }
 
@@ -313,7 +310,7 @@ class EntryRepository extends ServiceEntityRepository
             $qb->andWhere('e.updatedAt > :since')->setParameter('since', new \DateTime(date('Y-m-d H:i:s', $since)));
         }
 
-        if (\is_string($tags) && '' !== $tags) {
+        if ('' !== $tags) {
             foreach (explode(',', $tags) as $i => $tag) {
                 $entryAlias = 'e' . $i;
                 $tagAlias = 't' . $i;
@@ -338,7 +335,7 @@ class EntryRepository extends ServiceEntityRepository
             $qb->andWhere('e.httpStatus = :httpStatus')->setParameter('httpStatus', $httpStatus);
         }
 
-        if (\is_string($domainName) && '' !== $domainName) {
+        if ('' !== $domainName) {
             $qb->andWhere('e.domainName = :domainName')->setParameter('domainName', $domainName);
         }
 
@@ -415,11 +412,9 @@ class EntryRepository extends ServiceEntityRepository
      * Find distinct language for a given user.
      * Used to build the filter language list.
      *
-     * @param int $userId User id
-     *
-     * @return array
+     * @param int $userId
      */
-    public function findDistinctLanguageByUser($userId)
+    public function findDistinctLanguageByUser($userId): array
     {
         $results = $this->createQueryBuilder('e')
             ->select('e.language')
@@ -584,7 +579,8 @@ class EntryRepository extends ServiceEntityRepository
     public function findByUserIdAndBatchHashedUrls($userId, $hashedUrls)
     {
         $qb = $this->createQueryBuilder('e')->select(['e.id', 'e.hashedUrl', 'e.hashedGivenUrl']);
-        $res = $qb->where('e.user = :user_id')->setParameter('user_id', $userId)
+
+        return $qb->where('e.user = :user_id')->setParameter('user_id', $userId)
                     ->andWhere(
                         $qb->expr()->orX(
                             $qb->expr()->in('e.hashedUrl', $hashedUrls),
@@ -593,18 +589,14 @@ class EntryRepository extends ServiceEntityRepository
                     )
                     ->getQuery()
                     ->getResult();
-
-        return $res;
     }
 
     /**
      * Count all entries for a user.
      *
      * @param int $userId
-     *
-     * @return int
      */
-    public function countAllEntriesByUser($userId)
+    public function countAllEntriesByUser($userId): int
     {
         $qb = $this->createQueryBuilder('e')
             ->select('count(e)')
@@ -678,7 +670,7 @@ class EntryRepository extends ServiceEntityRepository
             ->where('e.isNotParsed = true');
 
         if (null !== $userId) {
-            $qb->where('e.user = :userid')->setParameter(':userid', $userId);
+            $qb->andWhere('e.user = :userid')->setParameter(':userid', $userId);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -719,41 +711,24 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
-     * Returns a random entry, filtering by status.
+     * Returns a random entry among the ones matching the given query builder.
      *
-     * @param int    $userId
-     * @param string $type   Can be unread, archive, starred, etc
+     * @param QueryBuilder $qb A query builder on entries aliased "e", like the ones returned by the getBuilderFor*ByUser methods
      *
      * @throws NoResultException
      *
      * @return Entry
      */
-    public function getRandomEntry($userId, $type = '')
+    public function getRandomEntry(QueryBuilder $qb)
     {
-        $qb = $this->getQueryBuilderByUser($userId)
-            ->select('e.id');
-
-        switch ($type) {
-            case 'unread':
-                $qb->andWhere('e.isArchived = false');
-                break;
-            case 'archive':
-                $qb->andWhere('e.isArchived = true');
-                break;
-            case 'starred':
-                $qb->andWhere('e.isStarred = true');
-                break;
-            case 'untagged':
-                $qb->leftJoin('e.tags', 't');
-                $qb->andWhere('t.id is null');
-                break;
-            case 'annotated':
-                $qb->leftJoin('e.annotations', 'a');
-                $qb->andWhere('a.id is not null');
-                break;
-        }
-
-        $ids = $qb->getQuery()->getArrayResult();
+        // joins (on annotations for example) can return the same entry more than once:
+        // keep each entry once so they all have the same chance to be picked.
+        // The order is useless here, and PostgreSQL does not allow DISTINCT with an order on a column not selected
+        $ids = (clone $qb)
+            ->select('DISTINCT e.id')
+            ->resetDQLPart('orderBy')
+            ->getQuery()
+            ->getArrayResult();
 
         if (empty($ids)) {
             throw new NoResultException();
@@ -783,11 +758,10 @@ class EntryRepository extends ServiceEntityRepository
      *
      * @param int    $userId
      * @param string $sortBy
-     * @param string $direction
      *
      * @return QueryBuilder
      */
-    private function getSortedQueryBuilderByUser($userId, $sortBy = 'createdAt', $direction = 'desc')
+    private function getSortedQueryBuilderByUser($userId, $sortBy = 'createdAt', string $direction = 'desc')
     {
         return $this->sortQueryBuilder($this->getQueryBuilderByUser($userId), $sortBy, $direction);
     }
@@ -796,11 +770,10 @@ class EntryRepository extends ServiceEntityRepository
      * Return the given QueryBuilder with an orderBy() call.
      *
      * @param string $sortBy
-     * @param string $direction
      *
      * @return QueryBuilder
      */
-    private function sortQueryBuilder(QueryBuilder $qb, $sortBy = 'createdAt', $direction = 'desc')
+    private function sortQueryBuilder(QueryBuilder $qb, $sortBy = 'createdAt', string $direction = 'desc')
     {
         return $qb->orderBy(\sprintf('e.%s', $sortBy), $direction);
     }

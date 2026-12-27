@@ -9,7 +9,7 @@ use Symfony\Component\Validator\Exception\UnexpectedValueException;
 use Wallabag\Validator\HttpUrlWithoutCredentials;
 use Wallabag\Validator\HttpUrlWithoutCredentialsValidator;
 
-class HttpUrlWithoutCredentialsValidatorTest extends TestCase
+final class HttpUrlWithoutCredentialsValidatorTest extends TestCase
 {
     public function testRejectsAnUnrelatedConstraint(): void
     {

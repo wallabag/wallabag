@@ -11,7 +11,7 @@ use Wallabag\Entity\User;
 use Wallabag\Repository\EntryRepository;
 use Wallabag\Twig\WallabagExtension;
 
-class WallabagExtensionTest extends TestCase
+final class WallabagExtensionTest extends TestCase
 {
     public static function dataForRemoveDataAttributes(): iterable
     {
@@ -88,7 +88,7 @@ class WallabagExtensionTest extends TestCase
         );
     }
 
-    public function articleReportingUrlProvider(): iterable
+    public static function articleReportingUrlProvider(): iterable
     {
         yield 'default mailto URL' => [
             'mailto:siteconfig@wallabag.org?subject=Wrong%20display%20in%20wallabag',
@@ -106,17 +106,11 @@ class WallabagExtensionTest extends TestCase
 
     private function createExtension(string $articleReportingUrl = 'mailto:support@example.com'): WallabagExtension
     {
-        $entryRepository = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepository = $this->createMock(EntryRepository::class);
 
-        $tokenStorage = $this->getMockBuilder(TokenStorageInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $tokenStorage = $this->createMock(TokenStorageInterface::class);
 
-        $translator = $this->getMockBuilder(TranslatorInterface::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $translator = $this->createMock(TranslatorInterface::class);
 
         return new WallabagExtension($entryRepository, $tokenStorage, 0, $translator, '', $articleReportingUrl);
     }

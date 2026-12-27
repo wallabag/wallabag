@@ -7,16 +7,13 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Wallabag\Repository\SiteCredentialRepository;
 
-class GrabySiteConfigBuilder implements SiteConfigBuilder
+readonly class GrabySiteConfigBuilder implements SiteConfigBuilder
 {
-    /**
-     * GrabySiteConfigBuilder constructor.
-     */
     public function __construct(
-        private readonly ConfigBuilder $grabyConfigBuilder,
-        private readonly TokenStorageInterface $token,
-        private readonly SiteCredentialRepository $credentialRepository,
-        private readonly LoggerInterface $logger,
+        private ConfigBuilder $grabyConfigBuilder,
+        private TokenStorageInterface $token,
+        private SiteCredentialRepository $credentialRepository,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -50,7 +47,9 @@ class GrabySiteConfigBuilder implements SiteConfigBuilder
         $credentials = $this->credentialRepository->findOneByHostsAndUser($hosts, $user->getId());
 
         if (null === $credentials) {
-            $this->logger->debug('Auth: no credentials available for host.', ['host' => $host]);
+            $this->logger->debug('Auth: no credentials available for host.', [
+                'host' => $host,
+            ]);
 
             return false;
         }
@@ -75,7 +74,10 @@ class GrabySiteConfigBuilder implements SiteConfigBuilder
         $parameters['username'] = '**masked**';
         $parameters['password'] = '**masked**';
 
-        $this->logger->debug('Auth: add parameters.', ['host' => $host, 'parameters' => $parameters]);
+        $this->logger->debug('Auth: add parameters.', [
+            'host' => $host,
+            'parameters' => $parameters,
+        ]);
 
         return $config;
     }
@@ -85,10 +87,8 @@ class GrabySiteConfigBuilder implements SiteConfigBuilder
      * into a key/value array.
      *
      * @param array|mixed $extraFieldsStrings
-     *
-     * @return array
      */
-    protected function processExtraFields($extraFieldsStrings)
+    protected function processExtraFields($extraFieldsStrings): array
     {
         if (!\is_array($extraFieldsStrings)) {
             return [];

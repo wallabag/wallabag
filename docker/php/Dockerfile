@@ -98,7 +98,7 @@ RUN mkdir -p \
         /var/www/.cache
 
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["php", "bin/console", "--env=dev", "server:run", "0.0.0.0:8000"]
+CMD ["php", "-d", "variables_order=EGPCS", "-S", "0.0.0.0:8000", "-t", "web", "app/router.php"]
 
 FROM rootless AS default
 

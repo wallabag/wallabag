@@ -10,7 +10,6 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Simpleue\Queue\RedisQueue;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Helper\ContentProxy;
 use Wallabag\Helper\TagsAssigner;
@@ -18,7 +17,7 @@ use Wallabag\Import\ShaarliImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class ShaarliImportTest extends TestCase
+final class ShaarliImportTest extends TestCase
 {
     protected $user;
 
@@ -44,22 +43,15 @@ class ShaarliImportTest extends TestCase
         $shaarliImport = $this->getShaarliImport(false, 2);
         $shaarliImport->setFilepath(__DIR__ . '/../../fixtures/Import/shaarli-bookmarks.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $titles = [];
         $this->contentProxy
@@ -72,7 +64,11 @@ class ShaarliImportTest extends TestCase
         $res = $shaarliImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 2,
+            'queued' => 0,
+        ], $shaarliImport->getSummary());
         $this->assertSame([
             'The Legacy of Firefox OS. In the two years or so since Mozilla… | by Ben Francis | Medium',
             'JO Paris 2024 : Où courir dans la capitale maintenant que les quais sont fermés ?',
@@ -84,16 +80,13 @@ class ShaarliImportTest extends TestCase
         $shaarliImport = $this->getShaarliImport(false, 1);
         $shaarliImport->setFilepath(__DIR__ . '/../../fixtures/Import/shaarli-bookmarks.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(2))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true));
+            ->willReturnOnConsecutiveCalls(false, true);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -103,9 +96,12 @@ class ShaarliImportTest extends TestCase
 
         // check that every entry persisted are archived
         $this->em
-            ->expects($this->any())
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue((bool) $persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $shaarliImport
             ->setMarkAsRead(true)
@@ -113,7 +109,11 @@ class ShaarliImportTest extends TestCase
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 1, 'imported' => 1, 'queued' => 0], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 1,
+            'imported' => 1,
+            'queued' => 0,
+        ], $shaarliImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -121,9 +121,7 @@ class ShaarliImportTest extends TestCase
         $shaarliImport = $this->getShaarliImport();
         $shaarliImport->setFilepath(__DIR__ . '/../../fixtures/Import/shaarli-bookmarks.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -132,17 +130,11 @@ class ShaarliImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(2))
@@ -153,7 +145,11 @@ class ShaarliImportTest extends TestCase
         $res = $shaarliImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $shaarliImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -161,9 +157,7 @@ class ShaarliImportTest extends TestCase
         $shaarliImport = $this->getShaarliImport();
         $shaarliImport->setFilepath(__DIR__ . '/../../fixtures/Import/shaarli-bookmarks.html');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -171,10 +165,6 @@ class ShaarliImportTest extends TestCase
         $this->em
             ->expects($this->never())
             ->method('getRepository');
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $this->contentProxy
             ->expects($this->never())
@@ -191,7 +181,11 @@ class ShaarliImportTest extends TestCase
         $res = $shaarliImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 2], $shaarliImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 2,
+        ], $shaarliImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('shaarli'));
     }
@@ -224,25 +218,17 @@ class ShaarliImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getShaarliImport($unsetUser = false, $dispatched = 0)
+    private function getShaarliImport(bool $unsetUser = false, int $dispatched = 0): ShaarliImport
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

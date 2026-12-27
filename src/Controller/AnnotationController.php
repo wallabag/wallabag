@@ -41,7 +41,10 @@ class AnnotationController extends AbstractFOSRestController
         $annotationRows = $annotationRepository->findByEntryIdAndUserId($entry->getId(), $this->getUser()->getId());
 
         $total = \count($annotationRows);
-        $annotations = ['total' => $total, 'rows' => $annotationRows];
+        $annotations = [
+            'total' => $total,
+            'rows' => $annotationRows,
+        ];
 
         $json = $this->serializer->serialize($annotations, 'json');
 
@@ -140,10 +143,7 @@ class AnnotationController extends AbstractFOSRestController
         }
     }
 
-    /**
-     * @return User|null
-     */
-    protected function getUser()
+    protected function getUser(): ?User
     {
         $user = parent::getUser();
         \assert(null === $user || $user instanceof User);

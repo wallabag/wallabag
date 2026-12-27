@@ -4,12 +4,10 @@ namespace Wallabag\Import;
 
 class ImportChain
 {
-    private $imports;
-
-    public function __construct()
-    {
-        $this->imports = [];
-    }
+    /**
+     * @var array<string, ImportInterface>
+     */
+    private array $imports = [];
 
     /**
      * Add an import to the chain.
@@ -22,11 +20,11 @@ class ImportChain
     }
 
     /**
-     * Get all imports.
+     * Get all enabled imports.
      *
      * @return array<ImportInterface>
      */
-    public function getAll()
+    public function getAll(): array
     {
         return $this->imports;
     }

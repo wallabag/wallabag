@@ -27,7 +27,9 @@ class FeedReader
         return $this->read($url)['url'];
     }
 
-    /** @return array{url: string, entries: iterable<EntryInterface>} */
+    /**
+     * @return array{url: string, entries: iterable<EntryInterface>}
+     */
     public function read(string $url): array
     {
         $response = $this->request($url);
@@ -49,7 +51,10 @@ class FeedReader
         }
         $feed->setOriginalSourceUri($effectiveUrl);
 
-        return ['url' => $url, 'entries' => $feed];
+        return [
+            'url' => $url,
+            'entries' => $feed,
+        ];
     }
 
     private function request(string $url): ResponseInterface
@@ -59,7 +64,9 @@ class FeedReader
         }
 
         return $this->client->request('GET', $url, [
-            'headers' => ['User-Agent' => $this->userAgent],
+            'headers' => [
+                'User-Agent' => $this->userAgent,
+            ],
             'timeout' => 20,
             'max_duration' => 20,
         ]);

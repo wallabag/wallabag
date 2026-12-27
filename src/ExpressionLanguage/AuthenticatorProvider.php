@@ -7,36 +7,34 @@ use Symfony\Component\ExpressionLanguage\ExpressionFunction;
 use Symfony\Component\ExpressionLanguage\ExpressionFunctionProviderInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-class AuthenticatorProvider implements ExpressionFunctionProviderInterface
+readonly class AuthenticatorProvider implements ExpressionFunctionProviderInterface
 {
     public function __construct(
-        private readonly HttpClientInterface $requestHtmlFunctionClient,
+        private HttpClientInterface $requestHtmlFunctionClient,
     ) {
     }
 
     public function getFunctions(): array
     {
-        $result = [
+        return [
             $this->getRequestHtmlFunction(),
             $this->getXpathFunction(),
             $this->getPregMatchFunction(),
         ];
-
-        return $result;
     }
 
-    private function getRequestHtmlFunction()
+    private function getRequestHtmlFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'request_html',
             static function (): void {
                 throw new \Exception('Not supported');
             },
-            fn (array $arguments, $uri) => $this->requestHtmlFunctionClient->request('GET', $uri)->getContent(),
+            fn (array $arguments, $uri): string => $this->requestHtmlFunctionClient->request('GET', $uri)->getContent(),
         );
     }
 
-    private function getPregMatchFunction()
+    private function getPregMatchFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'preg_match',
@@ -55,14 +53,14 @@ class AuthenticatorProvider implements ExpressionFunctionProviderInterface
         );
     }
 
-    private function getXpathFunction()
+    private function getXpathFunction(): ExpressionFunction
     {
         return new ExpressionFunction(
             'xpath',
             static function (): void {
                 throw new \Exception('Not supported');
             },
-            static function (array $arguments, $xpathQuery, $html) {
+            static function (array $arguments, $xpathQuery, $html): string {
                 try {
                     $crawler = new Crawler((string) $html);
 

@@ -190,8 +190,7 @@ nav {
   }
 
   li > a,
-  li > button,
-  li > form > button {
+  li > button {
     display: flex;
     color: variables.$blue-accent-color;
     padding: 14px 10px;
@@ -201,8 +200,7 @@ nav {
     white-space: initial;
   }
 
-  li > button,
-  li > form > button {
+  li > button {
     font-size: 16px;
     line-height: 22px;
 

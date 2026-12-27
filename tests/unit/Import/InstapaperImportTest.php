@@ -19,7 +19,7 @@ use Wallabag\Import\InstapaperImport;
 use Wallabag\Redis\Producer;
 use Wallabag\Repository\EntryRepository;
 
-class InstapaperImportTest extends TestCase
+final class InstapaperImportTest extends TestCase
 {
     protected $user;
 
@@ -47,22 +47,15 @@ class InstapaperImportTest extends TestCase
         $instapaperImport = $this->getInstapaperImport(false, 4);
         $instapaperImport->setFilepath(__DIR__ . '/../../fixtures/Import/instapaper-export.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(4))
             ->method('findByUrlAndUserId')
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $this->contentProxy
             ->expects($this->exactly(4))
@@ -78,7 +71,11 @@ class InstapaperImportTest extends TestCase
         $res = $instapaperImport->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 4, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 4,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportNewFormat(): void
@@ -86,16 +83,13 @@ class InstapaperImportTest extends TestCase
         $instapaperImport = $this->getInstapaperImport(false, 4);
         $instapaperImport->setFilepath(__DIR__ . '/../../fixtures/Import/instapaper-export-new.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(4))
             ->method('findByUrlAndUserId')
             ->willReturn(false);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -108,7 +102,7 @@ class InstapaperImportTest extends TestCase
         $this->tagsAssigner
             ->expects($this->exactly(3))
             ->method('assignTagsToEntry')
-            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags) {
+            ->willReturnCallback(static function ($entry, $tags) use (&$assignedTags): array {
                 $assignedTags[] = $tags;
 
                 return [];
@@ -129,7 +123,11 @@ class InstapaperImportTest extends TestCase
         $this->assertTrue($res);
         $this->assertSame([['test_tag', 'politics', 'twitter', 'news'], ['social'], ['react', 'javascript']], $assignedTags);
         $this->assertSame([1700000003, 1700000002, 1700000001, null], $createdAt);
-        $this->assertSame(['skipped' => 0, 'imported' => 4, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 4,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportAndMarkAllAsRead(): void
@@ -137,16 +135,13 @@ class InstapaperImportTest extends TestCase
         $instapaperImport = $this->getInstapaperImport(false, 1);
         $instapaperImport->setFilepath(__DIR__ . '/../../fixtures/Import/instapaper-export.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->exactly(4))
             ->method('findByUrlAndUserId')
-            ->will($this->onConsecutiveCalls(false, true, true, true));
+            ->willReturnOnConsecutiveCalls(false, true, true, true);
 
         $this->em
-            ->expects($this->any())
             ->method('getRepository')
             ->willReturn($entryRepo);
 
@@ -158,13 +153,21 @@ class InstapaperImportTest extends TestCase
         $this->em
             ->expects($this->once())
             ->method('persist')
-            ->with($this->callback(static fn ($persistedEntry) => (bool) $persistedEntry->isArchived()));
+            ->with($this->callback(static function ($persistedEntry): bool {
+                self::assertTrue((bool) $persistedEntry->isArchived());
+
+                return true;
+            }));
 
         $res = $instapaperImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
 
-        $this->assertSame(['skipped' => 3, 'imported' => 1, 'queued' => 0], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 3,
+            'imported' => 1,
+            'queued' => 0,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportWithRabbit(): void
@@ -172,9 +175,7 @@ class InstapaperImportTest extends TestCase
         $instapaperImport = $this->getInstapaperImport();
         $instapaperImport->setFilepath(__DIR__ . '/../../fixtures/Import/instapaper-export.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -183,17 +184,11 @@ class InstapaperImportTest extends TestCase
             ->expects($this->never())
             ->method('getRepository');
 
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
-
         $this->contentProxy
             ->expects($this->never())
             ->method('updateEntry');
 
-        $producer = $this->getMockBuilder(\OldSound\RabbitMqBundle\RabbitMq\Producer::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\Producer::class);
 
         $producer
             ->expects($this->exactly(4))
@@ -204,7 +199,11 @@ class InstapaperImportTest extends TestCase
         $res = $instapaperImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 4], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 4,
+        ], $instapaperImport->getSummary());
     }
 
     public function testImportWithRedis(): void
@@ -212,9 +211,7 @@ class InstapaperImportTest extends TestCase
         $instapaperImport = $this->getInstapaperImport();
         $instapaperImport->setFilepath(__DIR__ . '/../../fixtures/Import/instapaper-export.csv');
 
-        $entryRepo = $this->getMockBuilder(EntryRepository::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $entryRepo = $this->createMock(EntryRepository::class);
 
         $entryRepo->expects($this->never())
             ->method('findByUrlAndUserId');
@@ -222,10 +219,6 @@ class InstapaperImportTest extends TestCase
         $this->em
             ->expects($this->never())
             ->method('getRepository');
-
-        $entry = $this->getMockBuilder(Entry::class)
-            ->disableOriginalConstructor()
-            ->getMock();
 
         $this->contentProxy
             ->expects($this->never())
@@ -242,7 +235,11 @@ class InstapaperImportTest extends TestCase
         $res = $instapaperImport->setMarkAsRead(true)->import();
 
         $this->assertTrue($res);
-        $this->assertSame(['skipped' => 0, 'imported' => 0, 'queued' => 4], $instapaperImport->getSummary());
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 0,
+            'queued' => 4,
+        ], $instapaperImport->getSummary());
 
         $this->assertNotEmpty($redisMock->lpop('instapaper'));
     }
@@ -275,39 +272,27 @@ class InstapaperImportTest extends TestCase
         $this->assertSame('ERROR', $records[0]['level_name']);
     }
 
-    private function getInstapaperImport($unsetUser = false, $dispatched = 0)
+    private function getInstapaperImport(bool $unsetUser = false, int $dispatched = 0): InstapaperImport
     {
         $this->user = new User();
 
-        $this->em = $this->getMockBuilder(EntityManager::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->em = $this->createMock(EntityManager::class);
 
-        $this->uow = $this->getMockBuilder(UnitOfWork::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->uow = $this->createMock(UnitOfWork::class);
 
         $this->em
-            ->expects($this->any())
             ->method('getUnitOfWork')
             ->willReturn($this->uow);
 
         $this->uow
-            ->expects($this->any())
             ->method('getScheduledEntityInsertions')
             ->willReturn([]);
 
-        $this->contentProxy = $this->getMockBuilder(ContentProxy::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->contentProxy = $this->createMock(ContentProxy::class);
 
-        $this->tagsAssigner = $this->getMockBuilder(TagsAssigner::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $this->tagsAssigner = $this->createMock(TagsAssigner::class);
 
-        $dispatcher = $this->getMockBuilder(EventDispatcher::class)
-            ->disableOriginalConstructor()
-            ->getMock();
+        $dispatcher = $this->createMock(EventDispatcher::class);
 
         $dispatcher
             ->expects($this->exactly($dispatched))

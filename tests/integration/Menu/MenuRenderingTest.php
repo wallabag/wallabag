@@ -15,14 +15,23 @@ class MenuRenderingTest extends WallabagKernelTestCase
         $container = static::getContainer();
         $menu = $container->get('knp_menu.factory')->createItem('fab');
         $renderer = $container->get('knp_menu.renderer.twig');
-        $options = ['template' => 'Menu/fab.html.twig'];
+        $options = [
+            'template' => 'Menu/fab.html.twig',
+        ];
 
         $this->assertSame('', trim($renderer->render($menu, $options)));
 
-        $menu->addChild('divider', ['extras' => ['kind' => 'separator']]);
+        $menu->addChild('divider', [
+            'extras' => [
+                'kind' => 'separator',
+            ],
+        ]);
         $this->assertSame('', trim($renderer->render($menu, $options)));
 
-        $menu->addChild('extension_action', ['uri' => '/extension', 'label' => 'Extension action']);
+        $menu->addChild('extension_action', [
+            'uri' => '/extension',
+            'label' => 'Extension action',
+        ]);
         $this->assertStringContainsString('href="/extension"', $renderer->render($menu, $options));
     }
 
@@ -36,8 +45,13 @@ class MenuRenderingTest extends WallabagKernelTestCase
         $menu->addChild('delete', [
             'label' => '<script>alert("label")</script>',
             'uri' => '/delete/1',
-            'linkAttributes' => ['title' => '<img src=x>'],
-            'extras' => ['kind' => 'form', 'csrf_token_id' => 'delete-entry'],
+            'linkAttributes' => [
+                'title' => '<img src=x>',
+            ],
+            'extras' => [
+                'kind' => 'form',
+                'csrf_token_id' => 'delete-entry',
+            ],
         ]);
 
         $html = $container->get('knp_menu.renderer.twig')->render($menu);

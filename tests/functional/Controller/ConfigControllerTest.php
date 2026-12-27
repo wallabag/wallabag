@@ -5,7 +5,6 @@ namespace Wallabag\Tests\Functional\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Wallabag\Entity\Annotation;
 use Wallabag\Entity\Config as ConfigEntity;
@@ -118,7 +117,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
     }
 
-    public function dataForUpdateFailed()
+    public static function dataForUpdateFailed(): array
     {
         return [
             [
@@ -160,7 +159,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString($expectedMessage, $alert[0]);
     }
 
-    public function dataForChangePasswordFailed()
+    public static function dataForChangePasswordFailed(): array
     {
         return [
             [
@@ -246,7 +245,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.config.notice.password_updated', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public function dataForUserFailed()
+    public static function dataForUserFailed(): array
     {
         return [
             [
@@ -436,7 +435,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.config.notice.feed_updated', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public function dataForFeedFailed()
+    public static function dataForFeedFailed(): array
     {
         return [
             [
@@ -533,7 +532,7 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.config.notice.tagging_rules_deleted', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public function dataForTaggingRuleFailed()
+    public static function dataForTaggingRuleFailed(): array
     {
         return [
             [
@@ -639,6 +638,46 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('404: Not Found', $body[0]);
     }
 
+    public function testEditingDeletedTaggingRule(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+
+        $crawler = $client->request('GET', '/config');
+        $client->submit($crawler->filter('button[id=tagging_rule_save]')->form(), [
+            'tagging_rule[rule]' => 'readingTime <= 3',
+            'tagging_rule[tags]' => 'short reading',
+        ]);
+        $crawler = $client->followRedirect();
+
+        $client->click($crawler->filter('#set5 a[href^="/tagging-rule/edit/"]')->last()->link());
+        $editUrl = $client->getResponse()->headers->get('location');
+        $crawler = $client->followRedirect();
+        $staleForm = $crawler->filter('button[id=tagging_rule_save]')->form();
+
+        $ruleId = (int) substr($editUrl, strpos($editUrl, 'tagging-rule=') + \strlen('tagging-rule='));
+        $rule = $em->getRepository(TaggingRule::class)->find($ruleId);
+        \assert($rule instanceof TaggingRule);
+        $em->remove($rule);
+        $em->flush();
+
+        $rulesCount = \count($em->getRepository(TaggingRule::class)->findAll());
+
+        $client->request('GET', $editUrl);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set5', $client->getResponse()->headers->get('location'));
+
+        $client->submit($staleForm, [
+            'tagging_rule[rule]' => 'readingTime <= 30',
+            'tagging_rule[tags]' => 'short reading',
+        ]);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set5', $client->getResponse()->headers->get('location'));
+
+        $this->assertCount($rulesCount, $em->getRepository(TaggingRule::class)->findAll());
+    }
+
     public function testIgnoreOriginRuleCreation(): void
     {
         $this->logInAs('admin');
@@ -695,7 +734,45 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertStringContainsString('flashes.config.notice.ignore_origin_rules_deleted', $crawler->filter('body')->extract(['_text'])[0]);
     }
 
-    public function dataForIgnoreOriginRuleCreationFail()
+    public function testEditingDeletedIgnoreOriginRule(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+
+        $crawler = $client->request('GET', '/config');
+        $client->submit($crawler->filter('button[id=ignore_origin_user_rule_save]')->form(), [
+            'ignore_origin_user_rule[rule]' => 'host = "example.com"',
+        ]);
+        $crawler = $client->followRedirect();
+
+        $client->click($crawler->filter('#set6 a[href^="/ignore-origin-user-rule/edit/"]')->last()->link());
+        $editUrl = $client->getResponse()->headers->get('location');
+        $crawler = $client->followRedirect();
+        $staleForm = $crawler->filter('button[id=ignore_origin_user_rule_save]')->form();
+
+        $ruleId = (int) substr($editUrl, strpos($editUrl, 'ignore-origin-user-rule=') + \strlen('ignore-origin-user-rule='));
+        $rule = $em->getRepository(IgnoreOriginUserRule::class)->find($ruleId);
+        \assert($rule instanceof IgnoreOriginUserRule);
+        $em->remove($rule);
+        $em->flush();
+
+        $rulesCount = \count($em->getRepository(IgnoreOriginUserRule::class)->findAll());
+
+        $client->request('GET', $editUrl);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set6', $client->getResponse()->headers->get('location'));
+
+        $client->submit($staleForm, [
+            'ignore_origin_user_rule[rule]' => 'host = "example.org"',
+        ]);
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('/config#set6', $client->getResponse()->headers->get('location'));
+
+        $this->assertCount($rulesCount, $em->getRepository(IgnoreOriginUserRule::class)->findAll());
+    }
+
+    public static function dataForIgnoreOriginRuleCreationFail(): array
     {
         return [
             [
@@ -948,7 +1025,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.annotations_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.annotations_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $annotationsReset = $em
             ->getRepository(Annotation::class)
@@ -965,11 +1042,13 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.tagging_rules_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.tagging_rules_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $taggingRuleReset = $em
             ->getRepository(TaggingRule::class)
-            ->count(['config' => $user->getConfig()]);
+            ->count([
+                'config' => $user->getConfig(),
+            ]);
 
         $this->assertSame(0, $taggingRuleReset, 'Tagging rules were reset');
 
@@ -982,7 +1061,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.tags_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.tags_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $tagReset = $em
             ->getRepository(Tag::class)
@@ -999,7 +1078,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $entryReset = $em
             ->getRepository(Entry::class)
@@ -1066,7 +1145,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.archived_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.archived_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $entryReset = $em
             ->getRepository(Entry::class)
@@ -1126,7 +1205,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.entries_reset', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $entryReset = $em
             ->getRepository(Entry::class)
@@ -1188,7 +1267,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->followRedirect();
 
         $this->assertSame('de', $client->getRequest()->getLocale());
-        $this->assertSame('de', $client->getContainer()->get(SessionInterface::class)->get('_locale'));
+        $this->assertSame('de', $client->getRequest()->getSession()->get('_locale'));
     }
 
     public function testChangeLocaleToBadLocale(): void
@@ -1204,7 +1283,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->followRedirect();
 
         $this->assertNotSame('yuyuyuyu', $client->getRequest()->getLocale());
-        $this->assertNotSame('yuyuyuyu', $client->getContainer()->get(SessionInterface::class)->get('_locale'));
+        $this->assertNotSame('yuyuyuyu', $client->getRequest()->getSession()->get('_locale'));
     }
 
     public function testUserEnable2faEmail(): void
@@ -1218,7 +1297,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         // restore user
         $em = $this->getEntityManager();
@@ -1254,7 +1333,7 @@ class ConfigControllerTest extends WallabagTestCase
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         // restore user
         $em = $this->getEntityManager();
@@ -1273,7 +1352,7 @@ class ConfigControllerTest extends WallabagTestCase
             ->willReturn('DUMMYSECRET');
         $googleAuthenticatorMock
             ->method('checkCode')
-            ->willReturnCallback(static function ($user, $code) {
+            ->willReturnCallback(static function ($user, $code): bool {
                 return '123456' === $code;
             });
 
@@ -1308,7 +1387,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
 
         $this->assertSame(307, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.otp_code_invalid', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_code_invalid', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         // Follow the redirect to the OTP check form again
         $crawler = $client->followRedirect();
@@ -1321,7 +1400,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_enabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $em = $this->getEntityManager();
         $user = $em
@@ -1361,7 +1440,7 @@ class ConfigControllerTest extends WallabagTestCase
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getContainer()->get(SessionInterface::class)->getFlashBag()->get('notice')[0]);
+        $this->assertStringContainsString('flashes.config.notice.otp_disabled', $client->getRequest()->getSession()->getFlashBag()->get('notice')[0]);
 
         $em = $this->getEntityManager();
         $user = $em
@@ -1379,7 +1458,7 @@ class ConfigControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/tagging-rule/export');
+        $client->request('GET', '/tagging-rule/export');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -1430,7 +1509,9 @@ class ConfigControllerTest extends WallabagTestCase
         $client->submit($form, $data);
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
-        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy(['username' => 'admin']);
+        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy([
+            'username' => 'admin',
+        ]);
         \assert($user instanceof User);
         $taggingRules = $user->getConfig()->getTaggingRules()->toArray();
         $this->assertCount(5, $taggingRules);
@@ -1440,14 +1521,34 @@ class ConfigControllerTest extends WallabagTestCase
     public static function dataForInvalidTaggingRulesImport(): array
     {
         return [
-            'variable not allowed' => [[['rule' => 'foo = "bar"', 'tags' => ['tag']]]],
-            'carriage return in the rule' => [[['rule' => "title = \"a\r}\"", 'tags' => ['tag']]]],
-            'php closing tag in the rule' => [[['rule' => 'title = "?>"', 'tags' => ['tag']]]],
-            'missing rule' => [[['tags' => ['tag']]]],
-            'tag is not a string' => [[['rule' => 'title = "a"', 'tags' => [['tag']]]]],
+            'variable not allowed' => [[[
+                'rule' => 'foo = "bar"',
+                'tags' => ['tag'],
+            ]]],
+            'carriage return in the rule' => [[[
+                'rule' => "title = \"a\r}\"",
+                'tags' => ['tag'],
+            ]]],
+            'php closing tag in the rule' => [[[
+                'rule' => 'title = "?>"',
+                'tags' => ['tag'],
+            ]]],
+            'missing rule' => [[[
+                'tags' => ['tag'],
+            ]]],
+            'tag is not a string' => [[[
+                'rule' => 'title = "a"',
+                'tags' => [['tag']],
+            ]]],
             'one invalid rule among valid ones' => [[
-                ['rule' => 'title matches "football"', 'tags' => ['tag']],
-                ['rule' => 'foo = "bar"', 'tags' => ['tag']],
+                [
+                    'rule' => 'title matches "football"',
+                    'tags' => ['tag'],
+                ],
+                [
+                    'rule' => 'foo = "bar"',
+                    'tags' => ['tag'],
+                ],
             ]],
         ];
     }
@@ -1460,7 +1561,9 @@ class ConfigControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
 
-        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy(['username' => 'admin']);
+        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy([
+            'username' => 'admin',
+        ]);
         \assert($user instanceof User);
         $before = \count($user->getConfig()->getTaggingRules());
 
@@ -1479,7 +1582,9 @@ class ConfigControllerTest extends WallabagTestCase
         $crawler = $client->followRedirect();
         $this->assertStringContainsString('flashes.config.notice.tagging_rules_not_imported', $crawler->filter('body')->text());
 
-        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy(['username' => 'admin']);
+        $user = static::getContainer()->get('fos_user.user_manager')->findUserBy([
+            'username' => 'admin',
+        ]);
         \assert($user instanceof User);
         static::getContainer()->get(EntityManagerInterface::class)->refresh($user->getConfig());
         $this->assertCount($before, $user->getConfig()->getTaggingRules());
@@ -1576,7 +1681,9 @@ class ConfigControllerTest extends WallabagTestCase
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
         $this->assertSame(HomepageTarget::Starred, $user->getConfig()->getDefaultHomepage());
 
         // Reset

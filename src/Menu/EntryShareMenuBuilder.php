@@ -8,16 +8,21 @@ use Knp\Menu\FactoryInterface;
 use Knp\Menu\ItemInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Wallabag\Entity\Entry;
+use Wallabag\Helper\EntriesList;
 
-class EntryShareMenuBuilder
+readonly class EntryShareMenuBuilder
 {
     public function __construct(
-        private readonly FactoryInterface $factory,
-        private readonly AuthorizationCheckerInterface $authorization,
-        private readonly Config $settings,
+        private FactoryInterface $factory,
+        private AuthorizationCheckerInterface $authorization,
+        private Config $settings,
+        private EntriesList $entriesList,
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[AsMenuBuilder(name: 'wallabag_entry_share')]
     public function createMenu(array $options): ItemInterface
     {
@@ -33,20 +38,38 @@ class EntryShareMenuBuilder
             if ($this->authorization->isGranted('SHARE', $entry)) {
                 $menu->addChild('public_link', [
                     'route' => 'share',
-                    'routeParameters' => ['id' => $entry->getId()],
+                    'routeParameters' => [
+                        'id' => $entry->getId(),
+                    ],
                     'label' => 'entry.view.left_menu.public_link',
-                    'linkAttributes' => ['class' => 'btn-link tool icon-eye', 'formtarget' => '_blank', 'title' => 'entry.view.left_menu.public_link'],
-                    'extras' => ['kind' => 'form', 'csrf_token_id' => 'share-entry'],
+                    'linkAttributes' => [
+                        'class' => 'btn-link tool icon-eye',
+                        'formtarget' => '_blank',
+                        'title' => 'entry.view.left_menu.public_link',
+                    ],
+                    'extras' => [
+                        'kind' => 'form',
+                        'csrf_token_id' => 'share-entry',
+                    ],
                 ]);
             }
 
             if ($this->authorization->isGranted('UNSHARE', $entry) && $entry->getUid()) {
                 $menu->addChild('delete_public_link', [
                     'route' => 'delete_share',
-                    'routeParameters' => ['id' => $entry->getId()],
+                    'routeParameters' => [
+                        'id' => $entry->getId(),
+                        EntriesList::QUERY_PARAMETER => $this->entriesList->getFromQuery(),
+                    ],
                     'label' => 'entry.view.left_menu.delete_public_link',
-                    'linkAttributes' => ['class' => 'btn-link tool icon-no-eye', 'title' => 'entry.view.left_menu.delete_public_link'],
-                    'extras' => ['kind' => 'form', 'csrf_token_id' => 'delete-share'],
+                    'linkAttributes' => [
+                        'class' => 'btn-link tool icon-no-eye',
+                        'title' => 'entry.view.left_menu.delete_public_link',
+                    ],
+                    'extras' => [
+                        'kind' => 'form',
+                        'csrf_token_id' => 'delete-share',
+                    ],
                 ]);
             }
         }
@@ -135,7 +158,9 @@ class EntryShareMenuBuilder
                     'class' => 'tool icon',
                     'title' => 'entry.view.left_menu.share_email_label',
                 ],
-                'extras' => ['icon' => 'mail'],
+                'extras' => [
+                    'icon' => 'mail',
+                ],
             ]);
         }
 

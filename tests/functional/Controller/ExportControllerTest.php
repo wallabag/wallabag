@@ -11,9 +11,9 @@ use Wallabag\Tests\Functional\WallabagTestCase;
 
 class ExportControllerTest extends WallabagTestCase
 {
-    private $adminEntry;
+    private ?Entry $adminEntry = null;
 
-    private $bobEntry;
+    private ?Entry $bobEntry = null;
 
     public function testLogin(): void
     {
@@ -93,7 +93,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/archive.epub');
+        $client->request('GET', '/export/archive.epub');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -205,7 +205,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/all.pdf');
+        $client->request('GET', '/export/all.pdf');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -216,7 +216,7 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertSame('binary', $headers->get('content-transfer-encoding'));
 
         ob_start();
-        $crawler = $client->request('GET', '/export/tag_entries.pdf?tag=t:foo-bar');
+        $client->request('GET', '/export/tag_entries.pdf?tag=t:foo-bar');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -233,7 +233,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/all.txt');
+        $client->request('GET', '/export/all.txt');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -267,7 +267,7 @@ class ExportControllerTest extends WallabagTestCase
             ->getArrayResult();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/archive.csv');
+        $client->request('GET', '/export/archive.csv');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -306,7 +306,7 @@ class ExportControllerTest extends WallabagTestCase
             ->findByUrlAndUserId('http://0.0.0.0/entry1', $this->getLoggedInUserId());
 
         ob_start();
-        $crawler = $client->request('GET', '/export/' . $contentInDB->getId() . '.json');
+        $client->request('GET', '/export/' . $contentInDB->getId() . '.json');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -335,7 +335,10 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertSame((int) $contentInDB->isStarred(), $content[0]['is_starred']);
         $this->assertSame($contentInDB->getTitle(), $content[0]['title']);
         $this->assertSame($contentInDB->getUrl(), $content[0]['url']);
-        $this->assertSame([['text' => 'This is my annotation /o/', 'quote' => 'content']], $content[0]['annotations']);
+        $this->assertSame([[
+            'text' => 'This is my annotation /o/',
+            'quote' => 'content',
+        ]], $content[0]['annotations']);
         $this->assertSame($contentInDB->getMimetype(), $content[0]['mimetype']);
         $this->assertSame($contentInDB->getLanguage(), $content[0]['language']);
         $this->assertSame($contentInDB->getReadingtime(), $content[0]['reading_time']);
@@ -352,7 +355,7 @@ class ExportControllerTest extends WallabagTestCase
         $client = $this->getTestClient();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/search.json?search_entry[term]=entry+search&currentRoute=homepage');
+        $client->request('GET', '/export/search.json?search_entry[term]=entry+search&currentRoute=homepage');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -385,7 +388,7 @@ class ExportControllerTest extends WallabagTestCase
             ->getArrayResult();
 
         ob_start();
-        $crawler = $client->request('GET', '/export/unread.xml');
+        $client->request('GET', '/export/unread.xml');
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -398,13 +401,13 @@ class ExportControllerTest extends WallabagTestCase
         $content = new \SimpleXMLElement($client->getResponse()->getContent());
         $this->assertGreaterThan(0, $content->count());
         $this->assertCount(\count($contentInDB), $content);
-        $this->assertNotEmpty('id', (string) $content->entry[0]->id);
-        $this->assertNotEmpty('title', (string) $content->entry[0]->title);
-        $this->assertNotEmpty('url', (string) $content->entry[0]->url);
-        $this->assertNotEmpty('content', (string) $content->entry[0]->content);
-        $this->assertNotEmpty('domain_name', (string) $content->entry[0]->domain_name);
-        $this->assertNotEmpty('created_at', (string) $content->entry[0]->created_at);
-        $this->assertNotEmpty('updated_at', (string) $content->entry[0]->updated_at);
+        $this->assertNotEmpty((string) $content->entry[0]->id, 'id');
+        $this->assertNotEmpty((string) $content->entry[0]->title, 'title');
+        $this->assertNotEmpty((string) $content->entry[0]->url, 'url');
+        $this->assertNotEmpty((string) $content->entry[0]->content, 'content');
+        $this->assertNotEmpty((string) $content->entry[0]->domain_name, 'domain_name');
+        $this->assertNotEmpty((string) $content->entry[0]->created_at, 'created_at');
+        $this->assertNotEmpty((string) $content->entry[0]->updated_at, 'updated_at');
     }
 
     public function testMdExport(): void
@@ -423,6 +426,47 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertStringContainsString('=================', $content);
     }
 
+    public function testMdExportSeparatesEntries(): void
+    {
+        $this->logInAs('empty');
+        $this->createEntry('First', '<p>The end of the first entry</p>', '2026-01-02');
+        $this->createEntry('Why 1 < 2 & more', '<p>Second entry</p>', '2026-01-01');
+        $this->createEntry('R&amp;D', '<p>Third entry</p>', '2025-12-31');
+        $this->createEntry('L&apos;article', '<p>Fourth entry</p>', '2025-12-30');
+        $this->createEntry("It's", '<p>Fifth entry</p>', '2025-12-29');
+
+        $client = $this->getTestClient();
+        $client->request('GET', '/export/all.md');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame(<<<'MARKDOWN'
+            First
+            =====
+
+            The end of the first entry
+
+            Why 1 &lt; 2 &amp; more
+            =======================
+
+            Second entry
+
+            R&amp;D
+            =======
+
+            Third entry
+
+            L'article
+            =========
+
+            Fourth entry
+
+            It's
+            ====
+
+            Fifth entry
+            MARKDOWN, $client->getResponse()->getContent());
+    }
+
     public function testJsonExportFromSameDomain(): void
     {
         $this->logInAs('admin');
@@ -435,7 +479,7 @@ class ExportControllerTest extends WallabagTestCase
         \assert($entry instanceof Entry);
 
         ob_start();
-        $crawler = $client->request('GET', '/export/same_domain.json?entry=' . $entry->getId());
+        $client->request('GET', '/export/same_domain.json?entry=' . $entry->getId());
         ob_end_clean();
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -454,7 +498,9 @@ class ExportControllerTest extends WallabagTestCase
         $this->logInAs('admin');
         $client = $this->getTestClient();
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
 
         $reference = new Entry($user);
         $reference->setUrl('http://same-domain-export.test/reference');
@@ -513,21 +559,36 @@ class ExportControllerTest extends WallabagTestCase
 
     /**
      * @dataProvider searchExportContexts
+     * @param string[] $expectedKeys
      */
     public function testJsonExportLinkFromSearchPreservesContext(string $currentRoute, array $expectedKeys): void
     {
         $this->logInAs('admin');
         $client = $this->getTestClient();
         $em = $this->getEntityManager();
-        $user = $em->getRepository(User::class)->findOneBy(['username' => 'admin']);
+        $user = $em->getRepository(User::class)->findOneBy([
+            'username' => 'admin',
+        ]);
 
         $entries = [];
 
         foreach ([
-            'starred-unread' => ['starred' => true, 'archived' => false],
-            'starred-archive' => ['starred' => true, 'archived' => true],
-            'unstarred-unread' => ['starred' => false, 'archived' => false],
-            'unstarred-archive' => ['starred' => false, 'archived' => true],
+            'starred-unread' => [
+                'starred' => true,
+                'archived' => false,
+            ],
+            'starred-archive' => [
+                'starred' => true,
+                'archived' => true,
+            ],
+            'unstarred-unread' => [
+                'starred' => false,
+                'archived' => false,
+            ],
+            'unstarred-archive' => [
+                'starred' => false,
+                'archived' => true,
+            ],
         ] as $key => $state) {
             $entry = new Entry($user);
             $entry->setUrl('http://search-export.test/' . $key);
@@ -569,11 +630,128 @@ class ExportControllerTest extends WallabagTestCase
         $cleanupEm->flush();
     }
 
+    public function testJsonExportLinkFromFilteredListKeepsFilters(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        // the unread status is checked by default when filtering from the unread list
+        $crawler = $client->request('GET', '/unread/list');
+        $form = $crawler->filter('button[id=submit-filter]')->form();
+        $crawler = $client->submit($form, [
+            'entry_filter[language]' => 'de',
+        ]);
+
+        // entry6 is in German too, but it is archived
+        $this->assertCount(1, $crawler->filter('[data-test="entry"]'));
+
+        $exportLink = $crawler->filter('#export a[href*="/export/all.json"]');
+        $this->assertCount(1, $exportLink);
+
+        $query = [];
+        parse_str((string) parse_url($exportLink->attr('href'), \PHP_URL_QUERY), $query);
+        $this->assertSame('de', $query['entry_filter']['language']);
+        $this->assertSame('1', $query['entry_filter']['isUnread']);
+
+        ob_start();
+        $client->click($exportLink->link());
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('attachment; filename="Filtered articles.json"', $client->getResponse()->headers->get('content-disposition'));
+
+        $entry = $this->getEntityManager()
+            ->getRepository(Entry::class)
+            ->findByUrlAndUserId('http://0.0.0.0/entry7', $this->getLoggedInUserId());
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertSame([$entry->getId()], array_column($content, 'id'));
+    }
+
+    /**
+     * @dataProvider tagListFilters
+     */
+    public function testJsonExportLinkFromTagListIgnoresFilters(array $parameters): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        // tag lists have no filter form
+        $crawler = $client->request('GET', '/tag/list/t:foo', $parameters);
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $exportLink = $crawler->filter('#export a[href*="/export/tag_entries.json"]');
+        $this->assertCount(1, $exportLink);
+
+        $query = [];
+        parse_str((string) parse_url($exportLink->attr('href'), \PHP_URL_QUERY), $query);
+        $this->assertSame(['tag' => 't:foo'], $query);
+    }
+
+    public function testJsonExportOfCategoryWithFilters(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        ob_start();
+        $client->request('GET', '/export/unread.json', [
+            'entry_filter' => ['language' => 'fr'],
+        ]);
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('attachment; filename="Unread articles.json"', $client->getResponse()->headers->get('content-disposition'));
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertEqualsCanonicalizing(
+            ['http://0.0.0.0/entry2', 'http://0.0.0.0/entry5'],
+            array_column($content, 'url'),
+        );
+    }
+
+    /**
+     * @dataProvider annotatedFilterExportContexts
+     */
+    public function testJsonExportOfCategoryFilteredOnAnnotatedStatus(string $category, array $parameters, string $filename): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        ob_start();
+        $client->request('GET', '/export/' . $category . '.json', $parameters + [
+            'entry_filter' => ['isAnnotated' => '1'],
+        ]);
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertSame('attachment; filename="' . $filename . '"', $client->getResponse()->headers->get('content-disposition'));
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertEqualsCanonicalizing(
+            ['http://0.0.0.0/entry1', 'http://0.0.0.0/entry2'],
+            array_column($content, 'url'),
+        );
+    }
+
     public static function searchExportContexts(): iterable
     {
         yield 'starred filter' => ['starred', ['starred-unread', 'starred-archive']];
         yield 'unread filter' => ['unread', ['starred-unread', 'unstarred-unread']];
         yield 'archive filter' => ['archive', ['starred-archive', 'unstarred-archive']];
+    }
+
+    public static function tagListFilters(): iterable
+    {
+        yield 'filters' => [['entry_filter' => ['language' => 'de']]];
+        yield 'malformed filters' => [['entry_filter' => 'de']];
+    }
+
+    public static function annotatedFilterExportContexts(): iterable
+    {
+        // the category already joins the annotations
+        yield 'annotated entries' => ['annotated', [], 'With annotations articles.json'];
+        // the search already looks into the annotations with a subquery
+        yield 'search' => ['search', ['search_entry' => ['term' => 'content']], 'Search content articles.json'];
     }
 
     private function setUpForJsonExportFromSearch(): void
@@ -660,5 +838,18 @@ class ExportControllerTest extends WallabagTestCase
     private function getOnePixelPng(): string
     {
         return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', true);
+    }
+
+    private function createEntry(string $title, string $content, string $createdAt): void
+    {
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setUrl('https://example.org/' . md5($title));
+        $entry->setTitle($title);
+        $entry->setContent($content);
+        $entry->setCreatedAt(new \DateTime($createdAt));
+
+        $em = $this->getEntityManager();
+        $em->persist($entry);
+        $em->flush();
     }
 }

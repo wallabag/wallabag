@@ -4,6 +4,7 @@ namespace Wallabag\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,12 +14,9 @@ use Wallabag\Entity\User;
 use Wallabag\Helper\RuleBasedTagger;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:tag:all', description: 'Tag all entries using the tagging rules.')]
 class TagAllCommand extends Command
 {
-    protected static $defaultName = 'wallabag:tag:all';
-
-    protected static $defaultDescription = 'Tag all entries using the tagging rules.';
-
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly RuleBasedTagger $ruleBasedTagger,

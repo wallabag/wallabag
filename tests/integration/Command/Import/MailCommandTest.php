@@ -37,7 +37,9 @@ class MailCommandTest extends WallabagKernelTestCase
 
     public function testCheckFailsWhenDisabled(): void
     {
-        $this->assertSame(1, $this->runCommand($this->createMock(Mailbox::class), '', ['--check' => true])->getStatusCode());
+        $this->assertSame(1, $this->runCommand($this->createMock(Mailbox::class), '', [
+            '--check' => true,
+        ])->getStatusCode());
     }
 
     public function testCheckListsFolders(): void
@@ -47,7 +49,9 @@ class MailCommandTest extends WallabagKernelTestCase
         $mailbox->expects($this->once())->method('check')->willReturn(['INBOX', Mailbox::REJECTED_FOLDER]);
         $mailbox->expects($this->never())->method('getUids');
 
-        $tester = $this->runCommand($mailbox, 'wallabag@example.org', ['--check' => true]);
+        $tester = $this->runCommand($mailbox, 'wallabag@example.org', [
+            '--check' => true,
+        ]);
 
         $this->assertSame(0, $tester->getStatusCode());
         $this->assertStringContainsString(Mailbox::REJECTED_FOLDER, $tester->getDisplay());
@@ -70,7 +74,9 @@ class MailCommandTest extends WallabagKernelTestCase
         $mailbox = $this->createMock(Mailbox::class);
         $mailbox->expects($this->never())->method('open');
 
-        $this->assertSame(1, $this->runCommand($mailbox, 'wallabag@example.org', ['--limit' => $limit])->getStatusCode());
+        $this->assertSame(1, $this->runCommand($mailbox, 'wallabag@example.org', [
+            '--limit' => $limit,
+        ])->getStatusCode());
     }
 
     public static function provideInvalidLimits(): iterable
@@ -96,7 +102,9 @@ class MailCommandTest extends WallabagKernelTestCase
         $this->assertSame(0, $tester->getStatusCode());
         $this->assertStringContainsString('1 article(s) saved', $tester->getDisplay());
 
-        $entries = $this->getEntityManager()->getRepository(Entry::class)->findBy(['url' => [self::NEW_URL, 'https://example.org/mail-import/over-limit']]);
+        $entries = $this->getEntityManager()->getRepository(Entry::class)->findBy([
+            'url' => [self::NEW_URL, 'https://example.org/mail-import/over-limit'],
+        ]);
         $this->assertCount(1, $entries);
         $this->assertSame('admin', $entries[0]->getUser()->getUsername());
     }
@@ -112,7 +120,9 @@ class MailCommandTest extends WallabagKernelTestCase
 
         $this->runCommand($mailbox, 'wallabag@example.org');
 
-        $this->assertNotNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy(['url' => self::NEW_URL]));
+        $this->assertNotNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy([
+            'url' => self::NEW_URL,
+        ]));
     }
 
     public function testUnknownAddressesAreRejected(): void
@@ -128,7 +138,9 @@ class MailCommandTest extends WallabagKernelTestCase
 
         $this->assertSame(0, $tester->getStatusCode());
         $this->assertStringNotContainsString('article(s) saved', $tester->getDisplay());
-        $this->assertNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy(['url' => self::NEW_URL]));
+        $this->assertNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy([
+            'url' => self::NEW_URL,
+        ]));
     }
 
     public function testFailedMessagesAreKeptWithoutBlockingTheNextOnes(): void
@@ -148,7 +160,9 @@ class MailCommandTest extends WallabagKernelTestCase
         $this->assertSame(1, $tester->getStatusCode());
         $this->assertStringContainsString('Unable to import message 1', $tester->getDisplay());
         $this->assertStringContainsString('Unable to import message 2', $tester->getDisplay());
-        $this->assertNotNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy(['url' => self::NEW_URL]));
+        $this->assertNotNull($this->getEntityManager()->getRepository(Entry::class)->findOneBy([
+            'url' => self::NEW_URL,
+        ]));
     }
 
     /**

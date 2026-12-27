@@ -25,11 +25,7 @@ class PocketHtmlImport extends HtmlImport
 
     public function validateEntry(array $importedEntry)
     {
-        if (empty($importedEntry['url'])) {
-            return false;
-        }
-
-        return true;
+        return !empty($importedEntry['url']);
     }
 
     public function import()
@@ -41,7 +37,9 @@ class PocketHtmlImport extends HtmlImport
         }
 
         if (!file_exists($this->filepath) || !is_readable($this->filepath)) {
-            $this->logger->error('Pocket HTML Import: unable to read file', ['filepath' => $this->filepath]);
+            $this->logger->error('Pocket HTML Import: unable to read file', [
+                'filepath' => $this->filepath,
+            ]);
 
             return false;
         }
@@ -56,7 +54,7 @@ class PocketHtmlImport extends HtmlImport
             return false;
         }
 
-        $entries = $hrefs->each(static fn (Crawler $node) => [
+        $entries = $hrefs->each(static fn (Crawler $node): array => [
             'url' => $node->attr('href'),
             'title' => trim($node->text()),
             'tags' => $node->attr('tags'),
@@ -74,7 +72,7 @@ class PocketHtmlImport extends HtmlImport
         return true;
     }
 
-    protected function prepareEntry(array $entry = [])
+    protected function prepareEntry(array $entry = []): array
     {
         $data = [
             'title' => $entry['title'] ?? '',

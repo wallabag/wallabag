@@ -49,7 +49,9 @@ class UploadedFileCleanupTest extends WallabagTestCase
 
         $file = new UploadedFile(__DIR__ . '/../../../fixtures/Import/' . $fixture, $fixture);
 
-        $client->submit($form, ['upload_import_file[file]' => $file]);
+        $client->submit($form, [
+            'upload_import_file[file]' => $file,
+        ]);
 
         $this->assertSame(302, $client->getResponse()->getStatusCode());
 

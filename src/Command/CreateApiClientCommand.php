@@ -4,6 +4,7 @@ namespace Wallabag\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,13 +14,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Wallabag\Entity\Api\Client;
 use Wallabag\Repository\UserRepository;
 
+#[AsCommand(name: 'wallabag:api-client:create', description: 'Create an OAuth API client for an existing user')]
 class CreateApiClientCommand extends Command
 {
     private const ALLOWED_GRANT_TYPES = ['token', 'authorization_code', 'password', 'refresh_token'];
-
-    protected static $defaultName = 'wallabag:api-client:create';
-
-    protected static $defaultDescription = 'Create an OAuth API client for an existing user';
 
     public function __construct(
         private readonly UserRepository $userRepository,
@@ -82,7 +80,7 @@ class CreateApiClientCommand extends Command
             return 1;
         }
 
-        $grantTypes = array_filter(array_map('trim', explode(',', (string) $input->getOption('grant-types'))));
+        $grantTypes = array_filter(array_map(trim(...), explode(',', (string) $input->getOption('grant-types'))));
         $invalidGrantTypes = array_diff($grantTypes, self::ALLOWED_GRANT_TYPES);
 
         if (!empty($invalidGrantTypes)) {
@@ -117,9 +115,15 @@ class CreateApiClientCommand extends Command
             default:
                 $io->success('Client created');
                 $io->definitionList(
-                    ['client_id' => $client->getPublicId()],
-                    ['client_secret' => $client->getSecret()],
-                    ['name' => $client->getName()],
+                    [
+                        'client_id' => $client->getPublicId(),
+                    ],
+                    [
+                        'client_secret' => $client->getSecret(),
+                    ],
+                    [
+                        'name' => $client->getName(),
+                    ],
                 );
         }
 

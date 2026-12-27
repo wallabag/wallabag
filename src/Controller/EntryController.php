@@ -5,12 +5,14 @@ namespace Wallabag\Controller;
 use Craue\ConfigBundle\Util\Config;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\NoResultException;
+use Doctrine\ORM\QueryBuilder;
 use Pagerfanta\Doctrine\ORM\QueryAdapter as DoctrineORMAdapter;
 use Pagerfanta\Exception\OutOfRangeCurrentPageException;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Cache;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Spiriit\Bundle\FormFilterBundle\Filter\FilterBuilderUpdaterInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +29,7 @@ use Wallabag\Form\Type\EntryFilterType;
 use Wallabag\Form\Type\NewEntryType;
 use Wallabag\Form\Type\SearchEntryType;
 use Wallabag\Helper\ContentProxy;
+use Wallabag\Helper\EntriesList;
 use Wallabag\Helper\PreparePagerForEntries;
 use Wallabag\Helper\Redirect;
 use Wallabag\Repository\EntryRepository;
@@ -86,7 +89,7 @@ class EntryController extends AbstractController
             if (isset($values['tags'])) {
                 $labels = array_filter(
                     explode(',', (string) $values['tags']),
-                    static function ($v) {
+                    static function (string $v): bool {
                         $v = trim($v);
 
                         return '' !== $v;
@@ -201,13 +204,17 @@ class EntryController extends AbstractController
             if (false !== $existingEntry) {
                 $this->addFlash(
                     'notice',
-                    $translator->trans('flashes.entry.notice.entry_already_saved', ['%date%' => $existingEntry->getCreatedAt()->format('d-m-Y')]),
+                    $translator->trans('flashes.entry.notice.entry_already_saved', [
+                        '%date%' => $existingEntry->getCreatedAt()->format('d-m-Y'),
+                    ]),
                 );
 
-                return $this->redirect($this->generateUrl('view', ['id' => $existingEntry->getId()]));
+                return $this->redirect($this->generateUrl('view', [
+                    'id' => $existingEntry->getId(),
+                ]));
             }
 
-            $this->updateEntry($entry);
+            $this->addFlash('notice', $this->updateEntry($entry));
 
             $this->entityManager->persist($entry);
             $this->entityManager->flush();
@@ -236,7 +243,7 @@ class EntryController extends AbstractController
         $entry->setUrl($request->query->get('url'));
 
         if (false === $this->checkIfEntryAlreadyExists($entry)) {
-            $this->updateEntry($entry);
+            $this->addFlash('notice', $this->updateEntry($entry));
 
             $this->entityManager->persist($entry);
             $this->entityManager->flush();
@@ -280,7 +287,10 @@ class EntryController extends AbstractController
                 'flashes.entry.notice.entry_updated',
             );
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', [
+                'id' => $entry->getId(),
+                EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+            ]));
         }
 
         return $this->render('Entry/edit.html.twig', [
@@ -379,23 +389,46 @@ class EntryController extends AbstractController
 
     /**
      * Shows random entry depending on the given type.
+     * The filters of the entries list, given in the query string, are applied too.
      *
      * @return RedirectResponse
      */
     #[Route(path: '/{type}/random', name: 'random_entry', methods: ['GET'], requirements: ['type' => 'unread|starred|archive|untagged|annotated|all'])]
     #[IsGranted('LIST_ENTRIES')]
-    public function redirectRandomEntryAction(string $type = 'all')
+    public function redirectRandomEntryAction(Request $request, string $type = 'all')
     {
+        $userId = $this->getUser()->getId();
+
+        $qb = match ($type) {
+            'unread' => $this->entryRepository->getBuilderForUnreadByUser($userId),
+            'starred' => $this->entryRepository->getBuilderForStarredByUser($userId),
+            'archive' => $this->entryRepository->getBuilderForArchiveByUser($userId),
+            'untagged' => $this->entryRepository->getBuilderForUntaggedByUser($userId),
+            'annotated' => $this->entryRepository->getBuilderForAnnotationsByUser($userId),
+            default => $this->entryRepository->getBuilderForAllByUser($userId),
+        };
+
+        // building the filter form queries the languages of the user, so only do it when filters are given
+        $hasFilters = $request->query->has('entry_filter');
+
+        if ($hasFilters) {
+            $this->applyEntryFilters($request, $qb);
+        }
+
         try {
-            $entry = $this->entryRepository
-                ->getRandomEntry($this->getUser()->getId(), $type);
+            $entry = $this->entryRepository->getRandomEntry($qb);
         } catch (NoResultException) {
             $this->addFlash('notice', 'flashes.entry.notice.no_random_entry');
 
-            return $this->redirect($this->generateUrl($type));
+            // go back to the list, with the same filters
+            $parameters = $hasFilters ? ['entry_filter' => $request->query->all('entry_filter')] : [];
+
+            return $this->redirect($this->generateUrl($type, $parameters));
         }
 
-        return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+        return $this->redirect($this->generateUrl('view', [
+            'id' => $entry->getId(),
+        ]));
     }
 
     /**
@@ -405,11 +438,14 @@ class EntryController extends AbstractController
      */
     #[Route(path: '/view/{id}', name: 'view', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted('VIEW', subject: 'entry')]
-    public function viewAction(Entry $entry)
+    public function viewAction(Request $request, Entry $entry)
     {
         return $this->render(
             'Entry/entry.html.twig',
-            ['entry' => $entry],
+            [
+                'entry' => $entry,
+                'list' => EntriesList::fromRequest($request),
+            ],
         );
     }
 
@@ -427,14 +463,19 @@ class EntryController extends AbstractController
             throw new BadRequestHttpException('Bad CSRF token.');
         }
 
-        $this->updateEntry($entry, 'entry_reloaded');
+        $message = $this->updateEntry($entry, 'entry_reloaded');
 
         // if refreshing entry failed, don't save it
         if ($this->fetchingErrorMessage === $entry->getContent()) {
             $this->addFlash('notice', 'flashes.entry.notice.entry_reloaded_failed');
 
-            return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+            return $this->redirect($this->generateUrl('view', [
+                'id' => $entry->getId(),
+                EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+            ]));
         }
+
+        $this->addFlash('notice', $message);
 
         $this->entityManager->persist($entry);
         $this->entityManager->flush();
@@ -442,7 +483,10 @@ class EntryController extends AbstractController
         // entry saved, dispatch event about it!
         $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
 
-        return $this->redirect($this->generateUrl('view', ['id' => $entry->getId()]));
+        return $this->redirect($this->generateUrl('view', [
+            'id' => $entry->getId(),
+            EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
+        ]));
     }
 
     /**
@@ -527,7 +571,9 @@ class EntryController extends AbstractController
         // to avoid redirecting to the deleted entry. Ugh.
         $url = $this->generateUrl(
             'view',
-            ['id' => $entry->getId()],
+            [
+                'id' => $entry->getId(),
+            ],
         );
 
         // entry deleted, dispatch event about it!
@@ -543,10 +589,11 @@ class EntryController extends AbstractController
 
         // don't redirect user to the deleted entry (check that the referer doesn't end with the same url)
         $prev = $request->query->get('redirect', '');
-        $to = (1 !== preg_match('#' . $url . '$#i', $prev) ? $prev : null);
+        $to = (1 !== preg_match('#' . $url . '$#i', (string) parse_url($prev, \PHP_URL_PATH)) ? $prev : null);
 
         if (null === $to) {
-            $to = $request->getSession()->get(self::LAST_ENTRIES_LIST_SESSION_KEY);
+            parse_str((string) parse_url($prev, \PHP_URL_QUERY), $query);
+            $to = EntriesList::sanitize($query[EntriesList::QUERY_PARAMETER] ?? null) ?? $request->getSession()->get(self::LAST_ENTRIES_LIST_SESSION_KEY);
         }
 
         $redirectUrl = $this->redirectHelper->to($to);
@@ -599,6 +646,7 @@ class EntryController extends AbstractController
 
         return $this->redirect($this->generateUrl('view', [
             'id' => $entry->getId(),
+            EntriesList::QUERY_PARAMETER => EntriesList::fromRequest($request),
         ]));
     }
 
@@ -618,7 +666,9 @@ class EntryController extends AbstractController
 
         return $this->render(
             'Entry/share.html.twig',
-            ['entry' => $entry],
+            [
+                'entry' => $entry,
+            ],
         );
     }
 
@@ -645,7 +695,7 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    private function showEntries($type, Request $request, $page)
+    private function showEntries(string $type, Request $request, $page)
     {
         $searchTerm = (isset($request->query->all('search_entry')['term']) ? trim((string) $request->query->all('search_entry')['term']) : '');
         $currentRoute = $request->query->get('currentRoute') ?? '';
@@ -687,15 +737,7 @@ class EntryController extends AbstractController
 
         $request->getSession()->set(self::LAST_ENTRIES_LIST_SESSION_KEY, $request->getRequestUri());
 
-        $form = $this->createForm(EntryFilterType::class, [], $formOptions);
-
-        if ($request->query->has($form->getName())) {
-            // manually bind values from the request
-            $form->submit($request->query->all($form->getName()));
-
-            // build the query from the given form object
-            $this->filterBuilderUpdater->addFilterConditions($form, $qb);
-        }
+        $form = $this->applyEntryFilters($request, $qb, $formOptions);
 
         $pagerAdapter = new DoctrineORMAdapter($qb->getQuery(), true, false);
 
@@ -705,7 +747,9 @@ class EntryController extends AbstractController
             $entries->setCurrentPage($page);
         } catch (OutOfRangeCurrentPageException) {
             if ($page > 1) {
-                return $this->redirect($this->generateUrl($type, ['page' => $entries->getNbPages()]), 302);
+                return $this->redirect($this->generateUrl($type, [
+                    'page' => $entries->getNbPages(),
+                ]), 302);
             }
         }
 
@@ -724,12 +768,33 @@ class EntryController extends AbstractController
     }
 
     /**
+     * Apply the filters of the entries list, given in the query string, to the query builder.
+     * The returned form is submitted only if filters were given.
+     */
+    private function applyEntryFilters(Request $request, QueryBuilder $qb, array $formOptions = []): FormInterface
+    {
+        $form = $this->createForm(EntryFilterType::class, [], $formOptions);
+
+        if ($request->query->has($form->getName())) {
+            // manually bind values from the request
+            $form->submit($request->query->all($form->getName()));
+
+            // build the query from the given form object
+            $this->filterBuilderUpdater->addFilterConditions($form, $qb);
+        }
+
+        return $form;
+    }
+
+    /**
      * Fetch content and update entry.
      * In case it fails, $entry->getContent will return an error message.
      *
      * @param string $prefixMessage Should be the translation key: entry_saved or entry_reloaded
+     *
+     * @return string The translation key of the flash message to display
      */
-    private function updateEntry(Entry $entry, $prefixMessage = 'entry_saved'): void
+    private function updateEntry(Entry $entry, string $prefixMessage = 'entry_saved'): string
     {
         $message = 'flashes.entry.notice.' . $prefixMessage;
 
@@ -752,7 +817,7 @@ class EntryController extends AbstractController
             $this->contentProxy->setDefaultEntryTitle($entry);
         }
 
-        $this->addFlash('notice', $message);
+        return $message;
     }
 
     /**
