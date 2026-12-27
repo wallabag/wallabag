@@ -42,11 +42,16 @@ abstract class HtmlImport extends AbstractImport
         }
 
         $html = new \DOMDocument();
+        $content = file_get_contents($this->filepath);
 
-        libxml_use_internal_errors(true);
-        $html->loadHTMLFile($this->filepath);
+        if ('' !== $content) {
+            libxml_use_internal_errors(true);
+            // the <DT> tags of a bookmarks file are never closed: libxml nests them and stops reading the file after 256 levels
+            $html->loadHTML(str_ireplace('<dt>', '</dt><dt>', $content));
+            libxml_use_internal_errors(false);
+        }
+
         $hrefs = $html->getElementsByTagName('a');
-        libxml_use_internal_errors(false);
 
         if (0 === $hrefs->length) {
             $this->logger->error('Wallabag HTML: no entries in imported file');

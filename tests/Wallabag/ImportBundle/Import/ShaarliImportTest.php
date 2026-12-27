@@ -68,6 +68,36 @@ class ShaarliImportTest extends TestCase
         $this->assertSame(['skipped' => 0, 'imported' => 2, 'queued' => 0], $shaarliImport->getSummary());
     }
 
+    public function testImportManyLinksWithoutDescription()
+    {
+        $links = array_map(static fn (int $i): string => '<DT><A HREF="https://example.org/' . $i . '">Link ' . $i . '</A>', range(1, 300));
+        $filepath = tempnam(sys_get_temp_dir(), 'wallabag-shaarli-');
+        file_put_contents($filepath, "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<DL><p>\n" . implode("\n", $links) . "\n</DL><p>\n");
+
+        $shaarliImport = $this->getShaarliImport(false, 300);
+        $shaarliImport->setFilepath($filepath);
+
+        $entryRepo = $this->createMock(EntryRepository::class);
+
+        $entryRepo->expects($this->exactly(300))
+            ->method('findByUrlAndUserId')
+            ->willReturn(false);
+
+        $this->em
+            ->method('getRepository')
+            ->willReturn($entryRepo);
+
+        $res = $shaarliImport->import();
+        unlink($filepath);
+
+        $this->assertTrue($res);
+        $this->assertSame([
+            'skipped' => 0,
+            'imported' => 300,
+            'queued' => 0,
+        ], $shaarliImport->getSummary());
+    }
+
     public function testImportAndMarkAllAsRead()
     {
         $shaarliImport = $this->getShaarliImport(false, 1);
