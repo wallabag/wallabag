@@ -396,12 +396,16 @@ class EntryRepository extends ServiceEntityRepository
         }
 
         if ('created' === $sort) {
-            $qb->orderBy('e.id', $order);
+            $qb->orderBy('e.createdAt', $order);
         } elseif ('updated' === $sort) {
             $qb->orderBy('e.updatedAt', $order);
         } elseif ('archived' === $sort) {
             $qb->orderBy('e.archivedAt', $order);
         }
+
+        // entries can have the same date (after an import for example),
+        // without a fixed order between them some would be on two pages and others on none
+        $qb->addOrderBy('e.id', $order);
 
         $pagerAdapter = new DoctrineORMAdapter($qb, true, false);
 
