@@ -5,6 +5,8 @@ namespace Wallabag\Tests\Functional\Controller;
 use Craue\ConfigBundle\Util\Config;
 use Doctrine\ORM\EntityManagerInterface;
 use Graby\Graby;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Wallabag\Entity\Annotation;
@@ -970,6 +972,99 @@ class EntryControllerTest extends WallabagTestCase
 
         $this->assertSame(200, $client->getResponse()->getStatusCode());
         $this->assertSame('/new-tag/' . $entryId . '?list=/archive/list', $crawler->filter('form[name=tag]')->attr('action'));
+    }
+
+    /**
+     * @dataProvider adjacentEntriesLists
+     */
+    public function testPreviousAndNextButtonsFollowTheList(string $list, array $expectedTitles): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $ids = $this->createAdjacentEntries($client);
+        $list = str_replace('{id}', (string) $ids['first'], $list);
+
+        foreach ($expectedTitles as $position => $title) {
+            $crawler = $client->request('GET', '/view/' . $ids[$title] . '?' . http_build_query(['list' => $list]));
+
+            $this->assertSame(200, $client->getResponse()->getStatusCode());
+            $this->assertSame(
+                [$expectedTitles[$position - 1] ?? null, $expectedTitles[$position + 1] ?? null],
+                [
+                    $this->getAdjacentEntryTitle($crawler, 'previousEntry', $ids, $list),
+                    $this->getAdjacentEntryTitle($crawler, 'nextEntry', $ids, $list),
+                ],
+                $title,
+            );
+        }
+    }
+
+    public static function adjacentEntriesLists(): iterable
+    {
+        yield 'unread' => ['/unread/list?entry_filter[domainName]=adjacent.test', ['fourth', 'second', 'first']];
+        yield 'archive' => ['/archive/list?entry_filter[domainName]=adjacent.test', ['third', 'fifth']];
+        yield 'starred' => ['/starred/list?entry_filter[domainName]=adjacent.test', ['first', 'fifth', 'fourth']];
+        yield 'all, whatever the page' => ['/all/list/3?entry_filter[domainName]=adjacent.test', ['fifth', 'fourth', 'third', 'second', 'first']];
+        yield 'filtered' => ['/all/list?entry_filter[domainName]=adjacent.test&entry_filter[isStarred]=1', ['fifth', 'fourth', 'first']];
+        yield 'search' => ['/search?search_entry[term]=adjacent.test', ['fifth', 'fourth', 'third', 'second', 'first']];
+        yield 'search in the unread entries' => ['/search?search_entry[term]=adjacent.test&currentRoute=unread', ['fourth', 'second', 'first']];
+        yield 'tag' => ['/tag/list/t:adjacent-tag', ['fourth', 'first']];
+        yield 'same domain, without the entry it was opened from' => ['/domain/{id}', ['fifth', 'fourth', 'third', 'second']];
+        yield 'annotated' => ['/annotated/list?entry_filter[domainName]=adjacent.test', ['fourth', 'second']];
+    }
+
+    public function testNextButtonIsKeptOnceTheEntryLeftTheList(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $ids = $this->createAdjacentEntries($client);
+
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $em->getRepository(Entry::class)->find($ids['second'])->updateArchived(true);
+        $em->flush();
+
+        $list = '/unread/list?entry_filter[domainName]=adjacent.test';
+        $crawler = $client->request('GET', '/view/' . $ids['second'] . '?' . http_build_query(['list' => $list]));
+
+        $this->assertSame('fourth', $this->getAdjacentEntryTitle($crawler, 'previousEntry', $ids, $list));
+        $this->assertSame('first', $this->getAdjacentEntryTitle($crawler, 'nextEntry', $ids, $list));
+    }
+
+    public function testPreviousAndNextButtonsFollowTheLastListWithoutListParameter(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $ids = $this->createAdjacentEntries($client);
+
+        $client->request('GET', '/tag/list/t:adjacent-tag');
+        $crawler = $client->request('GET', '/view/' . $ids['fourth']);
+
+        $this->assertNull($this->getAdjacentEntryTitle($crawler, 'previousEntry', $ids, '/tag/list/t:adjacent-tag'));
+        $this->assertSame('first', $this->getAdjacentEntryTitle($crawler, 'nextEntry', $ids, '/tag/list/t:adjacent-tag'));
+    }
+
+    /**
+     * @dataProvider listsWithoutEntries
+     */
+    public function testPreviousAndNextButtonsAreHiddenWithoutAnEntriesList(string $list): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/view/' . $this->getLoggedInUser()->getEntries()->first()->getId() . '?' . http_build_query(['list' => $list]));
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(0, $crawler->filter('[data-shortcuts-target=previousEntry], [data-shortcuts-target=nextEntry]'));
+    }
+
+    public static function listsWithoutEntries(): iterable
+    {
+        yield 'not a list' => ['/config'];
+        yield 'unknown page' => ['/not/a/page'];
+        yield 'page not available with GET' => ['/mass'];
+        yield 'invalid filters' => ['/all/list?entry_filter=invalid'];
+        yield 'invalid search' => ['/search?search_entry=invalid'];
+        yield 'unknown tag' => ['/tag/list/not-a-tag'];
     }
 
     public function testBackButtonFallsBackToTheTagsWhenTheListTagIsDeleted(): void
@@ -2433,5 +2528,76 @@ class EntryControllerTest extends WallabagTestCase
         yield 'archive view redirects to archive list' => [HomepageTarget::Archive, '/archive/list'];
         yield 'starred view redirects to starred list' => [HomepageTarget::Starred, '/starred/list'];
         yield 'tags view redirects to tag list' => [HomepageTarget::Tags, '/tag/list'];
+    }
+
+    /**
+     * Create five entries, with two of them saved at the same time.
+     *
+     * @return array<string, int> The id of the entries, by title
+     */
+    private function createAdjacentEntries(KernelBrowser $client): array
+    {
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $user = $em->getRepository(User::class)->findOneByUserName('admin');
+        $tag = (new Tag())->setLabel('adjacent tag');
+        $entries = [];
+
+        foreach ([
+            'first' => ['2020-01-01 10:00:00', null, '2020-02-03 10:00:00'],
+            'second' => ['2020-01-02 10:00:00', null, null],
+            'third' => ['2020-01-02 10:00:00', '2020-02-02 10:00:00', null],
+            'fourth' => ['2020-01-04 10:00:00', null, '2020-02-01 10:00:00'],
+            'fifth' => ['2020-01-05 10:00:00', '2020-02-01 10:00:00', '2020-02-02 10:00:00'],
+        ] as $title => [$createdAt, $archivedAt, $starredAt]) {
+            $entry = new Entry($user);
+            $entry->setUrl('http://adjacent.test/' . $title);
+            $entry->setDomainName('adjacent.test');
+            $entry->setTitle($title);
+            $entry->setCreatedAt(new \DateTime($createdAt));
+            $entry->setArchived(null !== $archivedAt);
+            $entry->setArchivedAt(null === $archivedAt ? null : new \DateTime($archivedAt));
+            $entry->setStarred(null !== $starredAt);
+            $entry->setStarredAt(null === $starredAt ? null : new \DateTime($starredAt));
+            $em->persist($entry);
+            $entries[$title] = $entry;
+        }
+
+        $entries['first']->addTag($tag);
+        $entries['fourth']->addTag($tag);
+
+        // the second one is returned twice by the list of the annotated entries
+        foreach (['second', 'second', 'fourth'] as $title) {
+            $annotation = new Annotation($user);
+            $annotation->setEntry($entries[$title]);
+            $annotation->setText('annotation');
+            $annotation->setQuote('quote');
+            $annotation->setRanges([]);
+            $em->persist($annotation);
+        }
+
+        $em->flush();
+
+        return array_map(static fn (Entry $entry): int => $entry->getId(), $entries);
+    }
+
+    /**
+     * @param array<string, int> $ids
+     */
+    private function getAdjacentEntryTitle(Crawler $crawler, string $target, array $ids, string $list): ?string
+    {
+        $button = $crawler->filter('.left-bar a[data-shortcuts-target=' . $target . ']');
+
+        if (0 === $button->count()) {
+            return null;
+        }
+
+        $url = parse_url((string) $button->attr('href'));
+        parse_str($url['query'] ?? '', $query);
+        $this->assertSame(['list' => $list], $query);
+
+        // the same button is available in the top bar on small screens
+        $this->assertCount(1, $crawler->filter('nav .right a')->reduce(static fn (Crawler $link): bool => $link->attr('href') === $button->attr('href')));
+
+        return array_search((int) basename($url['path'] ?? ''), $ids, true) ?: null;
     }
 }

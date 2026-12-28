@@ -53,6 +53,38 @@ final class EntryMenuBuilderTest extends TestCase
         yield 'print setting' => [[], true, ['print']];
     }
 
+    /**
+     * @dataProvider adjacentEntries
+     */
+    public function testAdjacentEntries(array $options, array $expected): void
+    {
+        $factory = new MenuFactory();
+        $provider = $this->createMock(MenuProviderInterface::class);
+        $provider->method('get')->willReturnCallback(static fn (): ItemInterface => $factory->createItem('child'));
+        $menu = (new EntryMenuBuilder(
+            $factory,
+            $this->createMock(AuthorizationCheckerInterface::class),
+            $this->createMock(Config::class),
+            $provider,
+            $this->createMock(WallabagExtension::class),
+            new EntriesList(new RequestStack()),
+        ))->createMenu([
+            'entry' => new Entry(new User()),
+            'redirect' => '/view/1',
+        ] + $options);
+
+        $this->assertSame(['back', ...$expected, 'original'], \array_slice(array_keys($menu->getChildren()), 0, \count($expected) + 2));
+    }
+
+    public static function adjacentEntries(): iterable
+    {
+        yield 'no option' => [[], []];
+        yield 'none' => [['previous_entry_id' => null, 'next_entry_id' => null], []];
+        yield 'first of the list' => [['previous_entry_id' => null, 'next_entry_id' => 2], ['next']];
+        yield 'last of the list' => [['previous_entry_id' => 3, 'next_entry_id' => null], ['previous']];
+        yield 'both' => [['previous_entry_id' => 3, 'next_entry_id' => 2], ['previous', 'next']];
+    }
+
     public function testMissingRedirectOption(): void
     {
         $builder = new EntryMenuBuilder(

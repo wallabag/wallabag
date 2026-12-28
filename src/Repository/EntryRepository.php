@@ -3,6 +3,7 @@
 namespace Wallabag\Repository;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -226,6 +227,22 @@ class EntryRepository extends ServiceEntityRepository
         return $this
             ->getSortedQueryBuilderByUser($userId)
             ->innerJoin('e.annotations', 'a')
+        ;
+    }
+
+    /**
+     * Retrieves entries with the given tag for a user.
+     *
+     * @param int $userId
+     *
+     * @return QueryBuilder
+     */
+    public function getBuilderForTagSlugByUser($userId, string $slug)
+    {
+        return $this
+            ->getSortedQueryBuilderByUser($userId)
+            ->innerJoin('e.tags', 't')
+            ->andWhere('t.slug = :tagSlug')->setParameter('tagSlug', $slug)
         ;
     }
 
@@ -741,6 +758,61 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
+     * Returns the id of the entry displayed just before the given one in a list, if any.
+     *
+     * @param QueryBuilder                         $qb     A query builder on entries aliased "e", like the ones returned by the getBuilderFor*ByUser methods
+     * @param 'archivedAt'|'createdAt'|'starredAt' $sortBy The field used to sort that list
+     */
+    public function findPreviousEntryId(QueryBuilder $qb, Entry $entry, string $sortBy = 'createdAt'): ?int
+    {
+        return $this->findAdjacentEntryId($qb, $entry, $sortBy, '>', 'asc');
+    }
+
+    /**
+     * Returns the id of the entry displayed just after the given one in a list, if any.
+     *
+     * @param QueryBuilder                         $qb     A query builder on entries aliased "e", like the ones returned by the getBuilderFor*ByUser methods
+     * @param 'archivedAt'|'createdAt'|'starredAt' $sortBy The field used to sort that list
+     */
+    public function findNextEntryId(QueryBuilder $qb, Entry $entry, string $sortBy = 'createdAt'): ?int
+    {
+        return $this->findAdjacentEntryId($qb, $entry, $sortBy, '<', 'desc');
+    }
+
+    /**
+     * Lists are sorted from the newest entry to the oldest one, so the next entry is an older one.
+     *
+     * The position in the list is given by the date of the entry, not by its rank: the entry can have left the list
+     * since it was opened, for example when it was marked as read after being opened from the unread entries.
+     */
+    private function findAdjacentEntryId(QueryBuilder $qb, Entry $entry, string $sortBy, string $operator, string $direction): ?int
+    {
+        $date = match ($sortBy) {
+            'archivedAt' => $entry->getArchivedAt(),
+            'createdAt' => $entry->getCreatedAt(),
+            'starredAt' => $entry->getStarredAt(),
+            default => throw new \InvalidArgumentException(\sprintf('Entries can not be sorted by "%s".', $sortBy)),
+        };
+
+        if (null === $date) {
+            return null;
+        }
+
+        $qb = (clone $qb)
+            ->select('e.id')
+            ->andWhere(\sprintf('e.%1$s %2$s :adjacentDate OR (e.%1$s = :adjacentDate AND e.id %2$s :adjacentId)', $sortBy, $operator))
+            ->setParameter('adjacentDate', $date)
+            ->setParameter('adjacentId', $entry->getId())
+            ->setMaxResults(1);
+
+        $id = $this->sortQueryBuilder($qb, $sortBy, $direction)
+            ->getQuery()
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_SINGLE_SCALAR);
+
+        return null === $id ? null : (int) $id;
+    }
+
+    /**
      * Return a query builder to be used by other getBuilderFor* method.
      *
      * @param int $userId
@@ -768,6 +840,7 @@ class EntryRepository extends ServiceEntityRepository
 
     /**
      * Return the given QueryBuilder with an orderBy() call.
+     * Entries with the same date, which is common after an import, are sorted by id to always have the same order.
      *
      * @param string $sortBy
      *
@@ -775,6 +848,8 @@ class EntryRepository extends ServiceEntityRepository
      */
     private function sortQueryBuilder(QueryBuilder $qb, $sortBy = 'createdAt', string $direction = 'desc')
     {
-        return $qb->orderBy(\sprintf('e.%s', $sortBy), $direction);
+        return $qb
+            ->orderBy(\sprintf('e.%s', $sortBy), $direction)
+            ->addOrderBy('e.id', $direction);
     }
 }

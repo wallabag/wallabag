@@ -79,6 +79,28 @@ readonly class MobileTopBarMenuBuilder
 
         $right->removeChild('delete');
 
+        foreach (['previous' => 'navigate_before', 'next' => 'navigate_next'] as $direction => $icon) {
+            if (!isset($options[$direction . '_entry_id'])) {
+                continue;
+            }
+
+            $label = 'entry.view.left_menu.' . $direction . '_article';
+            $right->addChild($direction, [
+                'route' => 'view',
+                'routeParameters' => [
+                    'id' => $options[$direction . '_entry_id'],
+                    EntriesList::QUERY_PARAMETER => $lastList,
+                ],
+                'label' => $label,
+                'linkAttributes' => [
+                    'title' => $label,
+                ],
+                'extras' => [
+                    'icon' => $icon,
+                ],
+            ]);
+        }
+
         return $menu;
     }
 }

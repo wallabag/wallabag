@@ -57,6 +57,31 @@ readonly class EntryMenuBuilder
         ] : [
             'uri' => $lastList,
         ]));
+
+        foreach (['previous' => 'navigate_before', 'next' => 'navigate_next'] as $direction => $icon) {
+            if (!isset($options[$direction . '_entry_id'])) {
+                continue;
+            }
+
+            $menu->addChild($direction, [
+                'route' => 'view',
+                'routeParameters' => [
+                    'id' => $options[$direction . '_entry_id'],
+                    EntriesList::QUERY_PARAMETER => $lastList,
+                ],
+                'label' => 'entry.view.left_menu.' . $direction . '_article',
+                'attributes' => [
+                    'class' => 'border-bottom hide-on-med-and-down',
+                ],
+                'linkAttributes' => [
+                    'data-shortcuts-target' => $direction . 'Entry',
+                ],
+                'extras' => [
+                    'icon' => $icon,
+                ],
+            ]);
+        }
+
         $menu->addChild('original', [
             'uri' => $entry->getUrl(),
             'label' => 'entry.view.left_menu.view_original_article',
