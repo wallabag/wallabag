@@ -122,7 +122,7 @@
         "scheb/2fa-trusted-device": "^5.13.2",
         "scssphp/scssphp": "^2.1.0",
         "sensio/framework-extra-bundle": "^6.2.10",
-        "sentry/sentry-symfony": "^5.17.0",
+        "sentry/sentry-symfony": "^6.0.0",
         "spiriitlabs/form-filter-bundle": "^10.0.2",
         "stof/doctrine-extensions-bundle": "^1.13.0",
         "symfony/asset": "^5.4.45",
