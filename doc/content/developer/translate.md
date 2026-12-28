@@ -12,18 +12,16 @@ translation is the most up-to-date. Use it as a reference to create
 your own translation.
 
 Translation files are available here:
-https://github.com/wallabag/wallabag/tree/master/src/Wallabag/CoreBundle/Resources/translations.
+https://github.com/wallabag/wallabag/tree/master/translations.
 
 You need to create `messages.CODE.yml` and `validators.CODE.yml`, where
 CODE is the ISO 639-1 code of your language ([see
 Wikipedia](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)).
 
-Other files to translate:
+Other files to translate, in the same folder:
 
-- https://github.com/wallabag/wallabag/tree/master/app/Resources/CraueConfigBundle/translations
-- https://github.com/wallabag/wallabag/tree/master/src/Wallabag/UserBundle/Resources/translations
-
-You need to create `THE_TRANSLATION_FILE.CODE.yml` files.
+- `CraueConfigBundle.CODE.yml`
+- `wallabag_user.CODE.yml`
 
 ### Configuration file
 
