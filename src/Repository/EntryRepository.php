@@ -312,6 +312,11 @@ class EntryRepository extends ServiceEntityRepository
 
         if ('' !== $tags) {
             foreach (explode(',', $tags) as $i => $tag) {
+                $tag = trim(mb_convert_case($tag, \MB_CASE_LOWER));
+                if ('' === $tag) {
+                    continue;
+                }
+
                 $entryAlias = 'e' . $i;
                 $tagAlias = 't' . $i;
 
