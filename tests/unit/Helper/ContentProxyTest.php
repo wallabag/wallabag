@@ -33,6 +33,37 @@ final class ContentProxyTest extends TestCase
         $this->assertSame('example.com', $entry->getTitle());
     }
 
+    public function testUpdatePublishedAtConvertsOffsetToDefaultTimezone(): void
+    {
+        $previousTimezone = date_default_timezone_get();
+
+        try {
+            date_default_timezone_set('UTC');
+
+            $proxy = new ContentProxy(new Graby(), $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+            $entry = new Entry(new User());
+
+            $proxy->updatePublishedAt($entry, '2026-03-03T10:00:00+05:30');
+            $this->assertSame('2026-03-03 04:30:00', $entry->getPublishedAt()->format('Y-m-d H:i:s'));
+            $this->assertSame('UTC', $entry->getPublishedAt()->getTimezone()->getName());
+
+            $proxy->updatePublishedAt($entry, '2026-03-04T23:30:00-08:00');
+            $this->assertSame('2026-03-05 07:30:00', $entry->getPublishedAt()->format('Y-m-d H:i:s'));
+            $this->assertSame('UTC', $entry->getPublishedAt()->getTimezone()->getName());
+
+            $proxy->updatePublishedAt($entry, '1772667000');
+            $this->assertSame('2026-03-04 23:30:00', $entry->getPublishedAt()->format('Y-m-d H:i:s'));
+            $this->assertSame('UTC', $entry->getPublishedAt()->getTimezone()->getName());
+
+            date_default_timezone_set('America/New_York');
+            $proxy->updatePublishedAt($entry, '2026-03-03T10:00:00+05:30');
+            $this->assertSame('2026-03-02 23:30:00', $entry->getPublishedAt()->format('Y-m-d H:i:s'));
+            $this->assertSame('America/New_York', $entry->getPublishedAt()->getTimezone()->getName());
+        } finally {
+            date_default_timezone_set($previousTimezone);
+        }
+    }
+
     public function testWithBadUrl(): void
     {
         $tagger = $this->getTaggerMock();

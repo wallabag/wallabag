@@ -179,6 +179,7 @@ class ContentProxy
         try {
             // (it's inside the try/catch in case of fail to be parse time string)
             $date = new \DateTime($date);
+            $date->setTimezone(new \DateTimeZone(date_default_timezone_get()));
 
             $entry->setPublishedAt($date);
         } catch (\Exception $e) {
