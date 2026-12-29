@@ -56,6 +56,8 @@ class TagsAssigner
                     $tagEntity = new Tag();
                     $tagEntity->setLabel($label);
                 }
+
+                $tagsNotYetFlushed[$label] = $tagEntity;
             }
 
             // only add the tag on the entry if the relation doesn't exist

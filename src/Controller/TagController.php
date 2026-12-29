@@ -234,11 +234,16 @@ class TagController extends AbstractController
                 $tag->getId(),
             );
 
+            $assignedTags = [$newTag];
+
             foreach ($entries as $entry) {
-                $this->tagsAssigner->assignTagsToEntry(
-                    $entry,
-                    $newTag->getLabel(),
-                    [$newTag],
+                $assignedTags = array_merge(
+                    $assignedTags,
+                    $this->tagsAssigner->assignTagsToEntry(
+                        $entry,
+                        $newTag->getLabel(),
+                        $assignedTags,
+                    ),
                 );
                 $entry->removeTag($tag);
             }

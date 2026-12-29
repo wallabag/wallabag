@@ -100,6 +100,29 @@ final class TagsAssignerTest extends TestCase
         $this->assertSame('tag1', $entry->getTags()[0]->getLabel());
     }
 
+    public function testAssignCommaSeparatedTagsReusesUnflushedEntitiesAcrossEntries(): void
+    {
+        $tagRepo = $this->getTagRepositoryMock();
+        $tagsAssigner = new TagsAssigner($tagRepo);
+
+        $user = new User();
+        $entry1 = new Entry($user);
+        $entry2 = new Entry($user);
+
+        $assignedTags = [];
+        foreach ([$entry1, $entry2] as $entry) {
+            $assignedTags = array_merge(
+                $assignedTags,
+                $tagsAssigner->assignTagsToEntry($entry, 'later, longread, later', $assignedTags),
+            );
+        }
+
+        $this->assertCount(2, $entry1->getTags());
+        $this->assertCount(2, $entry2->getTags());
+        $this->assertSame($entry1->getTags()[0], $entry2->getTags()[0]);
+        $this->assertSame($entry1->getTags()[1], $entry2->getTags()[1]);
+    }
+
     private function getTagRepositoryMock()
     {
         return $this->createMock(TagRepository::class);
