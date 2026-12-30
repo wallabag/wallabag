@@ -250,6 +250,23 @@ class ExportControllerTest extends WallabagCoreTestCase
         $this->assertSame('binary', $headers->get('content-transfer-encoding'));
     }
 
+    public function testPdfExportEmbedsImagesStoredByWallabag()
+    {
+        $folder = $this->getTestClient()->getContainer()->getParameter('kernel.project_dir') . '/web/assets/images/test-export';
+        if (!is_dir($folder)) {
+            mkdir($folder, 0777, true);
+        }
+        imagejpeg(imagecreatetruecolor(4, 3), $folder . '/image.jpeg');
+
+        $imageUrl = $this->getTestClient()->getContainer()->getParameter('domain_name') . '/assets/images/test-export/image.jpeg';
+        $pdf = $this->exportEntry('pdf', '<p>before</p><img src="' . $imageUrl . '"/><p>after</p>');
+
+        unlink($folder . '/image.jpeg');
+        rmdir($folder);
+
+        $this->assertStringContainsString('/Subtype /Image /Width 4 /Height 3', $pdf);
+    }
+
     public function testTxtExport()
     {
         $this->logInAs('admin');
@@ -574,7 +591,7 @@ class ExportControllerTest extends WallabagCoreTestCase
         return preg_replace('/[^A-Za-z0-9\- \']/', '', $transliterator->transliterate($title));
     }
 
-    private function exportToEpub(string $content, ?string $previewPicture = null): array
+    private function exportEntry(string $format, string $content, ?string $previewPicture = null): string
     {
         $this->logInAs('admin');
         $client = $this->getTestClient();
@@ -590,15 +607,19 @@ class ExportControllerTest extends WallabagCoreTestCase
         $entry->setMimetype('text/html');
         $entry->setCreatedAt(new \DateTimeImmutable());
 
-        $response = $client->getContainer()
+        return $client->getContainer()
             ->get(EntriesExport::class)
             ->setEntries($entry)
             ->updateTitle('entry')
             ->updateAuthor('entry')
-            ->exportAs('epub');
+            ->exportAs($format)
+            ->getContent();
+    }
 
+    private function exportToEpub(string $content, ?string $previewPicture = null): array
+    {
         $epubFilename = tempnam(sys_get_temp_dir(), 'wallabag-epub-');
-        file_put_contents($epubFilename, $response->getContent());
+        file_put_contents($epubFilename, $this->exportEntry('epub', $content, $previewPicture));
 
         $zip = new \ZipArchive();
         $zip->open($epubFilename);
