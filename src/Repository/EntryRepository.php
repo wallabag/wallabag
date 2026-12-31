@@ -483,13 +483,23 @@ class EntryRepository extends ServiceEntityRepository
      */
     public function countDistinctDomainNamesByUser($userId): int
     {
-        return (int) $this->createQueryBuilder('e')
+        return (int) $this->getCountBuilderForDistinctDomainNamesByUser($userId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Build a query that counts the distinct domain names of a given user.
+     *
+     * @param int $userId
+     */
+    public function getCountBuilderForDistinctDomainNamesByUser($userId): QueryBuilder
+    {
+        return $this->createQueryBuilder('e')
             ->select('COUNT(DISTINCT e.domainName)')
             ->where('e.user = :userId')->setParameter('userId', $userId)
             ->andWhere('e.domainName IS NOT NULL')
-            ->andWhere('e.domainName <> :empty')->setParameter('empty', '')
-            ->getQuery()
-            ->getSingleScalarResult();
+            ->andWhere('e.domainName <> :empty')->setParameter('empty', '');
     }
 
     /**

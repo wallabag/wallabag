@@ -2422,6 +2422,20 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertStringContainsString('(1)', $secondChip);
     }
 
+    public function testListDomainsIsScopedToTheLoggedInUser(): void
+    {
+        $this->logInAs('bob');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/domain/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(1, $crawler->filter('ul.domain-chip-list li.domain-chip'));
+        $this->assertStringContainsString('domain.io', $crawler->filter('ul.domain-chip-list li.domain-chip')->text());
+        $this->assertStringContainsString('(1)', $crawler->filter('ul.domain-chip-list li.domain-chip')->text());
+        $this->assertStringNotContainsString('redirect.io', $crawler->text());
+    }
+
     public function testListEntriesForDomain(): void
     {
         $this->logInAs('admin');

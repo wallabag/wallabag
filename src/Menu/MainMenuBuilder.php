@@ -239,7 +239,7 @@ readonly class MainMenuBuilder
             return 0;
         }
 
-        return $this->entryRepository->countDistinctDomainNamesByUser($user->getId());
+        return $this->count($this->entryRepository->getCountBuilderForDistinctDomainNamesByUser($user->getId()));
     }
 
     private function countPendingFeedItems(): int
