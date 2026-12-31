@@ -687,6 +687,32 @@ class EntryController extends AbstractController
     }
 
     /**
+     * List the domain names of the entries of the current user.
+     */
+    #[Route(path: '/domain/list', name: 'domain', methods: ['GET'])]
+    #[IsGranted('LIST_ENTRIES')]
+    public function showDomainsAction(): Response
+    {
+        return $this->render('Domain/domains.html.twig', [
+            'domains' => $this->entryRepository->findAllDomainsWithNbEntriesByUser($this->getUser()->getId()),
+        ]);
+    }
+
+    /**
+     * List the entries from a given domain.
+     *
+     * @param int $page
+     *
+     * @return Response
+     */
+    #[Route(path: '/domain/list/{domain}/{page}', name: 'domain_entries', methods: ['GET'], defaults: ['page' => 1])]
+    #[IsGranted('LIST_ENTRIES')]
+    public function showEntriesForDomainAction(Request $request, string $domain, $page = 1)
+    {
+        return $this->showEntries('domain_entries', $request, $page, $domain);
+    }
+
+    /**
      * Global method to retrieve entries depending on the given type
      * It returns the response to be send.
      *
@@ -695,7 +721,7 @@ class EntryController extends AbstractController
      *
      * @return Response
      */
-    private function showEntries(string $type, Request $request, $page)
+    private function showEntries(string $type, Request $request, $page, ?string $domain = null)
     {
         $searchTerm = (isset($request->query->all('search_entry')['term']) ? trim((string) $request->query->all('search_entry')['term']) : '');
         $currentRoute = $request->query->get('currentRoute') ?? '';
@@ -728,6 +754,9 @@ class EntryController extends AbstractController
             case 'same-domain':
                 $qb = $this->entryRepository->getBuilderForSameDomainByUser($this->getUser()->getId(), $currentEntryId);
                 break;
+            case 'domain_entries':
+                $qb = $this->entryRepository->getBuilderForDomainByUser($this->getUser()->getId(), (string) $domain);
+                break;
             case 'all':
                 $qb = $this->entryRepository->getBuilderForAllByUser($this->getUser()->getId());
                 break;
@@ -747,9 +776,15 @@ class EntryController extends AbstractController
             $entries->setCurrentPage($page);
         } catch (OutOfRangeCurrentPageException) {
             if ($page > 1) {
-                return $this->redirect($this->generateUrl($type, [
+                $parameters = [
                     'page' => $entries->getNbPages(),
-                ]), 302);
+                ];
+
+                if ('domain_entries' === $type) {
+                    $parameters['domain'] = $domain;
+                }
+
+                return $this->redirect($this->generateUrl($type, $parameters), 302);
             }
         }
 
@@ -763,6 +798,7 @@ class EntryController extends AbstractController
                 'currentPage' => $page,
                 'searchTerm' => $searchTerm,
                 'isFiltered' => $form->isSubmitted(),
+                'domain' => $domain,
             ],
         );
     }

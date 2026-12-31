@@ -111,6 +111,23 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
+     * Retrieves entries for a given domain name.
+     *
+     * @param int    $userId
+     * @param string $domainName
+     *
+     * @return QueryBuilder
+     */
+    public function getBuilderForDomainByUser($userId, $domainName)
+    {
+        return $this
+            ->getSortedQueryBuilderByUser($userId)
+            ->andWhere('e.domainName = :domainName')
+            ->setParameter('domainName', $domainName)
+        ;
+    }
+
+    /**
      * Retrieves read entries for a user.
      *
      * @param int $userId
@@ -432,6 +449,47 @@ class EntryRepository extends ServiceEntityRepository
         }
 
         return $languages;
+    }
+
+    /**
+     * Find all domain names for a given user with their number of entries.
+     *
+     * @param int $userId
+     *
+     * @return array<array{domainName: string, nbEntries: int}>
+     */
+    public function findAllDomainsWithNbEntriesByUser($userId): array
+    {
+        $results = $this->createQueryBuilder('e')
+            ->select('e.domainName, COUNT(e.id) AS nbEntries')
+            ->where('e.user = :userId')->setParameter('userId', $userId)
+            ->andWhere('e.domainName IS NOT NULL')
+            ->andWhere('e.domainName <> :empty')->setParameter('empty', '')
+            ->groupBy('e.domainName')
+            ->orderBy('e.domainName', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $result): array => [
+            'domainName' => (string) $result['domainName'],
+            'nbEntries' => (int) $result['nbEntries'],
+        ], $results);
+    }
+
+    /**
+     * Count the distinct domain names of a given user.
+     *
+     * @param int $userId
+     */
+    public function countDistinctDomainNamesByUser($userId): int
+    {
+        return (int) $this->createQueryBuilder('e')
+            ->select('COUNT(DISTINCT e.domainName)')
+            ->where('e.user = :userId')->setParameter('userId', $userId)
+            ->andWhere('e.domainName IS NOT NULL')
+            ->andWhere('e.domainName <> :empty')->setParameter('empty', '')
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**

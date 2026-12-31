@@ -25,6 +25,7 @@ menu:
         with_annotations: With annotations
         config: Config
         tags: Tags
+        domains: Domains
         internal_settings: Internal Settings
         import: Import
         howto: Howto
@@ -47,6 +48,10 @@ menu:
         account: 'My account'
     search_form:
         input_label: Enter your search here
+domain:
+    page_title: Domains
+    list:
+        number_on_the_page: '{0} There are no domains.|{1} There is one domain.|]1,Inf[ There are %count% domains.'
 footer:
     wallabag:
         elsewhere: Take wallabag with you
@@ -261,6 +266,7 @@ entry:
         with_annotations: Entries with annotations
         filtered_tags: 'Filtered by tags:'
         filtered_search: 'Filtered by search:'
+        filtered_domain: 'Filtered by domain:'
         untagged: Untagged entries
         all: All entries
         same_domain: Same domain

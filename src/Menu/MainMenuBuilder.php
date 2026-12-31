@@ -147,6 +147,23 @@ readonly class MainMenuBuilder
             ]);
         }
 
+        if ($this->authorization->isGranted('LIST_ENTRIES')) {
+            $menu->addChild('domains', [
+                'route' => 'domain',
+                'label' => 'menu.left.domains',
+                'attributes' => [
+                    'class' => 'bold',
+                ],
+                'linkAttributes' => [
+                    'class' => 'waves-effect',
+                ],
+                'extras' => [
+                    'counter' => $this->countDomains(),
+                    'routes' => ['domain_entries'],
+                ],
+            ]);
+        }
+
         if ($this->authorization->isGranted('LIST_TAGS')) {
             $menu->addChild('tags', [
                 'route' => 'tag',
@@ -212,6 +229,17 @@ readonly class MainMenuBuilder
         }
 
         return (int) $this->tagRepository->countAllTags($user->getId());
+    }
+
+    private function countDomains(): int
+    {
+        $user = $this->tokenStorage->getToken() ? $this->tokenStorage->getToken()->getUser() : null;
+
+        if (!$user instanceof User) {
+            return 0;
+        }
+
+        return $this->entryRepository->countDistinctDomainNamesByUser($user->getId());
     }
 
     private function countPendingFeedItems(): int

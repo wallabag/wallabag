@@ -1,0 +1,21 @@
+{% extends "layout.html.twig" %}
+
+{% block title %}{{ 'domain.page_title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="results clearfix">
+        {{ 'domain.list.number_on_the_page'|trans({'%count%': domains|length}) }}
+    </div>
+
+    <div class="row">
+        <ul class="tag-chip-list domain-chip-list">
+            {% for domain in domains %}
+                <li title="{{ domain.domainName }} ({{ domain.nbEntries }})" class="chip tag-chip domain-chip">
+                    <a href="{{ path('domain_entries', {'domain': domain.domainName}) }}" class="tag-chip-link domain-chip-link">
+                        {{ domain.domainName }}&nbsp;({{ domain.nbEntries }})
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}

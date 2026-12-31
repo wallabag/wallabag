@@ -66,6 +66,8 @@ readonly class ExportMenuBuilder
             $parameters['currentRoute'] = $filters['currentRoute'] ?? '';
         } elseif ('same_domain' === $category) {
             $parameters['entry'] = $filters['entry'] ?? null;
+        } elseif ('domain_entries' === $category) {
+            $parameters['domain'] = $filters['domain'] ?? null;
         }
 
         if (isset($filters['entry_filter']) && \is_array($filters['entry_filter'])) {

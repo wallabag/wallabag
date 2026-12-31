@@ -493,6 +493,31 @@ class ExportControllerTest extends WallabagTestCase
         $this->assertCount(4, $content);
     }
 
+    public function testJsonExportFromDomain(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/domain/list/domain.io');
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $exportLink = $crawler->filter('#export a[href*="/export/domain_entries.json"]');
+        $this->assertCount(1, $exportLink);
+
+        $query = [];
+        parse_str((string) parse_url($exportLink->attr('href'), \PHP_URL_QUERY), $query);
+        $this->assertSame('domain.io', $query['domain']);
+
+        ob_start();
+        $client->click($exportLink->link());
+        ob_end_clean();
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $content = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertCount(5, $content);
+    }
+
     public function testJsonExportLinkFromSameDomainPreservesReferenceEntry(): void
     {
         $this->logInAs('admin');
