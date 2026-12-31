@@ -3,7 +3,7 @@ store_article_headers: Ενεργοποίηση αποθήκευσης επικ�
 api_user_registration: Ενεργοποίηση εγγραφής χρήστη μέσω του API
 restricted_access: Ενεργοποίηση επαλήθευσης για ιστοσελίδες με paywall
 download_images_enabled: Λήψη εικόνων τοπικά
-share_public: Να επιτρέπονται URL για τα άρθρα
+share_public: Να επιτρέπονται δημόσια URL για τα άρθρα
 matomo_enabled: Ενεργοποίηση Matomo
 matomo_site_id: ID της ιστοσελίδας σας στο Matomo
 matomo_host: Διεύθυνση της ιστοσελίδας σας στο Matomo (χωρίς http:// ή https://)
@@ -12,7 +12,7 @@ misc: ποικίλα
 import: εισαγωγή
 export: εξαγωγή
 entry: άρθρο
-wallabag_support_url: Υποστήριξη URL για wallabag
+wallabag_support_url: URL υποστήριξης του wallabag
 show_printlink: Προβολή συνδέσμου για εκτύπωση περιεχομένου
 share_unmark: Ενεργοποίηση κοινοποίησης στο Unmark.it
 share_twitter: Ενεργοποίηση κοινοποίησης στο Twitter
@@ -23,7 +23,7 @@ unmark_url: URL του Unmark, αν είναι ενεργοποιημένη η �
 shaarli_url: URL του Shaarli, αν είναι ενεργοποιημένη η υπηρεσία
 import_with_redis: Ενεργοποίηση Redis για την ασύγχρονη εισαγωγή δεδομένων
 import_with_rabbitmq: Ενεργοποίηση RabbitMQ για την ασύγχρονη εισαγωγή δεδομένων
-export_xml: Ενεργοποίηση εξαγωγής ΧΜΛ
+export_xml: Ενεργοποίηση εξαγωγής XML
 export_txt: Ενεργοποίηση εξαγωγής TXT
 export_json: Ενεργοποίηση εξαγωγής JSON
 export_csv: Ενεργοποίηση εξαγωγής CSV
@@ -32,4 +32,4 @@ export_epub: Ενεργοποίηση εξαγωγής ePub
 diaspora_url: URL του diaspora*, αν είναι ενεργοποιημένη η υπηρεσία
 download_pictures: Λήψη των εικόνων στον διακομιστή σας
 settings_changed: Η ρύθμιση παραμέτρων ενημερώθηκε
-share_linkding: Ενεργοποίηση κοινοποίησης στο LinkedIn
+share_linkding: Ενεργοποίηση κοινοποίησης στο Linkding
