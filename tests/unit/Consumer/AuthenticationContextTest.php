@@ -45,7 +45,7 @@ final class AuthenticationContextTest extends TestCase
         $em = $this->createStub(EntityManagerInterface::class);
         $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturnCallback(static fn ($id) => $users[$id]);
-        $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
+        $import = $this->createStub(AbstractImport::class);
         $import->method('validateEntry')->willReturn(true);
         // The session is kept for the next message of the same user only.
         $expectedCookies = [0, 1, 0];
@@ -76,7 +76,7 @@ final class AuthenticationContextTest extends TestCase
         $em = $this->createStub(EntityManagerInterface::class);
         $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
-        $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
+        $import = $this->createStub(AbstractImport::class);
         $import->method('validateEntry')->willReturn(true);
         $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage): never {
             self::assertSame($user, $storage->getToken()->getUser());
@@ -103,7 +103,7 @@ final class AuthenticationContextTest extends TestCase
         $em->expects(self::never())->method('flush');
         $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
-        $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
+        $import = $this->createMock(AbstractImport::class);
         $import->method('validateEntry')->willReturnCallback(static function () use ($user, $storage): bool {
             self::assertSame($user, $storage->getToken()->getUser());
 
@@ -126,7 +126,7 @@ final class AuthenticationContextTest extends TestCase
         $em->expects(self::never())->method('clear');
         $repository = $this->createMock(UserRepository::class);
         $repository->method('find')->willReturn($user);
-        $import = $this->getMockBuilder(AbstractImport::class)->disableOriginalConstructor()->getMockForAbstractClass();
+        $import = $this->createStub(AbstractImport::class);
         $import->method('validateEntry')->willReturn(true);
         $import->method('parseEntry')->willReturnCallback(static function () use ($user, $storage): Entry {
             self::assertSame($user, $storage->getToken()->getUser());
