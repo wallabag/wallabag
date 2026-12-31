@@ -296,6 +296,31 @@ final class ContentProxyTest extends TestCase
         $this->assertFalse($entry->isNotParsed());
     }
 
+    public function testSuccessfulReloadMarksEntryAsParsed(): void
+    {
+        $graby = $this->getMockBuilder(Graby::class)
+            ->onlyMethods(['fetchContent'])
+            ->disableOriginalConstructor()
+            ->getMock();
+        $graby->method('fetchContent')
+            ->willReturn([
+                'html' => 'this is my content',
+                'title' => 'this is my title',
+                'url' => 'http://1.1.1.1',
+            ]);
+
+        $proxy = new ContentProxy($graby, $this->getTaggerMock(), $this->getRuleBasedIgnoreOriginProcessorMock(), $this->getValidator(), $this->getLogger(), $this->fetchingErrorMessage);
+        $entry = new Entry(new User());
+        $entry->setUrl('http://1.1.1.1');
+        $entry->setContent($this->fetchingErrorMessage);
+        $entry->setNotParsed(true);
+
+        $proxy->updateEntry($entry, 'http://1.1.1.1');
+
+        $this->assertSame('this is my content', $entry->getContent());
+        $this->assertFalse($entry->isNotParsed());
+    }
+
     public function testWithContentAndEmptyProvidedContent(): void
     {
         $tagger = $this->getTaggerMock();
