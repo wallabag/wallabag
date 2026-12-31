@@ -145,9 +145,6 @@ readonly class MainMenuBuilder
                     ],
                 ],
             ]);
-        }
-
-        if ($this->authorization->isGranted('LIST_ENTRIES')) {
             $menu->addChild('domains', [
                 'route' => 'domain',
                 'label' => 'menu.left.domains',
