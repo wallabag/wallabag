@@ -61,6 +61,8 @@ After changing configuration in production, clear the cache with
 | WALLABAG_REMEMBER_ME_COOKIE_NAME | Name of the "remember me" cookie | `REMEMBERME` |
 | WALLABAG_TRUSTED_DEVICE_COOKIE_NAME | Name of the two-factor trusted device cookie | `wllbg_trusted_computer` |
 | WALLABAG_FETCH_BLOCKED_HOSTS | Optional comma-separated hostname deny-list for outgoing fetches | empty |
+| WALLABAG_REMOTE_USER_HEADER | Request header in which a [trusted reverse proxy](#sign-in-through-a-trusted-reverse-proxy) sends the username of the signed-in user. Empty disables it | empty |
+| WALLABAG_REMOTE_USER_TRUSTED_PROXIES | Comma-separated IP addresses or CIDR ranges allowed to send that header | empty |
 | WALLABAG_UPDATE_CHECK | Check once a day on wallabag.org if a new version is available, and show it to the admins | `1` |
 | WALLABAG_OAUTH_ACCESS_TOKEN_LIFETIME | OAuth access-token lifetime in seconds | `3600` |
 | WALLABAG_OAUTH_REFRESH_TOKEN_LIFETIME | OAuth refresh-token lifetime in seconds | `1209600` |
@@ -165,6 +167,57 @@ This setting is an operator-managed hostname deny-list, not complete SSRF
 protection. It does not resolve DNS names or classify public and private address
 ranges. Use network-level egress controls when requests must be isolated from
 internal services.
+
+### Sign-in through a trusted reverse proxy
+
+If wallabag runs behind a reverse proxy that already signs users in (an OpenID
+Connect, SAML or LDAP authentication middleware, Authelia, Authentik, oauth2-proxy,
+etc.), wallabag can trust the proxy instead of showing its own login form.
+
+```dotenv
+WALLABAG_REMOTE_USER_HEADER=X-Remote-User
+WALLABAG_REMOTE_USER_TRUSTED_PROXIES=10.0.0.5,fd00::/64
+```
+
+On each web request from one of the trusted addresses that carries the header,
+wallabag signs in the existing account whose username is the header value.
+Email addresses are not matched, so configure the proxy to send the wallabag
+username.
+
+The proxy verifies the identity, but wallabag picks the account only by its
+username. Create the accounts used for this sign-in yourself, with the usernames
+the proxy sends, and keep public registration disabled
+(`WALLABAG_REGISTRATION_ENABLED=0`). Otherwise someone could register the
+username of another person before their account exists.
+
+- Accounts are never created: an unknown or disabled account gets the usual
+  login form, and password sign-in keeps working.
+- The two-factor challenge is skipped for these sign-ins. Enforce two-factor
+  authentication in the proxy instead.
+- When the proxy sends another user, the session switches to that user. When it
+  stops sending the header, a session it opened ends. Sessions opened with a
+  password are not affected, and repeated requests for the signed-in user keep
+  the existing session without a new login.
+- `Log out` ends the wallabag session only: the next request is signed in again
+  while the proxy still sends the header. Use the proxy's own logout.
+- The API and the OAuth token endpoint ignore the header without looking up an
+  account. They, the feeds (`/feed`), the OPDS catalog (`/opds`) and public share
+  links (`/share`) work without a web session, so keep them out of the proxy's
+  authentication when mobile apps, browser extensions, feed readers or
+  e-readers must reach them.
+
+{{< callout type="warning" >}}
+Anyone who can set this header on a request that reaches wallabag from a trusted
+address can sign in as any user. The proxy must authenticate every request it
+forwards with the header, and must remove or overwrite a header with that name
+sent by the client, including on paths it does not authenticate. List only the
+proxy's own addresses in `WALLABAG_REMOTE_USER_TRUSTED_PROXIES`, as wallabag
+sees them: the address of the connection, not `X-Forwarded-For`. Without a
+trusted address, the header is ignored.
+{{< /callout >}}
+
+After changing these values in production, run
+`bin/console cache:clear --env=prod`.
 
 ## Service variables
 
