@@ -234,12 +234,20 @@ class TagController extends AbstractController
                 $tag->getId(),
             );
 
+            $tagsReady = [$newTag->getLabel() => $newTag];
+
             foreach ($entries as $entry) {
-                $this->tagsAssigner->assignTagsToEntry(
+                $assignedTags = $this->tagsAssigner->assignTagsToEntry(
                     $entry,
                     $newTag->getLabel(),
-                    [$newTag],
+                    $tagsReady,
                 );
+
+                // Reuse the first tag for each label until the entries are flushed.
+                foreach ($assignedTags as $assignedTag) {
+                    $tagsReady[$assignedTag->getLabel()] ??= $assignedTag;
+                }
+
                 $entry->removeTag($tag);
             }
 
