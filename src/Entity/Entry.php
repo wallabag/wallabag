@@ -406,9 +406,7 @@ class Entry
 
     public function toggleStar(): static
     {
-        $this->isStarred = !$this->isStarred();
-
-        return $this;
+        return $this->updateStar(!$this->isStarred());
     }
 
     /**
