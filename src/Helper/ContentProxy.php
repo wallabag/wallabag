@@ -53,7 +53,14 @@ class ContentProxy
             || str_starts_with($suppliedHtml, ltrim($this->fetchingErrorMessage) . self::FETCHING_ERROR_DESCRIPTION_PREFIX);
 
         if ('' !== $suppliedHtml && !$isFetchingError) {
-            $content['html'] = $graby->cleanupHtml($content['html'], $url);
+            // When the caller disables content update (e.g. the API PATCH
+            // endpoint), the supplied HTML is the content they chose: only
+            // sanitize it and rewrite relative URLs, do not run it through
+            // Graby's article extractor, which would drop sections that do
+            // not score as the main content.
+            $content['html'] = $disableContentUpdate
+                ? $this->sanitizeSuppliedHtml($content['html'], $url)
+                : $graby->cleanupHtml($content['html'], $url);
         } else {
             unset($content['html']);
         }
@@ -429,5 +436,105 @@ class ContentProxy
                 $entry->setUrl($url);
                 break;
         }
+    }
+
+    /**
+     * Sanitize caller-supplied HTML without re-extracting it: rewrite
+     * relative URLs against the entry URL, keep images from leaking the
+     * referrer, then apply the same XSS filtering Graby applies to
+     * extracted content (htmLawed, already pulled in by Graby).
+     */
+    private function sanitizeSuppliedHtml(string $html, $url): string
+    {
+        $document = new \DOMDocument();
+        $previousErrors = libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="UTF-8"><html><body>' . $html . '</body></html>', \LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousErrors);
+
+        $body = $document->getElementsByTagName('body')->item(0);
+        if (null !== $body) {
+            foreach (['a' => 'href', 'img' => 'src', 'iframe' => 'src'] as $tag => $attr) {
+                foreach ($body->getElementsByTagName($tag) as $element) {
+                    if ($element->hasAttribute($attr)) {
+                        $element->setAttribute($attr, $this->resolveUrl((string) $url, trim($element->getAttribute($attr))));
+                    }
+                }
+            }
+
+            foreach ($body->getElementsByTagName('img') as $image) {
+                $image->setAttribute('referrerpolicy', 'no-referrer');
+            }
+
+            $html = '';
+            foreach ($body->childNodes as $node) {
+                $html .= $document->saveXML($node);
+            }
+        }
+
+        $html = htmLawed($html, [
+            'safe' => 1,
+            // Keep iframe, but remove meta, style and link elements.
+            'elements' => '*+iframe-meta-style-link',
+            'deny_attribute' => 'style,srcdoc',
+            'comment' => 1,
+            'cdata' => 1,
+        ]);
+
+        return trim(mb_scrub($html, 'UTF-8'));
+    }
+
+    private function resolveUrl(string $base, string $reference): string
+    {
+        if ('' === $reference || str_starts_with($reference, '#')
+            || 1 === preg_match('#^[a-z][a-z0-9+.-]*:#i', $reference)) {
+            return $reference;
+        }
+
+        $baseParts = parse_url($base);
+        if (false === $baseParts || empty($baseParts['scheme']) || empty($baseParts['host'])) {
+            return $reference;
+        }
+
+        $origin = $baseParts['scheme'] . '://' . $baseParts['host']
+            . (isset($baseParts['port']) ? ':' . $baseParts['port'] : '');
+
+        if (str_starts_with($reference, '//')) {
+            return $baseParts['scheme'] . ':' . $reference;
+        }
+
+        $referenceParts = parse_url($reference);
+        if (false === $referenceParts) {
+            return $reference;
+        }
+
+        $path = $referenceParts['path'] ?? '';
+        if ('' === $path) {
+            $path = $baseParts['path'] ?? '/';
+        } elseif (!str_starts_with($path, '/')) {
+            $basePath = $baseParts['path'] ?? '/';
+            $path = substr($basePath, 0, (int) strrpos($basePath, '/') + 1) . $path;
+        }
+
+        $segments = [];
+        foreach (explode('/', $path) as $segment) {
+            if ('..' === $segment) {
+                array_pop($segments);
+            } elseif ('.' !== $segment && '' !== $segment) {
+                $segments[] = $segment;
+            }
+        }
+        $resolved = $origin . '/' . implode('/', $segments);
+        if (str_ends_with($path, '/') && !str_ends_with($resolved, '/')) {
+            $resolved .= '/';
+        }
+        if (isset($referenceParts['query'])) {
+            $resolved .= '?' . $referenceParts['query'];
+        }
+        if (isset($referenceParts['fragment'])) {
+            $resolved .= '#' . $referenceParts['fragment'];
+        }
+
+        return $resolved;
     }
 }
