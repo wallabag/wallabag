@@ -235,12 +235,23 @@ class EntryController extends AbstractController
     /**
      * @return Response
      */
-    #[Route(path: '/bookmarklet', name: 'bookmarklet', methods: ['GET'])]
+    #[Route(path: '/bookmarklet', name: 'bookmarklet', methods: ['GET', 'POST'])]
     #[IsGranted('CREATE_ENTRIES')]
     public function addEntryViaBookmarkletAction(Request $request)
     {
+        if ('GET' === $request->getMethod()) {
+            return $this->render('Entry/bookmarklet.html.twig', [
+                'url' => $request->query->get('url'),
+            ]);
+        }
+
+        $token = $request->request->get('token');
+        if (!\is_string($token) || !$this->isCsrfTokenValid('bookmarklet', $token)) {
+            throw new BadRequestHttpException('Bad CSRF token.');
+        }
+
         $entry = new Entry($this->getUser());
-        $entry->setUrl($request->query->get('url'));
+        $entry->setUrl($request->request->get('url'));
 
         if (false === $this->checkIfEntryAlreadyExists($entry)) {
             $this->addFlash('notice', $this->updateEntry($entry));

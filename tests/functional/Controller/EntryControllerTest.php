@@ -117,10 +117,21 @@ class EntryControllerTest extends WallabagTestCase
 
         $this->assertCount(5, $crawler->filter($this->entryDataTestAttribute));
 
-        // Good URL
-        $client->request('GET', '/bookmarklet', [
+        // Good URL: the GET only shows a confirmation form, it must not
+        // create the entry yet.
+        $crawler = $client->request('GET', '/bookmarklet', [
             'url' => $this->url,
         ]);
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $client->request('GET', '/');
+        $crawler = $client->followRedirect();
+        $this->assertCount(5, $crawler->filter($this->entryDataTestAttribute));
+
+        $crawler = $client->request('GET', '/bookmarklet', [
+            'url' => $this->url,
+        ]);
+        $form = $crawler->filter('form[name=bookmarklet]')->form();
+        $client->submit($form);
         $this->assertSame(302, $client->getResponse()->getStatusCode());
         $client->followRedirect();
         $client->request('GET', '/');
@@ -134,6 +145,18 @@ class EntryControllerTest extends WallabagTestCase
             ->findByUrlAndUserId($this->url, $this->getLoggedInUserId());
         $em->remove($entry);
         $em->flush();
+    }
+
+    public function testPostNewViaBookmarkletWithoutCsrfToken(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $client->request('POST', '/bookmarklet', [
+            'url' => $this->url,
+        ]);
+
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
     }
 
     public function testPostNewEmpty(): void

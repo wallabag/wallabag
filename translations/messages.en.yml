@@ -337,6 +337,10 @@ entry:
         placeholder: http://website.com
         form_new:
             url_label: Url
+    bookmarklet:
+        page_title: Save entry
+        confirm: Save this entry?
+        save: Save
     search:
         placeholder: What are you looking for?
     edit:
