@@ -5,6 +5,7 @@ namespace Wallabag\Tests\Integration\Repository;
 use Craue\ConfigBundle\Util\Config;
 use Laminas\Feed\Reader\Entry\EntryInterface;
 use Laminas\Feed\Reader\Exception\ExceptionInterface as ReaderException;
+use Laminas\Feed\Reader\Reader;
 use OldSound\RabbitMqBundle\RabbitMq\ProducerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -145,6 +146,32 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         }
     }
 
+    public function testMediaImagesPreferTheirThumbnailAndSkipAdultRatingsInheritedFromTheGroupOrTheItem(): void
+    {
+        $adult = '<media:rating scheme="urn:simple">adult</media:rating>';
+        $image = static fn (string $inner = ''): string => '<media:content url="https://example.org/original.jpg" type="image/jpeg" width="800">' . $inner . '</media:content>';
+
+        $this->assertMediaImages('', [
+            'plain' => [$image(), 'https://example.org/original.jpg'],
+            'thumbnail' => [$image('<media:thumbnail url="https://example.org/thumb.jpg"/>'), 'https://example.org/thumb.jpg'],
+            'own-adult' => [$image($adult), null],
+            'item-adult' => [$adult . $image(), null],
+            'group-adult' => ['<media:group>' . $adult . $image() . '</media:group>', null],
+            'own-nonadult' => [$adult . $image('<media:rating scheme="urn:simple">nonadult</media:rating>'), 'https://example.org/original.jpg'],
+            'other-scheme' => [$image('<media:rating scheme="urn:mpaa">adult</media:rating>'), 'https://example.org/original.jpg'],
+        ]);
+    }
+
+    public function testMediaImagesSkipAdultRatingsInheritedFromTheChannel(): void
+    {
+        $image = static fn (string $inner = ''): string => '<media:content url="https://example.org/original.jpg" type="image/jpeg">' . $inner . '</media:content>';
+
+        $this->assertMediaImages('<media:rating scheme="urn:simple">adult</media:rating>', [
+            'inherited' => [$image(), null],
+            'own-nonadult' => [$image('<media:rating scheme="urn:simple">nonadult</media:rating>'), 'https://example.org/original.jpg'],
+        ]);
+    }
+
     public function testRefreshStoresAtMostTenNewArticlesAndRemembersTheirUrls(): void
     {
         $em = $this->getEntityManager();
@@ -247,6 +274,88 @@ class FeedFetcherPersistenceTest extends WallabagKernelTestCase
         ]));
         self::assertNotNull($items->find($older->getId()));
         self::assertCount(0, $items->findPending($feed));
+    }
+
+    public function testTitleGeneratedFromTheDescriptionIsOnlyAFallbackWhenSavingTheArticle(): void
+    {
+        $em = $this->getEntityManager();
+        $owner = $this->getUser('admin');
+        $feed = (new FeedUrl($owner))->setTitle('Toots')->setUrl('https://example.org/toots');
+        $em->persist($feed);
+        $em->flush();
+
+        $entries = [];
+
+        foreach (['fetched', 'failing'] as $name) {
+            $entry = $this->entry('https://example.org/toot/' . $name);
+            $entry->method('getDescription')->willReturn('<p>A ' . $name . ' toot without a title</p>');
+            $entries[] = $entry;
+        }
+        $titled = $this->entry('https://example.org/toot/titled');
+        $titled->method('getTitle')->willReturn('Feed title');
+        $entries[] = $titled;
+        $reader = $this->createMock(FeedReader::class);
+        $reader->method('read')->willReturn(['url' => $feed->getUrl(), 'entries' => $entries]);
+
+        $content = $this->createMock(ContentProxy::class);
+        $content->method('updateEntry')->willReturnCallback(static function (Entry $entry, string $url, array $content): void {
+            if (!str_ends_with($url, 'failing')) {
+                $entry->setTitle($content['title'] ?? 'Fetched title');
+            }
+        });
+        static::getContainer()->set(ContentProxy::class, $content);
+
+        self::assertSame(3, $this->createFetcher($reader)->fetch($feed));
+
+        $items = $em->getRepository(FeedItem::class);
+        $import = static::getContainer()->get(FeedsImport::class);
+        $expected = [
+            'fetched' => ['A fetched toot without a title', 'Fetched title'],
+            'failing' => ['A failing toot without a title', 'A failing toot without a title'],
+            'titled' => ['Feed title', 'Feed title'],
+        ];
+
+        foreach ($expected as $name => [$listTitle, $savedTitle]) {
+            $item = $items->findOneBy(['feed' => $feed, 'url' => 'https://example.org/toot/' . $name]);
+            self::assertSame($listTitle, $item->getTitle());
+
+            $import->importItem($owner, $item->getUrl(), $item->getTitle(), null, null, $item->isTitleGenerated());
+            $em->flush();
+
+            $saved = $em->getRepository(Entry::class)->findOneBy(['user' => $owner->getId(), 'url' => $item->getUrl()]);
+            self::assertInstanceOf(Entry::class, $saved);
+            self::assertSame($savedTitle, $saved->getTitle());
+        }
+    }
+
+    /**
+     * @param array<string, array{string, ?string}> $items
+     */
+    private function assertMediaImages(string $channelXml, array $items): void
+    {
+        $em = $this->getEntityManager();
+        $feed = (new FeedUrl($this->getUser('admin')))->setTitle('Toots')->setUrl('https://example.org/toots');
+        $em->persist($feed);
+        $em->flush();
+
+        $xml = '<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Toots</title><link>https://example.org</link>' . $channelXml;
+
+        foreach ($items as $name => [$itemXml]) {
+            $xml .= '<item><link>https://example.org/toot/' . $name . '</link>' . $itemXml . '</item>';
+        }
+
+        $reader = $this->createMock(FeedReader::class);
+        $reader->method('read')->willReturn([
+            'url' => $feed->getUrl(),
+            'entries' => iterator_to_array(Reader::importString($xml . '</channel></rss>')),
+        ]);
+
+        self::assertSame(\count($items), $this->createFetcher($reader)->fetch($feed));
+
+        foreach ($items as $name => [, $expected]) {
+            $item = $em->getRepository(FeedItem::class)->findOneBy(['feed' => $feed, 'url' => 'https://example.org/toot/' . $name]);
+            self::assertSame($expected, $item->getImage(), $name);
+        }
     }
 
     private function createFetcher(FeedReader $reader): FeedFetcher
