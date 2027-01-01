@@ -201,7 +201,7 @@
         "symfony/process": "^5.4.54",
         "symfony/var-dumper": "^5.4.57",
         "symfony/web-profiler-bundle": "^5.4.57",
-        "vincentlanglet/twig-cs-fixer": "4.2.0"
+        "vincentlanglet/twig-cs-fixer": "4.2.1"
     },
     "replace": {
         "symfony/polyfill-php54": "*",
