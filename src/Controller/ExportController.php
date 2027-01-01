@@ -46,7 +46,7 @@ class ExportController extends AbstractController
      *
      * @return Response
      */
-    #[Route(path: '/export/{category}.{format}', name: 'export_entries', methods: ['GET'], requirements: ['format' => 'epub|pdf|json|xml|txt|csv|md', 'category' => 'all|unread|starred|archive|tag_entries|untagged|search|annotated|same_domain'])]
+    #[Route(path: '/export/{category}.{format}', name: 'export_entries', methods: ['GET'], requirements: ['format' => 'epub|pdf|json|xml|txt|csv|md', 'category' => 'all|unread|starred|archive|tag_entries|untagged|search|annotated|same_domain|domain_entries'])]
     #[IsGranted('EXPORT_ENTRIES')]
     public function downloadEntriesAction(Request $request, EntryRepository $entryRepository, TagRepository $tagRepository, EntriesExport $entriesExport, FilterBuilderUpdaterInterface $filterBuilderUpdater, string $format, string $category, int $entry = 0)
     {
@@ -72,6 +72,15 @@ class ExportController extends AbstractController
                 );
 
                 $title = 'Same domain';
+            } elseif ('domain_entries' === $category) {
+                $domain = (string) $request->query->get('domain');
+
+                $qb = $entryRepository->getBuilderForDomainByUser(
+                    $this->getUser()->getId(),
+                    $domain,
+                );
+
+                $title = 'Domain ' . $domain;
             } elseif ('search' === $category) {
                 $searchTerm = $request->query->all('search_entry')['term'] ?? '';
                 $currentRoute = $request->query->get('currentRoute') ?? '';

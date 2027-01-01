@@ -89,7 +89,7 @@ final class MainMenuBuilderTest extends TestCase
     {
         yield 'none' => [[], []];
         yield 'tags only' => [['LIST_TAGS'], ['tags']];
-        yield 'entries only' => [['LIST_ENTRIES'], ['unread', 'starred', 'archive', 'annotated', 'all']];
+        yield 'entries only' => [['LIST_ENTRIES'], ['unread', 'starred', 'archive', 'annotated', 'all', 'domains']];
         yield 'signed-in user' => [['ROLE_USER'], ['feeds']];
     }
 }

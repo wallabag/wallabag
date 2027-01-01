@@ -2402,6 +2402,61 @@ class EntryControllerTest extends WallabagTestCase
         $this->assertCount(4, $crawler->filter('ol.entries > li'));
     }
 
+    public function testListDomains(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/domain/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(2, $crawler->filter('ul.domain-chip-list li.domain-chip'));
+
+        $firstChip = $crawler->filter('ul.domain-chip-list li.domain-chip')->eq(0)->text();
+        $this->assertStringContainsString('domain.io', $firstChip);
+        $this->assertStringContainsString('(5)', $firstChip);
+        $this->assertSame('/domain/list/domain.io', $crawler->filter('ul.domain-chip-list li.domain-chip a')->eq(0)->attr('href'));
+
+        $secondChip = $crawler->filter('ul.domain-chip-list li.domain-chip')->eq(1)->text();
+        $this->assertStringContainsString('redirect.io', $secondChip);
+        $this->assertStringContainsString('(1)', $secondChip);
+    }
+
+    public function testListDomainsIsScopedToTheLoggedInUser(): void
+    {
+        $this->logInAs('bob');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/domain/list');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(1, $crawler->filter('ul.domain-chip-list li.domain-chip'));
+        $this->assertStringContainsString('domain.io', $crawler->filter('ul.domain-chip-list li.domain-chip')->text());
+        $this->assertStringContainsString('(1)', $crawler->filter('ul.domain-chip-list li.domain-chip')->text());
+        $this->assertStringNotContainsString('redirect.io', $crawler->text());
+    }
+
+    public function testListEntriesForDomain(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $crawler = $client->request('GET', '/domain/list/domain.io');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(5, $crawler->filter($this->entryDataTestAttribute));
+
+        $crawler = $client->request('GET', '/domain/list/redirect.io');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(1, $crawler->filter($this->entryDataTestAttribute));
+
+        $crawler = $client->request('GET', '/domain/list/unknown.example');
+
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertCount(0, $crawler->filter($this->entryDataTestAttribute));
+    }
+
     /**
      * @dataProvider provideDefaultViews
      */

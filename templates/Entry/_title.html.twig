@@ -14,6 +14,8 @@
     {{ 'entry.page_titles.untagged'|trans }}
 {% elseif current_route == 'same_domain' %}
     {{ 'entry.page_titles.same_domain'|trans }}
+{% elseif current_route == 'domain_entries' %}
+    {{ 'entry.page_titles.filtered_domain'|trans }} {{ domain }}
 {% elseif current_route == 'annotated' %}
     {{ 'entry.page_titles.with_annotations'|trans }}
 {% else %}

@@ -31,6 +31,8 @@
     {% set export_filters = {search_entry: {term: searchTerm}, currentRoute: current_route_from_query_params} %}
 {% elseif export_category == 'same_domain' %}
     {% set export_filters = {entry: app.request.attributes.get('id')} %}
+{% elseif export_category == 'domain_entries' %}
+    {% set export_filters = {domain: domain} %}
 {% endif %}
 {% if has_filters and app.request.query.has('entry_filter') %}
     {% set export_filters = export_filters|merge({entry_filter: app.request.query.all('entry_filter')}) %}
