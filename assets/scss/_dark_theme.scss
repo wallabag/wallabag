@@ -136,6 +136,10 @@
     color: #abb2bf;
   }
 
+  [type="checkbox"]:required:not(:checked) + span::before {
+    border-color: #9e9e9e;
+  }
+
   input[type="url"]:not(.browser-default):disabled {
     color: #9e9e9e;
   }
