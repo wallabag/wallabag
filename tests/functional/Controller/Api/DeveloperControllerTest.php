@@ -58,6 +58,24 @@ class DeveloperControllerTest extends WallabagTestCase
         $this->assertResponseStatusCodeSame(200);
     }
 
+    public function testCreateClientWithRedirectUri(): void
+    {
+        $this->logInAsUsingHttp('admin');
+        $client = $this->getTestClient();
+        $crawler = $client->request('GET', '/developer/client/create');
+        $redirectUri = 'https://example.com/callback?from=desktop&workspace=1';
+        $client->submit($crawler->filter('button[id=client_save]')->form(), [
+            'client[name]' => 'My app',
+            'client[redirect_uris]' => $redirectUri,
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->getEntityManager()->clear();
+        $apiClient = $this->getEntityManager()->getRepository(Client::class)->findOneBy(['name' => 'My app']);
+        $this->assertNotNull($apiClient);
+        $this->assertSame([$redirectUri], $apiClient->getRedirectUris());
+    }
+
     public function testListingClient(): void
     {
         $adminClient = $this->createApiClientForUser('admin');
