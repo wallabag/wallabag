@@ -276,6 +276,13 @@ class DownloadImagesTest extends TestCase
         );
     }
 
+    public function testSrcsetRequiresPositiveIntegerWidths()
+    {
+        $html = '<img src="base.png" srcset="bad.png 1.5w, dense.png 1.5x, zero.png 0w, wide.png 640w">';
+
+        $this->assertSame(['base.png', 'dense.png', 'wide.png'], DownloadImages::extractImagesUrlsFromHtml($html));
+    }
+
     public function testProcessHtmlWithDecimalPixelDensity()
     {
         $httpMockClient = new HttpMockClient();
@@ -288,12 +295,12 @@ class DownloadImagesTest extends TestCase
 
         $res = $download->processHtml(
             123,
-            '<img src="' . self::PUBLIC_HTTPS_BASE . '/220px-cat.png" srcset="' . self::PUBLIC_HTTPS_BASE . '/330px-cat.png 1.5x, ' . self::PUBLIC_HTTPS_BASE . '/440px-cat.png 2x">',
+            '<img src="' . self::PUBLIC_HTTPS_BASE . '/220px-cat.png" srcset="' . self::PUBLIC_HTTPS_BASE . '/330px-cat.png 1.5x, ' . self::PUBLIC_HTTPS_BASE . '/invalid.png 1.5w, ' . self::PUBLIC_HTTPS_BASE . '/440px-cat.png 2x">',
             self::PUBLIC_HTTPS_BASE . '/wiki/Cat'
         );
 
         $this->assertSame(
-            '<img src="' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/220px-cat.png', 'png') . '" srcset="' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/330px-cat.png', 'png') . ' 1.5x, ' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/440px-cat.png', 'png') . ' 2x">',
+            '<img src="' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/220px-cat.png', 'png') . '" srcset="' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/330px-cat.png', 'png') . ' 1.5x, ' . self::PUBLIC_HTTPS_BASE . '/invalid.png 1.5w, ' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/440px-cat.png', 'png') . ' 2x">',
             $res
         );
         $this->assertCount(3, $httpMockClient->getRequests());

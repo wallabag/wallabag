@@ -405,17 +405,11 @@ class DownloadImages
             $srcsetAttribute = $iterator->current()->getAttribute('srcset');
 
             if ('' !== $srcsetAttribute) {
-                // Couldn't start with " OR ' OR a white space
-                // Could be one or more white space
-                // Must be one or more digits, with optional decimals, followed by w OR x
-                $pattern = "/(?:[^\"'\s]+\s*(?:\d+(?:\.\d+)?[wx])+)/";
+                // Widths are positive integers; only pixel densities can have a decimal part.
+                // Capture the URL separately so an invalid descriptor cannot become a URL.
+                $pattern = "/(?:^|,)\s*([^\"'\s]+)\s+(?:0*[1-9]\d*w|\d+(?:\.\d+)?x)(?=\s*(?:,|$))/";
                 preg_match_all($pattern, $srcsetAttribute, $matches);
-
-                $srcset = \call_user_func_array('array_merge', $matches);
-                $srcsetUrls = array_map(function ($src) {
-                    return trim(explode(' ', $src, 2)[0]);
-                }, $srcset);
-                $urls = array_merge($srcsetUrls, $urls);
+                $urls = array_merge($matches[1], $urls);
             }
 
             $iterator->next();
