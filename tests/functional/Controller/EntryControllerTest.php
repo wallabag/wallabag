@@ -117,10 +117,21 @@ class EntryControllerTest extends WallabagTestCase
 
         $this->assertCount(5, $crawler->filter($this->entryDataTestAttribute));
 
-        // Good URL
-        $client->request('GET', '/bookmarklet', [
+        // Good URL: the GET only shows a confirmation form, it must not
+        // create the entry yet.
+        $crawler = $client->request('GET', '/bookmarklet', [
             'url' => $this->url,
         ]);
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $client->request('GET', '/');
+        $crawler = $client->followRedirect();
+        $this->assertCount(5, $crawler->filter($this->entryDataTestAttribute));
+
+        $crawler = $client->request('GET', '/bookmarklet', [
+            'url' => $this->url,
+        ]);
+        $form = $crawler->filter('form[name=bookmarklet]')->form();
+        $client->submit($form);
         $this->assertSame(302, $client->getResponse()->getStatusCode());
         $client->followRedirect();
         $client->request('GET', '/');
@@ -134,6 +145,114 @@ class EntryControllerTest extends WallabagTestCase
             ->findByUrlAndUserId($this->url, $this->getLoggedInUserId());
         $em->remove($entry);
         $em->flush();
+    }
+
+    public function testPostNewViaBookmarkletWithoutCsrfToken(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $userId = $this->getLoggedInUserId();
+        $count = $this->countEntries($client, $userId);
+
+        // No token at all.
+        $client->request('POST', '/bookmarklet', [
+            'url' => 'https://example.com/bookmarklet-no-token',
+        ]);
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+
+        // A wrong token is rejected the same way.
+        $client->request('POST', '/bookmarklet', [
+            'url' => 'https://example.com/bookmarklet-wrong-token',
+            'token' => 'not-a-valid-token',
+        ]);
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+
+        $this->assertSame($count, $this->countEntries($client, $userId));
+    }
+
+    public function testPostNewViaBookmarkletWithoutUrl(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $userId = $this->getLoggedInUserId();
+        $count = $this->countEntries($client, $userId);
+
+        $crawler = $client->request('GET', '/bookmarklet', [
+            'url' => 'https://example.com/bookmarklet-missing-url',
+        ]);
+        $token = $crawler->filter('input[name=token]')->attr('value');
+
+        // Valid token, but no URL: must be a 400, not a TypeError.
+        $client->request('POST', '/bookmarklet', [
+            'token' => $token,
+        ]);
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+
+        // A blank URL is rejected too.
+        $client->request('POST', '/bookmarklet', [
+            'url' => '   ',
+            'token' => $token,
+        ]);
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+
+        $this->assertSame($count, $this->countEntries($client, $userId));
+    }
+
+    public function testGetBookmarkletEscapesUrlAndDoesNotSave(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $userId = $this->getLoggedInUserId();
+        $count = $this->countEntries($client, $userId);
+
+        $crawler = $client->request('GET', '/bookmarklet', [
+            'url' => 'https://example.com/"><script>alert(1)</script>',
+        ]);
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $html = $client->getResponse()->getContent();
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+
+        // HEAD renders the same safe page and saves nothing.
+        $client->request('HEAD', '/bookmarklet', [
+            'url' => 'https://example.com/bookmarklet-head',
+        ]);
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        // Missing or blank URL on the confirmation page is a 400.
+        $client->request('GET', '/bookmarklet');
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+        $client->request('GET', '/bookmarklet', ['url' => '  ']);
+        $this->assertSame(400, $client->getResponse()->getStatusCode());
+
+        $this->assertSame($count, $this->countEntries($client, $userId));
+    }
+
+    public function testPostNewViaBookmarkletDuplicate(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $userId = $this->getLoggedInUserId();
+        $count = $this->countEntries($client, $userId);
+
+        // http://0.0.0.0/entry1 is already saved by admin in the fixtures:
+        // confirming again must not create a second entry.
+        $crawler = $client->request('GET', '/bookmarklet', [
+            'url' => 'http://0.0.0.0/entry1',
+        ]);
+        $form = $crawler->filter('form[name=bookmarklet]')->form();
+        $client->submit($form);
+
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame($count, $this->countEntries($client, $userId));
+    }
+
+    private function countEntries($client, $userId): int
+    {
+        return $client->getContainer()
+            ->get(EntityManagerInterface::class)
+            ->getRepository(Entry::class)
+            ->countAllEntriesByUser($userId);
     }
 
     public function testPostNewEmpty(): void
