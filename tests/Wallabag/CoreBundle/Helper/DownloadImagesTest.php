@@ -276,6 +276,29 @@ class DownloadImagesTest extends TestCase
         );
     }
 
+    public function testProcessHtmlWithDecimalPixelDensity()
+    {
+        $httpMockClient = new HttpMockClient();
+        $httpMockClient->setDefaultResponse(new Response(200, ['content-type' => 'image/png'], file_get_contents(__DIR__ . '/../fixtures/unnamed.png')));
+
+        $logHandler = new TestHandler();
+        $logger = new Logger('test', [$logHandler]);
+
+        $download = new DownloadImages($httpMockClient, sys_get_temp_dir() . '/wallabag_test', 'http://wallabag.io/', $logger);
+
+        $res = $download->processHtml(
+            123,
+            '<img src="' . self::PUBLIC_HTTPS_BASE . '/220px-cat.png" srcset="' . self::PUBLIC_HTTPS_BASE . '/330px-cat.png 1.5x, ' . self::PUBLIC_HTTPS_BASE . '/440px-cat.png 2x">',
+            self::PUBLIC_HTTPS_BASE . '/wiki/Cat'
+        );
+
+        $this->assertSame(
+            '<img src="' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/220px-cat.png', 'png') . '" srcset="' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/330px-cat.png', 'png') . ' 1.5x, ' . $this->assetUrlFor(self::PUBLIC_HTTPS_BASE . '/440px-cat.png', 'png') . ' 2x">',
+            $res
+        );
+        $this->assertCount(3, $httpMockClient->getRequests());
+    }
+
     public function testProcessSingleImageWithSvg()
     {
         $httpMockClient = new HttpMockClient();
