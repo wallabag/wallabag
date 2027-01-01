@@ -1,0 +1,3 @@
+<form id="logout-form" action="{{ path('fos_user_security_logout') }}" method="post" data-shortcuts-target="logout" hidden>
+    <input type="hidden" name="token" value="{{ csrf_token('logout') }}"/>
+</form>

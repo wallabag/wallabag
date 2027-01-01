@@ -114,7 +114,9 @@ readonly class AccountMenuBuilder
         $menu->addChild('logout', [
             'route' => 'fos_user_security_logout',
             'label' => 'menu.left.logout',
+            'linkAttributes' => ['form' => 'logout-form'],
             'extras' => [
+                'kind' => 'submit',
                 'icon' => 'input',
             ],
         ]);

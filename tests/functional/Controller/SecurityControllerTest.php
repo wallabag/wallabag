@@ -3,6 +3,8 @@
 namespace Wallabag\Tests\Functional\Controller;
 
 use Symfony\Component\Dotenv\Dotenv;
+use Symfony\Component\HttpFoundation\Response;
+use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
 use Wallabag\Tests\Functional\WallabagTestCase;
 
@@ -49,6 +51,82 @@ class SecurityControllerTest extends WallabagTestCase
         $client->request('GET', '/config');
         $this->assertResponseIsSuccessful();
         $this->assertSame('admin', $this->getLoggedInUser()->getUsername());
+    }
+
+    public function testLogoutRouteAcceptsOnlyPost(): void
+    {
+        $route = $this->getTestClient()->getContainer()->get('router')->getRouteCollection()->get('fos_user_security_logout');
+
+        $this->assertNotNull($route);
+        $this->assertSame(['POST'], $route->getMethods());
+    }
+
+    /**
+     * @dataProvider provideRejectedLogoutRequests
+     */
+    public function testRejectedLogoutKeepsSessionAuthenticated(string $method, array $parameters, int $expectedStatus): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $client->request($method, '/logout', $parameters);
+        $this->assertResponseStatusCodeSame($expectedStatus);
+
+        $client->request('GET', '/config');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public static function provideRejectedLogoutRequests(): iterable
+    {
+        yield 'GET' => ['GET', [], Response::HTTP_METHOD_NOT_ALLOWED];
+
+        // Wallabag renders access-denied errors as not found.
+        yield 'POST without token' => ['POST', [], Response::HTTP_NOT_FOUND];
+        yield 'POST with invalid token' => ['POST', ['token' => 'invalid-token'], Response::HTTP_NOT_FOUND];
+    }
+
+    public function testReaderLogsOutWithCsrfToken(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $entry = $this->getEntityManager()->getRepository(Entry::class)->findOneByUsernameAndNotArchived('admin');
+        $crawler = $client->request('GET', '/view/' . $entry->getId());
+        $target = $crawler->filter('form#logout-form[data-shortcuts-target="logout"]');
+
+        $this->assertCount(1, $target);
+        $form = $target->form();
+        $this->assertSame('POST', $form->getMethod());
+        $this->assertNotEmpty($form->getPhpValues()['token']);
+
+        $client->submit($form);
+        $this->assertResponseRedirects();
+        $this->assertSame('/', parse_url($client->getResponse()->headers->get('Location') ?? '', \PHP_URL_PATH));
+
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects();
+        $this->assertSame('/login', parse_url($client->getResponse()->headers->get('Location') ?? '', \PHP_URL_PATH));
+    }
+
+    public function testAccountMenuLogsOutWithCsrfToken(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $crawler = $client->request('GET', '/config');
+        $button = $crawler->filter('button[type="submit"][form="logout-form"]');
+
+        $this->assertCount(1, $button);
+        $this->assertSelectorExists('form#logout-form[data-shortcuts-target="logout"]');
+        $form = $button->form();
+        $this->assertSame('POST', $form->getMethod());
+        $this->assertNotEmpty($form->getPhpValues()['token']);
+
+        $client->submit($form);
+        $this->assertResponseRedirects();
+        $this->assertSame('/', parse_url($client->getResponse()->headers->get('Location') ?? '', \PHP_URL_PATH));
+
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects();
+        $this->assertSame('/login', parse_url($client->getResponse()->headers->get('Location') ?? '', \PHP_URL_PATH));
     }
 
     public function testLoginAcceptsExistingSaltedPasswordHash(): void
@@ -108,14 +186,39 @@ class SecurityControllerTest extends WallabagTestCase
 
         $this->logInAsUsingHttp('bob');
         $this->assertResponseRedirects('http://localhost/developer');
-        $client->followRedirect();
+        $crawler = $client->followRedirect();
         $this->assertResponseIsSuccessful();
         $this->assertSame('fr', $client->getRequest()->getLocale());
 
-        $client->request('GET', '/logout');
+        $client->submit($crawler->filter('form#logout-form')->form());
         $this->assertResponseRedirects();
         $client->request('GET', '/developer');
         $this->assertResponseRedirects('http://localhost/login');
+    }
+
+    public function testCancelTwoFactorAuthenticationLogsOutWithCsrfToken(): void
+    {
+        $client = $this->getTestClient();
+        $em = $this->getEntityManager();
+        $user = $em->getRepository(User::class)->findOneByUsername('admin');
+        $user->setGoogleAuthenticatorSecret('26LDIHYGHNELOQEM');
+        $user->setGoogleAuthenticator(true);
+        $em->flush();
+
+        $this->logInAsUsingHttp('admin');
+        $crawler = $client->request('GET', '/2fa');
+        $this->assertSelectorExists('button[type="submit"][form="logout-form"]');
+        $form = $crawler->filter('form#logout-form[data-shortcuts-target="logout"]')->form();
+        $this->assertSame('POST', $form->getMethod());
+        $this->assertNotEmpty($form->getPhpValues()['token']);
+
+        $client->submit($form);
+        $this->assertResponseRedirects();
+        $this->assertSame('/', parse_url($client->getResponse()->headers->get('Location') ?? '', \PHP_URL_PATH));
+
+        $client->request('GET', '/config');
+        $this->assertResponseRedirects();
+        $this->assertSame('/login', parse_url($client->getResponse()->headers->get('Location') ?? '', \PHP_URL_PATH));
     }
 
     public function testEnabledRegistration(): void

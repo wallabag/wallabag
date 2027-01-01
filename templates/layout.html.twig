@@ -16,6 +16,9 @@
 {% endblock %}
 
 {% block header %}
+    {% if app.user %}
+        {% include 'Authentication/logout_form.html.twig' %}
+    {% endif %}
 {% endblock %}
 
 {% block messages %}
