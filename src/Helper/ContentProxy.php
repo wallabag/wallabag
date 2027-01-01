@@ -179,6 +179,8 @@ class ContentProxy
         try {
             // (it's inside the try/catch in case of fail to be parse time string)
             $date = new \DateTime($date);
+            // Doctrine reads the offset-free datetime column in the default time zone.
+            $date->setTimezone(new \DateTimeZone(date_default_timezone_get()));
 
             $entry->setPublishedAt($date);
         } catch (\Exception $e) {
