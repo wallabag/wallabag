@@ -4,6 +4,7 @@ namespace Wallabag\Tests\Integration\Command;
 
 use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
+use Wallabag\Entity\Api\Client;
 use Wallabag\Tests\Integration\WallabagKernelTestCase;
 
 class CreateApiClientCommandTest extends WallabagKernelTestCase
@@ -87,6 +88,13 @@ class CreateApiClientCommandTest extends WallabagKernelTestCase
         $this->assertArrayHasKey('client_secret', $decoded);
         $this->assertArrayHasKey('name', $decoded);
         $this->assertSame(0, $tester->getStatusCode());
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $client = $em->getRepository(Client::class)->findOneBy(['user' => $this->getUser('admin')]);
+        $this->assertNotNull($client);
+        $this->assertSame($decoded['client_id'], $client->getPublicId());
+        $this->assertSame(['token', 'authorization_code', 'password', 'refresh_token'], $client->getAllowedGrantTypes());
     }
 
     public function testCreateClientWithCustomDisplayName(): void
@@ -122,6 +130,13 @@ class CreateApiClientCommandTest extends WallabagKernelTestCase
         $decoded = json_decode($tester->getDisplay(), true);
         $this->assertIsArray($decoded);
         $this->assertArrayHasKey('client_id', $decoded);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $client = $em->getRepository(Client::class)->findOneBy(['user' => $this->getUser('admin')]);
+        $this->assertNotNull($client);
+        $this->assertSame($decoded['client_id'], $client->getPublicId());
+        $this->assertSame(['password', 'refresh_token'], $client->getAllowedGrantTypes());
     }
 
     public function testInvalidFormat(): void

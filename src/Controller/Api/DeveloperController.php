@@ -39,12 +39,14 @@ class DeveloperController extends AbstractController
     #[Route(path: '/developer/client/create', name: 'developer_create_client', methods: ['GET', 'POST'])]
     public function createClientAction(Request $request, EntityManagerInterface $entityManager, TranslatorInterface $translator)
     {
-        $client = new Client($this->getUser());
-        $clientForm = $this->createForm(ClientType::class, $client);
+        $clientForm = $this->createForm(ClientType::class);
         $clientForm->handleRequest($request);
 
         if ($clientForm->isSubmitted() && $clientForm->isValid()) {
-            $client->setAllowedGrantTypes(['token', 'authorization_code', 'password', 'refresh_token']);
+            $client = new Client($this->getUser());
+            $client->setName($clientForm->get('name')->getData());
+            $client->setRedirectUris([$clientForm->get('redirect_uris')->getData()]);
+            $client->setAllowedGrantTypes(Client::DEVELOPER_GRANT_TYPES);
             $entityManager->persist($client);
             $entityManager->flush();
 

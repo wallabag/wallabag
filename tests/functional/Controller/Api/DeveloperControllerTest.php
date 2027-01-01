@@ -32,13 +32,15 @@ class DeveloperControllerTest extends WallabagTestCase
         [$name, $clientId, $clientSecret] = $credentials;
         $this->assertSame('My app', $name);
 
+        $this->getEntityManager()->clear();
         $apiClient = $this->getEntityManager()->getRepository(Client::class)->findOneBy([
             'name' => 'My app',
         ]);
         $this->assertNotNull($apiClient);
         $this->assertSame($apiClient->getPublicId(), $clientId);
         $this->assertSame('admin', $apiClient->getUser()->getUsername());
-        $this->assertContains('refresh_token', $apiClient->getAllowedGrantTypes());
+        $this->assertSame([null], $apiClient->getRedirectUris());
+        $this->assertSame(['token', 'authorization_code', 'password', 'refresh_token'], $apiClient->getAllowedGrantTypes());
 
         $client = $this->getNewClient();
         $client->request('POST', '/oauth/v2/token', [
@@ -55,6 +57,24 @@ class DeveloperControllerTest extends WallabagTestCase
             'HTTP_AUTHORIZATION' => 'Bearer ' . $tokens['access_token'],
         ]);
         $this->assertResponseStatusCodeSame(200);
+    }
+
+    public function testCreateClientWithRedirectUri(): void
+    {
+        $this->logInAsUsingHttp('admin');
+        $client = $this->getTestClient();
+        $crawler = $client->request('GET', '/developer/client/create');
+        $redirectUri = 'https://example.com/callback?from=desktop&workspace=1';
+        $client->submit($crawler->filter('button[id=client_save]')->form(), [
+            'client[name]' => 'My app',
+            'client[redirect_uris]' => $redirectUri,
+        ]);
+
+        $this->assertResponseIsSuccessful();
+        $this->getEntityManager()->clear();
+        $apiClient = $this->getEntityManager()->getRepository(Client::class)->findOneBy(['name' => 'My app']);
+        $this->assertNotNull($apiClient);
+        $this->assertSame([$redirectUri], $apiClient->getRedirectUris());
     }
 
     public function testListingClient(): void
