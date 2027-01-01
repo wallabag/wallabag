@@ -11,7 +11,7 @@ framework:
     #esi:             ~
     translator:
         enabled: true
-        fallback: "%env(DEFAULT_LOCALE)%"
+        fallbacks: ['%env(DEFAULT_LOCALE)%', 'en']
         default_path: '%kernel.project_dir%/translations'
     secret: "%env(not_empty:APP_SECRET)%"
     router:
