@@ -9,6 +9,7 @@ use JMS\Serializer\Annotation\XmlRoot;
 use Symfony\Bridge\RulerZ\Validator\Constraints as RulerZAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 use Wallabag\Repository\TaggingRuleRepository;
+use Wallabag\Validator\ValidTaggingRule;
 
 /**
  * Tagging rule.
@@ -35,6 +36,7 @@ class TaggingRule implements RuleInterface
      * )
      */
     #[ORM\Column(name: 'rule', type: 'string', nullable: false)]
+    #[ValidTaggingRule]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
     #[Assert\Regex(pattern: '/[\x00-\x08\x0A-\x1F\x7F]|\?>/', match: false, message: 'The rule can not contain control characters or the ?> sequence.')]

@@ -555,6 +555,16 @@ class ConfigControllerTest extends WallabagTestCase
                     'does not exist.',
                 ],
             ],
+            [
+                [
+                    'tagging_rule[rule]' => 'content matches "shell script" OR "programming" OR "scripting"',
+                    'tagging_rule[tags]' => 'cool tag',
+                ],
+                [
+                    'The rule',
+                    'each condition must use a variable.',
+                ],
+            ],
         ];
     }
 
@@ -1550,6 +1560,10 @@ class ConfigControllerTest extends WallabagTestCase
                     'tags' => ['tag'],
                 ],
             ]],
+            'condition without a variable' => [[[
+                'rule' => 'content matches "shell script" OR "programming" OR "scripting"',
+                'tags' => ['tag'],
+            ]]],
         ];
     }
 

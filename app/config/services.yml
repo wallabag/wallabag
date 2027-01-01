@@ -56,6 +56,10 @@ services:
             $currentVersion: '%wallabag.version%'
             $enabled: '%env(bool:WALLABAG_UPDATE_CHECK)%'
 
+    Wallabag\Validator\ValidTaggingRuleValidator:
+        arguments:
+            $parser: '@rulerz.parser'
+
     Wallabag\HttpClient\WallabagClient:
         lazy: true
         arguments:
