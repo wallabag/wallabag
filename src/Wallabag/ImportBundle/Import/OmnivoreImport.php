@@ -153,6 +153,8 @@ class OmnivoreImport extends AbstractImport
      */
     protected function setEntryAsRead(array $importedEntry)
     {
+        $importedEntry['state'] = 'Archived';
+
         return $importedEntry;
     }
 }

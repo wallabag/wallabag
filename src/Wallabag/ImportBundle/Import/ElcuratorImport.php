@@ -37,7 +37,7 @@ class ElcuratorImport extends WallabagImport
             'url' => $entry['url'],
             'title' => $entry['title'],
             'created_at' => $entry['created_at'],
-            'is_archived' => 0,
+            'is_archived' => $entry['is_archived'] ?? 0,
             'is_starred' => $entry['is_saved'],
         ] + $entry;
     }

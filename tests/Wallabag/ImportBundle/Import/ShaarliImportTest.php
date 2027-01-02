@@ -20,6 +20,8 @@ use Wallabag\UserBundle\Entity\User;
 
 class ShaarliImportTest extends TestCase
 {
+    use QueuedImportTrait;
+
     protected $user;
     protected $em;
     protected $logHandler;
@@ -214,6 +216,17 @@ class ShaarliImportTest extends TestCase
         $records = $this->logHandler->getRecords();
         $this->assertStringContainsString('Wallabag HTML Import: user is not defined', $records[0]['message']);
         $this->assertSame('ERROR', $records[0]['level_name']);
+    }
+
+    /**
+     * @dataProvider markAsReadProvider
+     */
+    public function testQueuedMarkAsRead(bool $markAsRead): void
+    {
+        $states = $this->importThroughQueue(ShaarliImport::class, 'shaarli-bookmarks.html', $markAsRead);
+
+        $this->assertNotEmpty($states);
+        $this->assertNotContains(!$markAsRead, $states);
     }
 
     private function getShaarliImport($unsetUser = false, $dispatched = 0)

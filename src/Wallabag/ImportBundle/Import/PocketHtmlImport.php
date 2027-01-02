@@ -98,7 +98,7 @@ class PocketHtmlImport extends HtmlImport
             'title' => '',
             'html' => false,
             'url' => $entry['url'],
-            'is_archived' => (int) $this->markAsRead,
+            'is_archived' => (int) ($this->markAsRead || ($entry['is_archived'] ?? false)),
             'is_starred' => false,
             'tags' => '',
             'created_at' => $entry['created_at'],
