@@ -111,16 +111,6 @@ class FeedController extends AbstractController
             throw new BadRequestHttpException(sprintf('Sort "%s" is not available.', $sort));
         }
 
-        $url = $this->generateUrl(
-            'tag_feed',
-            [
-                'username' => $user->getUsername(),
-                'token' => $user->getConfig()->getFeedToken(),
-                'slug' => $tag->getSlug(),
-            ],
-            UrlGeneratorInterface::ABSOLUTE_URL
-        );
-
         $qb = $this->entryRepository->getBuilderForTagByUser(
             $user->getId(),
             $tag->getId(),
@@ -145,11 +135,26 @@ class FeedController extends AbstractController
             $entries->setCurrentPage($page);
         } catch (OutOfRangeCurrentPageException $e) {
             if ($page > 1) {
-                return $this->redirect($url . '?page=' . $entries->getNbPages(), 302);
+                return $this->redirectToRoute('tag_feed', [
+                    'username' => $user->getUsername(),
+                    'token' => $user->getConfig()->getFeedToken(),
+                    'slug' => $tag->getSlug(),
+                    'page' => $entries->getNbPages(),
+                ]);
             }
         }
 
         $this->entryRepository->preloadTagsAndAnnotations($entries->getCurrentPageResults(), ['tags']);
+
+        $url = $this->generateUrl(
+            'tag_feed',
+            [
+                'username' => $user->getUsername(),
+                'token' => $user->getConfig()->getFeedToken(),
+                'slug' => $tag->getSlug(),
+            ],
+            UrlGeneratorInterface::ABSOLUTE_URL
+        );
 
         return $this->render(
             '@WallabagCore/Entry/entries.xml.twig',

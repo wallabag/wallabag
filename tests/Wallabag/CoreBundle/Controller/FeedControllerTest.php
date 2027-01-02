@@ -280,6 +280,32 @@ class FeedControllerTest extends WallabagCoreTestCase
         $this->assertSame(302, $client->getResponse()->getStatusCode());
     }
 
+    public function testTagsPagination()
+    {
+        $client = $this->getTestClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $user = $em
+            ->getRepository(User::class)
+            ->findOneByUsername('admin');
+
+        // two entries are tagged with "foo", so the feed has two pages
+        $config = $user->getConfig();
+        $config->setFeedToken('SUPERTOKEN');
+        $config->setFeedLimit(1);
+        $em->persist($config);
+        $em->flush();
+
+        $client = $this->getTestClient();
+
+        $client->request('GET', '/feed/admin/SUPERTOKEN/tags/t:foo/2');
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->validateDom($client->getResponse()->getContent(), 'tag', 1, 't:foo');
+
+        $client->request('GET', '/feed/admin/SUPERTOKEN/tags/t:foo/3000');
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertStringEndsWith('/feed/admin/SUPERTOKEN/tags/t:foo/2', $client->getResponse()->headers->get('location'));
+    }
+
     public function dataForRedirect()
     {
         return [
