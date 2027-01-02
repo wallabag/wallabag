@@ -41,16 +41,7 @@ abstract class HtmlImport extends AbstractImport
             return false;
         }
 
-        $html = new \DOMDocument();
-        $content = file_get_contents($this->filepath);
-
-        if ('' !== $content) {
-            libxml_use_internal_errors(true);
-            // the <DT> tags of a bookmarks file are never closed: libxml nests them and stops reading the file after 256 levels
-            $html->loadHTML(str_ireplace('<dt>', '</dt><dt>', $content));
-            libxml_use_internal_errors(false);
-        }
-
+        $html = $this->loadDocument();
         $hrefs = $html->getElementsByTagName('a');
 
         if (0 === $hrefs->length) {
@@ -133,6 +124,17 @@ abstract class HtmlImport extends AbstractImport
         ++$this->importedEntries;
 
         return $entry;
+    }
+
+    protected function loadDocument(): \DOMDocument
+    {
+        $html = new \DOMDocument();
+
+        libxml_use_internal_errors(true);
+        $html->loadHTMLFile($this->filepath);
+        libxml_use_internal_errors(false);
+
+        return $html;
     }
 
     /**

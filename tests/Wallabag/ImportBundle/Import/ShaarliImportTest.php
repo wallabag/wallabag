@@ -70,7 +70,7 @@ class ShaarliImportTest extends TestCase
 
     public function testImportManyLinksWithoutDescription()
     {
-        $links = array_map(static fn (int $i): string => '<DT><A HREF="https://example.org/' . $i . '">Link ' . $i . '</A>', range(1, 300));
+        $links = array_map(static fn (int $i): string => '<DT><A HREF="https://example.org/' . $i . '"' . (42 === $i ? ' TAGS="html-<dt>"' : '') . '>Link ' . $i . '</A>', range(1, 300));
         $filepath = tempnam(sys_get_temp_dir(), 'wallabag-shaarli-');
         file_put_contents($filepath, "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<DL><p>\n" . implode("\n", $links) . "\n</DL><p>\n");
 
@@ -87,6 +87,15 @@ class ShaarliImportTest extends TestCase
             ->method('getRepository')
             ->willReturn($entryRepo);
 
+        $tags = [];
+        $this->tagsAssigner
+            ->method('assignTagsToEntry')
+            ->willReturnCallback(static function (Entry $entry, string $entryTags) use (&$tags): array {
+                $tags[$entry->getUrl()] = $entryTags;
+
+                return [];
+            });
+
         $res = $shaarliImport->import();
         unlink($filepath);
 
@@ -96,6 +105,7 @@ class ShaarliImportTest extends TestCase
             'imported' => 300,
             'queued' => 0,
         ], $shaarliImport->getSummary());
+        $this->assertSame(['https://example.org/42' => 'html-<dt>'], array_filter($tags));
     }
 
     public function testImportAndMarkAllAsRead()
