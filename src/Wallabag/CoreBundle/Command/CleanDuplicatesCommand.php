@@ -92,7 +92,7 @@ class CleanDuplicatesCommand extends Command
                 $this->entityManager->remove($this->entryRepository->find($entry['id']));
                 $this->entityManager->flush(); // Flushing at the end of the loop would require the instance not being online
             } else {
-                $urls[] = $entry['url'];
+                $urls[] = $url;
             }
         }
 
@@ -103,11 +103,8 @@ class CleanDuplicatesCommand extends Command
 
     private function similarUrl($url)
     {
-        if (\in_array(substr($url, -1), ['/', '#'], true)) { // get rid of "/" and "#" and the end of urls
-            return substr($url, 0, \strlen($url));
-        }
-
-        return $url;
+        // get rid of "/" and "#" at the end of urls
+        return rtrim((string) $url, '/#');
     }
 
     /**

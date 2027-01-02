@@ -97,4 +97,37 @@ class CleanDuplicatesCommandTest extends WallabagCoreTestCase
         $query->setParameter('url', $url);
         $query->execute();
     }
+
+    public function testDuplicateWithTrailingCharacters()
+    {
+        $url = 'https://example.com/clean-duplicates';
+        $urls = [$url . '/', $url, $url . '#', $url . '/#', $url . '-other'];
+        $client = $this->getTestClient();
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+
+        $this->logInAs('admin');
+
+        $user = $em->getRepository(User::class)->findOneById($this->getLoggedInUserId());
+
+        foreach ($urls as $entryUrl) {
+            $entry = new Entry($user);
+            $entry->setUrl($entryUrl);
+            $em->persist($entry);
+            $em->flush();
+        }
+
+        $application = new Application($this->getTestClient()->getKernel());
+
+        $command = $application->find('wallabag:clean-duplicates');
+
+        $tester = new CommandTester($command);
+        $tester->execute([
+            'username' => 'admin',
+        ]);
+
+        $this->assertStringContainsString('Cleaned 3 duplicates for user admin', $tester->getDisplay());
+
+        $remainingUrls = array_column($em->getRepository(Entry::class)->findAllEntriesIdAndUrlByUserId($this->getLoggedInUserId()), 'url');
+        $this->assertSame([$url . '/', $url . '-other'], array_values(array_intersect($urls, $remainingUrls)));
+    }
 }
