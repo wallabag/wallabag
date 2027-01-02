@@ -339,6 +339,10 @@ class EntriesExport
         $pdf->SetSubject('Articles via wallabag');
         $pdf->SetKeywords('wallabag');
 
+        // the default fonts, Helvetica and Courier, only have the characters of Western European languages
+        $pdf->setFont('dejavusanscondensed');
+        $pdf->setDefaultMonospacedFont('dejavusansmono');
+
         /*
          * Adding actual entries
          */

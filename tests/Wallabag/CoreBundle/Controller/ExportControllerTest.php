@@ -250,6 +250,33 @@ class ExportControllerTest extends WallabagCoreTestCase
         $this->assertSame('binary', $headers->get('content-transfer-encoding'));
     }
 
+    public function testPdfExportWithNonWesternCharacters()
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+
+        $entry = new Entry($this->getLoggedInUser());
+        $entry->setTitle('Zażółć');
+        $entry->setContent('<p>Привет</p><pre>Ελληνικά</pre>');
+        $entry->setCreatedAt(new \DateTimeImmutable());
+
+        $pdf = $client->getContainer()
+            ->get(EntriesExport::class)
+            ->setEntries($entry)
+            ->updateTitle('entry')
+            ->updateAuthor('entry')
+            ->exportAs('pdf')
+            ->getContent();
+
+        // the text is written in UTF-16 with the embedded fonts, in compressed streams
+        preg_match_all('/stream\n(.*?)\nendstream/s', $pdf, $streams);
+        $text = implode('', array_map(static fn (string $stream): string => (string) @gzuncompress($stream), $streams[1]));
+
+        foreach (['Zażółć', 'Привет', 'Ελληνικά'] as $word) {
+            $this->assertTrue(str_contains($text, mb_convert_encoding($word, 'UTF-16BE', 'UTF-8')), sprintf('"%s" is missing in the PDF', $word));
+        }
+    }
+
     public function testTxtExport()
     {
         $this->logInAs('admin');
