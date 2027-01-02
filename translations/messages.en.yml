@@ -140,6 +140,7 @@ config:
         name_label: 'Name'
         email_label: 'Email'
         two_factor:
+            confirm_switch: I understand that switching to email will disable my OTP app and invalidate its backup codes.
             emailTwoFactor_label: 'Using email (receive a code by email)'
             googleTwoFactor_label: 'Using an OTP app (open the app, like Google Authenticator, Authy or FreeOTP, to get a one time code)'
             table_method: Method

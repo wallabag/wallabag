@@ -324,8 +324,11 @@ class ConfigController extends AbstractController
 
         $user = $this->getUser();
 
-        $user->setGoogleAuthenticatorSecret(null);
-        $user->setBackupCodes(null);
+        if ($user->isGoogleAuthenticatorEnabled() && !$request->request->getBoolean('confirm_switch')) {
+            throw new BadRequestHttpException('Confirm the switch to email authentication.');
+        }
+
+        $user->disableGoogleAuthenticator();
         $user->setEmailTwoFactor(true);
 
         $this->userManager->updateUser($user);
@@ -352,9 +355,7 @@ class ConfigController extends AbstractController
 
         $user = $this->getUser();
 
-        $user->setGoogleAuthenticatorSecret('');
-        $user->setGoogleAuthenticator(false);
-        $user->setBackupCodes(null);
+        $user->disableGoogleAuthenticator();
 
         $this->userManager->updateUser($user);
         $this->entityManager->flush();
@@ -379,6 +380,11 @@ class ConfigController extends AbstractController
         }
 
         $user = $this->getUser();
+
+        if ($user->isGoogleAuthenticatorEnabled()) {
+            throw new BadRequestHttpException('An OTP app is already enabled.');
+        }
+
         $secret = $googleAuthenticator->generateSecret();
 
         $user->setGoogleAuthenticatorSecret($secret);
@@ -434,12 +440,13 @@ class ConfigController extends AbstractController
 
         $user = $this->getUser();
 
-        $isValid = $googleAuthenticator->checkCode(
-            $user,
-            $request->request->get('_auth_code'),
-        );
+        if (!$user->isGoogleAuthenticatorSetupPending()) {
+            throw new BadRequestHttpException('No OTP app setup in progress.');
+        }
 
-        if ($isValid) {
+        $authCode = $request->request->all()['_auth_code'] ?? null;
+
+        if (\is_string($authCode) && $googleAuthenticator->checkCode($user, $authCode)) {
             $this->addFlash(
                 'notice',
                 'flashes.config.notice.otp_enabled',

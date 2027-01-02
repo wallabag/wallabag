@@ -32,6 +32,9 @@ If you don't want to receive a code each time you want to login, you can
 check the `I'm on a trusted computer` checkbox: wallabag will remember
 you for 15 days.
 
+Switching from an OTP app to email disables the app and invalidates its backup
+codes. Confirm this change before selecting _Use email_.
+
 ### Enable 2FA using OTP app
 
 Once you click on _Use OTP_ wallabag will show the configuration page for OTP app.
