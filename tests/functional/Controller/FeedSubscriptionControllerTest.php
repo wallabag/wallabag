@@ -557,6 +557,106 @@ class FeedSubscriptionControllerTest extends WallabagTestCase
         yield 'delete' => ['delete', false, 'POST'];
     }
 
+    public function testImportOpmlRequiresLogin(): void
+    {
+        $client = $this->getTestClient();
+        $client->request('GET', '/atom/import');
+
+        self::assertTrue($client->getResponse()->isRedirect());
+    }
+
+    public function testImportOpmlPageAndLinkFromSubscriptions(): void
+    {
+        $this->logInAs('admin');
+        $client = $this->getTestClient();
+        $crawler = $client->request('GET', '/atom/list');
+
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+        self::assertCount(1, $crawler->filter('a[href="/atom/import"]'));
+
+        $crawler = $client->request('GET', '/atom/import');
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+        self::assertCount(1, $crawler->filter('input[type="file"]'));
+        $checkbox = $crawler->filter('#opml_import_automatic');
+        self::assertCount(1, $checkbox);
+        self::assertNull($checkbox->attr('checked'));
+    }
+
+    public function testImportOpmlSyncCreatesFeedsAndRedirects(): void
+    {
+        $this->logInAs('admin');
+        $this->mockReader()->expects(self::exactly(2))->method('read')
+            ->willReturnOnConsecutiveCalls(
+                ['url' => 'https://example.org/feed1.xml', 'entries' => []],
+                ['url' => 'https://example.org/feed2.xml', 'entries' => []],
+            );
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'opml_');
+        self::assertNotFalse($tmpFile);
+        file_put_contents(
+            $tmpFile,
+            <<<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+    <body>
+        <outline text="Tech">
+            <outline text="Feed One" xmlUrl="https://example.org/feed1.xml" />
+            <outline text="Feed Two" xmlUrl="https://example.org/feed2.xml" />
+        </outline>
+    </body>
+</opml>
+XML,
+        );
+
+        try {
+            $client = $this->getTestClient();
+            $crawler = $client->request('GET', '/atom/import');
+            $form = $crawler->filter('#opml_import_save')->form();
+            $form['opml_import[file]']->upload($tmpFile);
+            $form['opml_import[automatic]']->tick();
+            $client->submit($form);
+
+            self::assertTrue($client->getResponse()->isRedirect('/atom/list'));
+            $crawler = $client->followRedirect();
+            self::assertSame(['feeds.flash.opml_imported'], $crawler->filter('[data-controller="materialize--toast"]')->each(static fn ($toast) => $toast->text()));
+
+            $feeds = $this->getEntityManager()->getRepository(FeedUrl::class)->findBy(
+                ['user' => $this->getLoggedInUser()],
+                ['id' => 'ASC'],
+            );
+            self::assertCount(2, $feeds);
+            self::assertSame('Feed One', $feeds[0]->getTitle());
+            self::assertTrue($feeds[0]->isAutomatic());
+            self::assertSame('Feed Two', $feeds[1]->getTitle());
+            self::assertTrue($feeds[1]->isAutomatic());
+        } finally {
+            @unlink($tmpFile);
+        }
+    }
+
+    public function testImportOpmlInvalidXmlShowsErrorFlash(): void
+    {
+        $this->logInAs('admin');
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'opml_invalid_');
+        self::assertNotFalse($tmpFile);
+        file_put_contents($tmpFile, '<html><body>not opml</body></html>');
+
+        try {
+            $client = $this->getTestClient();
+            $crawler = $client->request('GET', '/atom/import');
+            $form = $crawler->filter('#opml_import_save')->form();
+            $form['opml_import[file]']->upload($tmpFile);
+            $client->submit($form);
+
+            self::assertSame(200, $client->getResponse()->getStatusCode());
+            self::assertSame(['feeds.flash.opml_invalid'], $client->getCrawler()->filter('[data-controller="materialize--toast"]')->each(static fn ($toast) => $toast->text()));
+            self::assertSame(0, $this->getEntityManager()->getRepository(FeedUrl::class)->count([]));
+        } finally {
+            @unlink($tmpFile);
+        }
+    }
+
     private function submitAction(Crawler $crawler, string $path): void
     {
         $this->getTestClient()->submit($crawler->filter(\sprintf('form[action="%s"] button', $path))->form());

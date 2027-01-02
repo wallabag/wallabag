@@ -82,3 +82,6 @@ services:
         class: Wallabag\Consumer\AMQPEntryConsumer
         arguments:
             $import: '@Wallabag\Import\FeedsImport'
+
+    wallabag.consumer.amqp.opml:
+        class: Wallabag\Consumer\AMQPOpmlConsumer

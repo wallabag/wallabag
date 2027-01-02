@@ -244,3 +244,17 @@ services:
         class: Wallabag\Consumer\RedisEntryConsumer
         arguments:
             $import: '@Wallabag\Import\FeedsImport'
+
+    # opml
+    wallabag.queue.redis.opml:
+        class: Simpleue\Queue\RedisQueue
+        arguments:
+            $queueName: "wallabag.import.opml"
+
+    wallabag.producer.redis.opml:
+        class: Wallabag\Redis\Producer
+        arguments:
+            - "@wallabag.queue.redis.opml"
+
+    wallabag.consumer.redis.opml:
+        class: Wallabag\Consumer\RedisOpmlConsumer

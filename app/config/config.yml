@@ -331,6 +331,13 @@ old_sound_rabbit_mq:
                 type: topic
             queue_options:
                 name: 'wallabag.import.feeds'
+        import_opml:
+            connection: default
+            exchange_options:
+                name: 'wallabag.import.opml'
+                type: topic
+            queue_options:
+                name: 'wallabag.import.opml'
     consumers:
         import_readability:
             connection: default
@@ -466,6 +473,15 @@ old_sound_rabbit_mq:
             queue_options:
                 name: 'wallabag.import.feeds'
             callback: wallabag.consumer.amqp.feeds
+            qos_options: {prefetch_count: "%env(int:WALLABAG_RABBITMQ_PREFETCH_COUNT)%"}
+        import_opml:
+            connection: default
+            exchange_options:
+                name: 'wallabag.import.opml'
+                type: topic
+            queue_options:
+                name: 'wallabag.import.opml'
+            callback: wallabag.consumer.amqp.opml
             qos_options: {prefetch_count: "%env(int:WALLABAG_RABBITMQ_PREFETCH_COUNT)%"}
 
 fos_js_routing:
