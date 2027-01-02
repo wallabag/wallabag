@@ -35,6 +35,33 @@ class PocketCsvImportTest extends TestCase
         $this->assertSame('import.pocket_csv.description', $pocketCsvImport->getDescription());
     }
 
+    public function testImportSkipsBlankCsvRows(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'pocket-import-');
+        $this->assertIsString($file);
+
+        try {
+            file_put_contents($file, "title,url,time_added,tags,status\nFirst,https://example.test/first,1600322788,,unread\n\nSecond,https://example.test/second,1600322789,,archive\n");
+
+            $urls = [];
+            $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\ProducerInterface::class);
+            $producer->expects($this->exactly(2))
+                ->method('publish')
+                ->willReturnCallback(static function (string $message) use (&$urls): void {
+                    $urls[] = json_decode($message, true)['url'];
+                });
+
+            $import = $this->getPocketCsvImport();
+            $import->setFilepath($file);
+            $import->setProducer($producer);
+
+            $this->assertTrue($import->import());
+            $this->assertSame(['https://example.test/first', 'https://example.test/second'], $urls);
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testImport()
     {
         $pocketCsvImport = $this->getPocketCsvImport(false, 7);

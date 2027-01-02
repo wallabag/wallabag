@@ -70,6 +70,39 @@ class InstapaperImportTest extends TestCase
         $this->assertSame(['skipped' => 0, 'imported' => 4, 'queued' => 0], $instapaperImport->getSummary());
     }
 
+    public function testImportSkipsBlankCsvRows(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'instapaper-import-');
+        $this->assertIsString($file);
+
+        try {
+            file_put_contents($file, "URL,Title,Selection,Folder\n\nhttps://example.test/first,First,,Unread\n\nhttps://example.test/second,Second,,Archive\n\n");
+
+            $instapaperImport = $this->getInstapaperImport();
+            $instapaperImport->setFilepath($file);
+
+            $urls = [];
+            $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\ProducerInterface::class);
+            $producer->expects($this->exactly(2))
+                ->method('publish')
+                ->willReturnCallback(static function (string $message) use (&$urls): void {
+                    $urls[] = json_decode($message, true)['url'];
+                });
+
+            $instapaperImport->setProducer($producer);
+
+            $this->assertTrue($instapaperImport->import());
+            $this->assertSame(['https://example.test/second', 'https://example.test/first'], $urls);
+            $this->assertSame([
+                'skipped' => 0,
+                'imported' => 0,
+                'queued' => 2,
+            ], $instapaperImport->getSummary());
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testImportAndMarkAllAsRead()
     {
         $instapaperImport = $this->getInstapaperImport(false, 1);

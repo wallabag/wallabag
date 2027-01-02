@@ -73,7 +73,7 @@ class PocketCsvImport extends AbstractImport
         $entries = [];
         $handle = fopen($this->filepath, 'r');
         while (false !== ($data = fgetcsv($handle, 10240))) {
-            if ('title' === $data[0]) {
+            if ([null] === $data || 'title' === $data[0]) {
                 continue;
             }
 
