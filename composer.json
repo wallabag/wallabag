@@ -196,7 +196,6 @@
         "spomky-labs/otphp": "^10.0.3",
         "symfony/css-selector": "^5.4.45",
         "symfony/debug-bundle": "^5.4.45",
-        "symfony/maker-bundle": "^1.50",
         "symfony/phpunit-bridge": "^7.4.24",
         "symfony/process": "^5.4.54",
         "symfony/var-dumper": "^5.4.57",

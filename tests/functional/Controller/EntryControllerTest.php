@@ -1973,7 +1973,7 @@ class EntryControllerTest extends WallabagTestCase
                 'zh',
             ],
             'pt_BR' => [
-                'https://www.monpetitbresil.com/pages/quem-somos',
+                'https://br.wordpress.org/about/',
                 'pt_BR',
             ],
             'es' => [

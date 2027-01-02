@@ -498,10 +498,6 @@ sensio_framework_extra:
 craue_config:
     entity_name: Wallabag\Entity\InternalSetting
 
-when@dev:
-    maker:
-        root_namespace: 'Wallabag'
-
 webpack_encore:
     output_path: '%kernel.project_dir%/web/build'
     script_attributes:

@@ -59,7 +59,6 @@ $config
         'dama/doctrine-test-bundle',
         'doctrine/doctrine-fixtures-bundle',
         'symfony/debug-bundle',
-        'symfony/maker-bundle',
         'symfony/web-profiler-bundle',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnPackages([
