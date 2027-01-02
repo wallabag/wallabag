@@ -615,7 +615,7 @@ class EntryRepository extends ServiceEntityRepository
     public function removeAllByUserId($userId): void
     {
         $this->getEntityManager()
-            ->createQuery('DELETE FROM Wallabag\Entity\Entry e WHERE e.user = :userId')
+            ->createQuery('DELETE FROM ' . Entry::class . ' e WHERE e.user = :userId')
             ->setParameter('userId', $userId)
             ->execute();
     }
@@ -623,7 +623,7 @@ class EntryRepository extends ServiceEntityRepository
     public function removeArchivedByUserId($userId): void
     {
         $this->getEntityManager()
-            ->createQuery('DELETE FROM Wallabag\Entity\Entry e WHERE e.user = :userId AND e.isArchived = TRUE')
+            ->createQuery('DELETE FROM ' . Entry::class . ' e WHERE e.user = :userId AND e.isArchived = TRUE')
             ->setParameter('userId', $userId)
             ->execute();
     }

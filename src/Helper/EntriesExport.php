@@ -245,7 +245,7 @@ class EntriesExport
                 ])) . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.added_on')) . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
                 '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.address')) . '</dt><dd><a href="' . $this->escapeXml($entry->getUrl()) . '">' . $this->escapeXml($entry->getUrl()) . '</a></dd>' .
-                (!empty($tagLabels) ? '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.tags')) . '</dt><dd>' . $this->escapeXml(implode(', ', $tagLabels)) . '</dd>' : '') .
+                ([] !== $tagLabels ? '<dt>' . $this->escapeXml($this->translator->trans('entry.metadata.tags')) . '</dt><dd>' . $this->escapeXml(implode(', ', $tagLabels)) . '</dd>' : '') .
                 '</dl>' .
                 $bookEnd;
             $book->addChapter("Entry {$i} of {$entryCount}", "{$filename}_cover.html", $titlepage, true, EPub::EXTERNAL_REF_IGNORE);
@@ -325,7 +325,7 @@ class EntriesExport
                 ]) . '</dd>' .
                 '<dt>' . $this->translator->trans('entry.metadata.added_on') . '</dt><dd>' . $entry->getCreatedAt()->format('Y-m-d') . '</dd>' .
                 '<dt>' . $this->translator->trans('entry.metadata.address') . '</dt><dd><a href="' . $entry->getUrl() . '">' . $entry->getUrl() . '</a></dd>' .
-                (!empty($tagLabels) ? '<dt>' . $this->translator->trans('entry.metadata.tags') . '</dt><dd>' . implode(', ', $tagLabels) . '</dd>' : '') .
+                ([] !== $tagLabels ? '<dt>' . $this->translator->trans('entry.metadata.tags') . '</dt><dd>' . implode(', ', $tagLabels) . '</dd>' : '') .
                 '</dl>';
             $pdf->writeHTMLCell(0, 0, null, null, $html, 0, 1);
 

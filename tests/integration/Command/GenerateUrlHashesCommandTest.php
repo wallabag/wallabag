@@ -77,7 +77,7 @@ class GenerateUrlHashesCommandTest extends WallabagKernelTestCase
 
         $this->assertSame($entry->getHashedUrl(), hash('sha1', $url));
 
-        $query = $em->createQuery('DELETE FROM Wallabag\Entity\Entry e WHERE e.url = :url');
+        $query = $em->createQuery('DELETE FROM ' . Entry::class . ' e WHERE e.url = :url');
         $query->setParameter('url', $url);
         $query->execute();
     }

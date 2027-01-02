@@ -223,7 +223,9 @@ class EntryController extends AbstractController
             $this->eventDispatcher->dispatch(new EntrySavedEvent($entry), EntrySavedEvent::NAME);
 
             return $this->redirectToDefaultHomepage();
-        } elseif ($form->isSubmitted() && !$form->isValid()) {
+        }
+
+        if ($form->isSubmitted() && !$form->isValid()) {
             return $this->redirectToDefaultHomepage();
         }
 

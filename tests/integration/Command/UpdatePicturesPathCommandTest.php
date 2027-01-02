@@ -49,7 +49,7 @@ class UpdatePicturesPathCommandTest extends WallabagKernelTestCase
         $this->assertInstanceOf(Entry::class, $entry);
         $this->assertSame($entry->getPreviewPicture(), $wallabagUrl . '/mypicture.jpg');
 
-        $query = $em->createQuery('DELETE FROM Wallabag\Entity\Entry e WHERE e.url = :url');
+        $query = $em->createQuery('DELETE FROM ' . Entry::class . ' e WHERE e.url = :url');
         $query->setParameter('url', $url);
         $query->execute();
     }

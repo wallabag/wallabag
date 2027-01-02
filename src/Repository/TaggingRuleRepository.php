@@ -22,7 +22,7 @@ class TaggingRuleRepository extends ServiceEntityRepository
     public function removeAllByConfigId($configId): void
     {
         $this->getEntityManager()
-            ->createQuery('DELETE FROM Wallabag\Entity\TaggingRule tr WHERE tr.config = :configId')
+            ->createQuery('DELETE FROM ' . TaggingRule::class . ' tr WHERE tr.config = :configId')
             ->setParameter(':configId', $configId)
             ->execute();
     }

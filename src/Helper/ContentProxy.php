@@ -80,7 +80,7 @@ class ContentProxy
             }
 
             // Keep caller data when Graby reports a fetching error.
-            if (null !== $fetchedContent && (empty($content) || ($fetchedContent['html'] ?? null) !== $this->fetchingErrorMessage)) {
+            if (null !== $fetchedContent && ([] === $content || ($fetchedContent['html'] ?? null) !== $this->fetchingErrorMessage)) {
                 $title = $content['title'] ?? $fetchedContent['title'] ?? null;
 
                 if ($title) {
@@ -335,7 +335,7 @@ class ContentProxy
             $imagesUrls = DownloadImages::extractImagesUrlsFromHtml($content['html']);
             $this->logger->debug(\count($imagesUrls) . ' pictures found');
 
-            if (!empty($imagesUrls)) {
+            if ([] !== $imagesUrls) {
                 $previewPictureUrl = $imagesUrls[0];
             }
         }
@@ -429,5 +429,7 @@ class ContentProxy
                 $entry->setUrl($url);
                 break;
         }
+
+        return null;
     }
 }

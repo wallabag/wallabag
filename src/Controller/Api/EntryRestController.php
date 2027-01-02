@@ -530,7 +530,7 @@ class EntryRestController extends WallabagRestController
             }
         }
 
-        if (empty($urls)) {
+        if ([] === $urls) {
             return $this->sendResponse([]);
         }
 
@@ -612,7 +612,7 @@ class EntryRestController extends WallabagRestController
 
         $results = [];
 
-        if (empty($urls)) {
+        if ([] === $urls) {
             return $this->sendResponse($results);
         }
 
