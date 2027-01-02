@@ -63,6 +63,45 @@ final class EntryShareMenuBuilderTest extends TestCase
         );
     }
 
+    public function testShareUrisKeepAngleBracketsAndDecodeEntities(): void
+    {
+        $entry = new Entry(new User());
+        $entry->setUrl('https://example.com/article');
+        $entry->setTitle('Why not std::atomic<com_ptr>? &amp; more');
+
+        $authorization = $this->createStub(AuthorizationCheckerInterface::class);
+        $settings = $this->createMock(Config::class);
+        $settings->method('get')->willReturnMap([
+            ['share_twitter', '1'],
+            ['share_shaarli', '1'],
+            ['shaarli_url', 'https://shaarli.example.com'],
+            ['shaarli_share_origin_url', '0'],
+            ['share_diaspora', '1'],
+            ['diaspora_url', 'https://diaspora.example.com'],
+            ['share_unmark', '1'],
+            ['unmark_url', 'https://unmark.example.com'],
+            ['share_mail', '1'],
+        ]);
+        $menu = (new EntryShareMenuBuilder(new MenuFactory(), $authorization, $settings, new EntriesList(new RequestStack())))->createMenu([
+            'entry' => $entry,
+        ]);
+
+        $title = 'Why not std::atomic<com_ptr>? & more';
+        $encodedTitle = rawurlencode($title);
+
+        $this->assertStringContainsString(
+            'text=' . rawurlencode($title . ' https://example.com/article via @wallabagapp'),
+            $menu->getChild('twitter')->getUri(),
+        );
+        $this->assertStringContainsString('&title=' . $encodedTitle . '&tags=', $menu->getChild('shaarli')->getUri());
+        $this->assertStringContainsString('&title=' . $encodedTitle . '&notes=', $menu->getChild('diaspora')->getUri());
+        $this->assertStringContainsString('&title=' . $encodedTitle . '&v=6', $menu->getChild('unmark')->getUri());
+        $this->assertSame(
+            'mailto:?subject=' . $encodedTitle . '&body=' . rawurlencode('https://example.com/article') . '%20via%20@wallabagapp',
+            $menu->getChild('mail')->getUri(),
+        );
+    }
+
     public static function shaarliOriginUrls(): iterable
     {
         yield 'disabled' => [false, 'https://example.com/?q=é', ''];

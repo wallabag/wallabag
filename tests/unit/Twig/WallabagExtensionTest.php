@@ -5,6 +5,7 @@ namespace Wallabag\Tests\Unit\Twig;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use Wallabag\Entity\Entry;
 use Wallabag\Entity\User;
@@ -62,6 +63,25 @@ final class WallabagExtensionTest extends TestCase
         $this->assertSame('lemonde.fr', $extension->removeSchemeAndWww('https://lemonde.fr'));
         $this->assertSame('gist.github.com', $extension->removeSchemeAndWww('https://gist.github.com'));
         $this->assertSame('ftp://gist.github.com', $extension->removeSchemeAndWww('ftp://gist.github.com'));
+    }
+
+    public function testDecodeEntities(): void
+    {
+        $extension = $this->createExtension();
+
+        $this->assertSame('Why not std::atomic<com_ptr>?', $extension->decodeEntities('Why not std::atomic<com_ptr>?'));
+        $this->assertSame('It’s Q&A', $extension->decodeEntities('It&#8217;s Q&amp;A'));
+        $this->assertSame('', $extension->decodeEntities(null));
+    }
+
+    public function testDecodeEntitiesFilterIsRegistered(): void
+    {
+        $filterNames = array_map(
+            static fn (TwigFilter $filter): string => $filter->getName(),
+            $this->createExtension()->getFilters(),
+        );
+
+        $this->assertContains('decodeEntities', $filterNames);
     }
 
     public function testGenerateArticleReportingUrlFunctionIsRegistered(): void
