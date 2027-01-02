@@ -7,6 +7,7 @@ export default class extends Controller {
     'markAsFavorite',
     'markAsRead',
     'deleteEntry',
+    'massActionToggle',
     'showAddUrl',
     'showSearch',
     'showActions',
@@ -115,6 +116,19 @@ export default class extends Controller {
     });
 
     this.stopCallback = (e, element, combo) => {
+      if (this.hasMassActionToggleTarget && ['a', 'f', 'del'].includes(combo)) {
+        if (
+          !this.massActionToggleTarget.checked ||
+          !this.element.querySelector('[name="entry-checkbox[]"]:checked')
+        ) {
+          return true;
+        }
+
+        if (element.type === 'checkbox') {
+          return false;
+        }
+      }
+
       // allow esc key to be used in input fields of topbar
       if (combo === 'esc' && element.dataset.topbarTarget !== undefined) {
         return false;
