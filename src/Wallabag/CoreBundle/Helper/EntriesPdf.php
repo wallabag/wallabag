@@ -22,7 +22,7 @@ class EntriesPdf extends \TCPDF
         $svg = str_starts_with($file, '@') ? substr($file, 1) : $this->getCachedFileContents($file);
 
         // checked before drawing: the rest of the page would be broken after an error in the middle of the image
-        if (empty($svg) || !xml_parse(xml_parser_create('UTF-8'), $svg)) {
+        if (empty($svg) || !xml_parse(xml_parser_create('UTF-8'), $svg, true)) {
             return;
         }
 

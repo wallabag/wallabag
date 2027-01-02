@@ -52,6 +52,14 @@ class EntriesExportPdfTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertStringStartsWith('%PDF-', $response->getContent());
+
+        preg_match_all('/stream\n(.*?)\nendstream/s', $response->getContent(), $streams);
+        // with some fonts the text is written in UTF-16
+        $text = str_replace("\0", '', implode("\n", array_map(static fn (string $stream): string => (string) @gzuncompress($stream), $streams[1])));
+
+        $this->assertSame(1, preg_match('/\(before\)(.*?)\(after\)/s', $text, $matches));
+        // "q" saves the graphics state and "Q" restores it: without the "Q", the clipping region of the image also hides the text after it
+        $this->assertSame(preg_match_all('/\bq\b/', $matches[1]), preg_match_all('/\bQ\b/', $matches[1]), 'The paragraph after the image is hidden.');
     }
 
     public static function dataForUnreadableImages(): iterable
@@ -59,5 +67,6 @@ class EntriesExportPdfTest extends TestCase
         yield 'text instead of an image' => ['data:image/png;base64,' . base64_encode('Not found')];
         yield 'SVG not recognized as one' => ['data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>')];
         yield 'HTML page instead of an SVG' => ['data:image/svg;base64,' . base64_encode('<html><p>Not found<br></html>')];
+        yield 'truncated SVG' => ['data:image/svg;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><g><rect width="50" height="50"/>')];
     }
 }
