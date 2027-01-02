@@ -17,6 +17,8 @@ return $config
             'elements' => ['const' => 'none', 'method' => 'one', 'property' => 'one'],
         ],
         'combine_consecutive_unsets' => true,
+        // @Symfony:risky removes the declaration, tests use it
+        'declare_strict_types' => false,
         'error_suppression' => [
             // Keep the notices emitted by the legacy web entry points visible.
             'mute_deprecation_error' => false,

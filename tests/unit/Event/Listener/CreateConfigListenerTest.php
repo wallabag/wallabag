@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Unit\Event\Listener;
 
 use Doctrine\ORM\EntityManager;

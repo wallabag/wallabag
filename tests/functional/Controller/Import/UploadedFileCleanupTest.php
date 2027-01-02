@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Functional\Controller\Import;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Wallabag\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
