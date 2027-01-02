@@ -16,6 +16,11 @@ class Matches
 {
     public function __invoke($subject, $pattern)
     {
-        return false !== mb_stripos($subject, $pattern);
+        // On PHP 7.4, mb_stripos() warns about an empty or null pattern, stripos() does not
+        if ('' === (string) $pattern) {
+            return false !== stripos($subject, $pattern);
+        }
+
+        return false !== mb_stripos($subject, $pattern, 0, 'UTF-8');
     }
 }
