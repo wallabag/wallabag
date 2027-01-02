@@ -63,7 +63,7 @@ class InstapaperImport extends AbstractImport
 
         $entries = [];
         $handle = fopen($this->filepath, 'r');
-        while (false !== ($data = fgetcsv($handle, 10240))) {
+        while (false !== ($data = fgetcsv($handle, 0))) {
             if ([null] === $data || 'URL' === $data[0]) {
                 continue;
             }

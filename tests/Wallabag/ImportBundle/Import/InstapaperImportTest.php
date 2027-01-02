@@ -37,6 +37,32 @@ class InstapaperImportTest extends TestCase
         $this->assertSame('import.instapaper.description', $instapaperImport->getDescription());
     }
 
+    public function testImportKeepsLongCsvRecordIntact(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'csv-import-');
+        $this->assertIsString($file);
+
+        try {
+            $selection = str_repeat('a', 11000);
+            file_put_contents($file, "URL,Title,Selection,Folder\nhttps://example.test/first,First,{$selection},Unread\n");
+
+            $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\ProducerInterface::class);
+            $producer->expects($this->once())
+                ->method('publish')
+                ->with($this->callback(static function (string $message): bool {
+                    return 'https://example.test/first' === json_decode($message, true)['url'];
+                }));
+
+            $import = $this->getInstapaperImport();
+            $import->setFilepath($file);
+            $import->setProducer($producer);
+
+            $this->assertTrue($import->import());
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testImport()
     {
         $instapaperImport = $this->getInstapaperImport(false, 4);

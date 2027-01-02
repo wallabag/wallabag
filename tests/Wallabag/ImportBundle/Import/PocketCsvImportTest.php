@@ -62,6 +62,32 @@ class PocketCsvImportTest extends TestCase
         }
     }
 
+    public function testImportKeepsLongCsvRecordIntact(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'csv-import-');
+        $this->assertIsString($file);
+
+        try {
+            $title = str_repeat('a', 11000);
+            file_put_contents($file, "title,url,time_added,tags,status\n{$title},https://example.test/first,1600322788,,unread\n");
+
+            $producer = $this->createMock(\OldSound\RabbitMqBundle\RabbitMq\ProducerInterface::class);
+            $producer->expects($this->once())
+                ->method('publish')
+                ->with($this->callback(static function (string $message): bool {
+                    return 'https://example.test/first' === json_decode($message, true)['url'];
+                }));
+
+            $import = $this->getPocketCsvImport();
+            $import->setFilepath($file);
+            $import->setProducer($producer);
+
+            $this->assertTrue($import->import());
+        } finally {
+            unlink($file);
+        }
+    }
+
     public function testImport()
     {
         $pocketCsvImport = $this->getPocketCsvImport(false, 7);
