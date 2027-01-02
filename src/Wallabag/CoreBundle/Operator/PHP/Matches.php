@@ -16,6 +16,6 @@ class Matches
 {
     public function __invoke($subject, $pattern)
     {
-        return false !== stripos($subject, $pattern);
+        return false !== mb_stripos($subject, $pattern);
     }
 }
