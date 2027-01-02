@@ -89,7 +89,7 @@ class SiteConfig
                 throw new \InvalidArgumentException('Unknown property: "' . $propertyName . '"');
             }
 
-            $this->$propertyName = $propertyValue;
+            $this->{$propertyName} = $propertyValue;
         }
     }
 

@@ -12,9 +12,9 @@ final class UtilsTest extends TestCase
     {
         $words = array_fill(0, Utils::DEFAULT_WORDS_PER_MINUTE, 'word');
 
-        static::assertSame(1, Utils::getReadingTime('<p>' . implode('</p><p>', $words) . '</p>'));
-        static::assertSame(1, Utils::getReadingTime(implode('<br />', $words)));
-        static::assertSame(0, Utils::getReadingTime(implode('<em>x</em>', $words)));
+        self::assertSame(1, Utils::getReadingTime('<p>' . implode('</p><p>', $words) . '</p>'));
+        self::assertSame(1, Utils::getReadingTime(implode('<br />', $words)));
+        self::assertSame(0, Utils::getReadingTime(implode('<em>x</em>', $words)));
     }
 
     /**
@@ -22,7 +22,7 @@ final class UtilsTest extends TestCase
      */
     public function testCorrectWordsCountForDifferentLanguages($filename, $text, $expectedCount): void
     {
-        static::assertSame($expectedCount, Utils::getReadingTime($text), 'Reading time for: ' . $filename);
+        self::assertSame($expectedCount, Utils::getReadingTime($text), 'Reading time for: ' . $filename);
     }
 
     public static function examples(): array

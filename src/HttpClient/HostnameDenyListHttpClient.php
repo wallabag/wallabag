@@ -83,7 +83,7 @@ final class HostnameDenyListHttpClient implements HttpClientInterface, LoggerAwa
             throw new \TypeError(\sprintf('"%s()" expects parameter 1 to be an iterable of AsyncResponse objects, "%s" given.', __METHOD__, get_debug_type($responses)));
         }
 
-        return new ResponseStream(AsyncResponse::stream($responses, $timeout, static::class));
+        return new ResponseStream(AsyncResponse::stream($responses, $timeout, self::class));
     }
 
     public function withOptions(array $options): static

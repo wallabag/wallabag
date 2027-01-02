@@ -90,7 +90,7 @@ class ExportController extends AbstractController
 
                 $title = 'With annotations';
             } else {
-                $qb = $entryRepository->$methodBuilder($this->getUser()->getId());
+                $qb = $entryRepository->{$methodBuilder}($this->getUser()->getId());
             }
 
             // the filter form queries the languages of the user, only build it for filtered exports
