@@ -3,11 +3,11 @@
         <i class="grey-text text-darken-4 activator material-icons right">more_vert</i>
     {% endif %}
     {% if is_granted('VIEW', entry) %}
-        <a href="{{ path('view', {'id': entry.id, list: app.request.requestUri}) }}" title="{{ entry.title|striptags|e('html_attr') }}" class="card-title">
-            {{ entry.title|striptags|default('entry.default_title'|trans)|raw }}
+        <a href="{{ path('view', {'id': entry.id, list: app.request.requestUri}) }}" title="{{ entry.title|decodeEntities|e('html_attr') }}" class="card-title">
+            {{ entry.title|decodeEntities|default('entry.default_title'|trans) }}
         </a>
     {% else %}
-        {{ entry.title|striptags|default('entry.default_title'|trans)|raw }}
+        {{ entry.title|decodeEntities|default('entry.default_title'|trans) }}
     {% endif %}
 
     <div class="{{ subClass|default('original grey-text') }}">

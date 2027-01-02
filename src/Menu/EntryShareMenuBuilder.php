@@ -74,7 +74,7 @@ readonly class EntryShareMenuBuilder
             }
         }
 
-        $title = strip_tags((string) $entry->getTitle());
+        $title = html_entity_decode((string) $entry->getTitle(), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
         $url = rawurlencode($entry->getUrl());
 
         if ($this->settings->get('share_twitter')) {
