@@ -20,6 +20,8 @@ use Wallabag\UserBundle\Entity\User;
 
 class PocketHtmlImportTest extends TestCase
 {
+    use QueuedImportTrait;
+
     protected $user;
     protected $em;
     protected $logHandler;
@@ -247,6 +249,17 @@ class PocketHtmlImportTest extends TestCase
         $records = $this->logHandler->getRecords();
         $this->assertStringContainsString('Pocket HTML Import: user is not defined', $records[0]['message']);
         $this->assertSame('ERROR', $records[0]['level_name']);
+    }
+
+    /**
+     * @dataProvider markAsReadProvider
+     */
+    public function testQueuedMarkAsRead(bool $markAsRead): void
+    {
+        $states = $this->importThroughQueue(PocketHtmlImport::class, 'ril_export.html', $markAsRead);
+
+        $this->assertNotEmpty($states);
+        $this->assertNotContains(!$markAsRead, $states);
     }
 
     private function getPocketHtmlImport($unsetUser = false, $dispatched = 0)

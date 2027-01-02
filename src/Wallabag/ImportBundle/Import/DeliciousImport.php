@@ -110,7 +110,7 @@ class DeliciousImport extends AbstractImport
         $data = [
             'title' => $importedEntry['title'],
             'url' => $importedEntry['url'],
-            'is_archived' => $this->markAsRead,
+            'is_archived' => $this->markAsRead || ($importedEntry['is_archived'] ?? false),
             'is_starred' => false,
             'created_at' => $importedEntry['created'],
             'tags' => $importedEntry['tags'],
@@ -146,6 +146,8 @@ class DeliciousImport extends AbstractImport
      */
     protected function setEntryAsRead(array $importedEntry)
     {
+        $importedEntry['is_archived'] = 1;
+
         return $importedEntry;
     }
 }
