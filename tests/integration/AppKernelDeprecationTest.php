@@ -2,7 +2,6 @@
 
 namespace Wallabag\Tests\Integration;
 
-use Symfony\Bridge\PhpUnit\ExpectDeprecationTrait;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\Exception\EnvNotFoundException;
 use Symfony\Component\Filesystem\Filesystem;
@@ -12,8 +11,6 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 class AppKernelDeprecationTest extends KernelTestCase
 {
-    use ExpectDeprecationTrait;
-
     public function testDoesNotOverrideEnvironmentVariablesOutsideProd(): void
     {
         $filesystem = new Filesystem();
@@ -71,8 +68,6 @@ class AppKernelDeprecationTest extends KernelTestCase
             $filesystem->dumpFile($legacyParametersPath, $this->renderLegacyParametersFile('%kernel.project_dir%/var/legacy-parameters-deprecation-test.sqlite'));
             $filesystem->remove($this->getProdCachePath());
 
-            $this->expectDeprecation('Since wallabag/wallabag 2.x: Loading configuration from "app/config/parameters.yml" is deprecated and will be removed in wallabag 3.0. Configure wallabag with environment variables instead.');
-
             $kernel = $this->bootProdKernel();
             self::assertSame('test-secret', $kernel->getContainer()->getParameter('kernel.secret'));
             self::assertSame('Legacy test user agent', $_SERVER['WALLABAG_USER_AGENT']);
@@ -107,8 +102,6 @@ class AppKernelDeprecationTest extends KernelTestCase
         try {
             $filesystem->dumpFile($legacyParametersPath, $this->renderLegacyParametersFile($this->getTemporaryDatabasePath(), false));
             $filesystem->remove($this->getProdCachePath());
-
-            $this->expectDeprecation('Since wallabag/wallabag 2.x: Loading configuration from "app/config/parameters.yml" is deprecated and will be removed in wallabag 3.0. Configure wallabag with environment variables instead.');
 
             $kernel = $this->bootProdKernel();
             self::assertSame('Default user agent', $_SERVER['WALLABAG_USER_AGENT']);
@@ -185,7 +178,21 @@ class AppKernelDeprecationTest extends KernelTestCase
                 return $this->getProjectDir() . '/var/cache/legacy-parameters-test';
             }
         };
-        $kernel->boot();
+
+        $deprecations = [];
+        set_error_handler(static function (int $type, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+
+            return true;
+        }, \E_USER_DEPRECATED);
+
+        try {
+            $kernel->boot();
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertContains('Since wallabag/wallabag 2.x: Loading configuration from "app/config/parameters.yml" is deprecated and will be removed in wallabag 3.0. Configure wallabag with environment variables instead.', $deprecations);
 
         return $kernel;
     }
