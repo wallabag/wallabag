@@ -2,6 +2,8 @@
 
 namespace Wallabag\ImportBundle\Import;
 
+use Masterminds\HTML5;
+
 class ShaarliImport extends HtmlImport
 {
     protected $filepath;
@@ -40,6 +42,14 @@ class ShaarliImport extends HtmlImport
         }
 
         return true;
+    }
+
+    /**
+     * The <DT> tags of the export are never closed: libxml nests them and stops reading the file after 256 levels.
+     */
+    protected function loadDocument(): \DOMDocument
+    {
+        return (new HTML5())->loadHTMLFile($this->filepath);
     }
 
     /**

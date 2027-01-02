@@ -41,12 +41,8 @@ abstract class HtmlImport extends AbstractImport
             return false;
         }
 
-        $html = new \DOMDocument();
-
-        libxml_use_internal_errors(true);
-        $html->loadHTMLFile($this->filepath);
+        $html = $this->loadDocument();
         $hrefs = $html->getElementsByTagName('a');
-        libxml_use_internal_errors(false);
 
         if (0 === $hrefs->length) {
             $this->logger->error('Wallabag HTML: no entries in imported file');
@@ -128,6 +124,17 @@ abstract class HtmlImport extends AbstractImport
         ++$this->importedEntries;
 
         return $entry;
+    }
+
+    protected function loadDocument(): \DOMDocument
+    {
+        $html = new \DOMDocument();
+
+        libxml_use_internal_errors(true);
+        $html->loadHTMLFile($this->filepath);
+        libxml_use_internal_errors(false);
+
+        return $html;
     }
 
     /**

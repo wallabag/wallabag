@@ -90,6 +90,7 @@
         "laminas/laminas-code": "^4.7.1",
         "lcobucci/jwt": "4.1.5",
         "lexik/form-filter-bundle": "^7.0.3",
+        "masterminds/html5": "^2.10",
         "mgargano/simplehtmldom": "^1.5",
         "mnapoli/piwik-twig-extension": "^3.0",
         "nelmio/api-doc-bundle": "^4.11.1",
