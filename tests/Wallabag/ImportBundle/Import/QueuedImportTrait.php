@@ -5,6 +5,7 @@ namespace Tests\Wallabag\ImportBundle\Import;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\UnitOfWork;
 use OldSound\RabbitMqBundle\RabbitMq\ProducerInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Wallabag\CoreBundle\Helper\ContentProxy;
@@ -58,6 +59,7 @@ trait QueuedImportTrait
 
     /**
      * @param class-string<AbstractImport> $importClass
+     * @param (EntityManager&MockObject)|null $em
      */
     private function createImport(string $importClass, ?EntityManager $em = null): AbstractImport
     {
