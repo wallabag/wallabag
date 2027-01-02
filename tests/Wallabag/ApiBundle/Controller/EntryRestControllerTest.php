@@ -332,7 +332,7 @@ class EntryRestControllerTest extends WallabagApiTestCase
     /**
      * @dataProvider dataForSortedEntries
      */
-    public function testGetSortedEntries(string $sort, string $order, array $expectedTitles)
+    public function testGetSortedEntries(array $parameters, array $expectedTitles)
     {
         $em = $this->client->getContainer()->get(EntityManagerInterface::class);
 
@@ -350,25 +350,32 @@ class EntryRestControllerTest extends WallabagApiTestCase
             $em->flush();
         }
 
-        $this->client->request('GET', '/api/entries', [
-            'domain_name' => 'sorted.example.com',
-            'sort' => $sort,
-            'order' => $order,
-        ]);
+        $titles = [];
 
-        $this->assertSame(200, $this->client->getResponse()->getStatusCode());
+        foreach ([1, 2] as $page) {
+            $client = $this->createAuthorizedClient();
+            $client->request('GET', '/api/entries', $parameters + [
+                'domain_name' => 'sorted.example.com',
+                'page' => $page,
+                'perPage' => 2,
+            ]);
 
-        $content = json_decode($this->client->getResponse()->getContent(), true);
+            $this->assertSame(200, $client->getResponse()->getStatusCode());
 
-        $this->assertSame($expectedTitles, array_column($content['_embedded']['items'], 'title'));
+            $content = json_decode($client->getResponse()->getContent(), true);
+            $titles = array_merge($titles, array_column($content['_embedded']['items'], 'title'));
+        }
+
+        $this->assertSame($expectedTitles, $titles);
     }
 
     public static function dataForSortedEntries(): iterable
     {
-        yield 'most recent first' => ['created', 'desc', ['2021-06-04', '2021-06-03', '2021-06-02', '2021-06-01']];
-        yield 'oldest first' => ['created', 'asc', ['2021-06-01', '2021-06-02', '2021-06-03', '2021-06-04']];
-        yield 'same date, last saved first' => ['archived', 'desc', ['2021-06-02', '2021-06-04', '2021-06-01', '2021-06-03']];
-        yield 'same date, first saved first' => ['archived', 'asc', ['2021-06-03', '2021-06-01', '2021-06-04', '2021-06-02']];
+        yield 'most recent first by default' => [[], ['2021-06-04', '2021-06-03', '2021-06-02', '2021-06-01']];
+        yield 'most recent first' => [['sort' => 'created', 'order' => 'desc'], ['2021-06-04', '2021-06-03', '2021-06-02', '2021-06-01']];
+        yield 'oldest first' => [['sort' => 'created', 'order' => 'asc'], ['2021-06-01', '2021-06-02', '2021-06-03', '2021-06-04']];
+        yield 'same date, last saved first' => [['sort' => 'archived', 'order' => 'desc'], ['2021-06-02', '2021-06-04', '2021-06-01', '2021-06-03']];
+        yield 'same date, first saved first' => [['sort' => 'archived', 'order' => 'asc'], ['2021-06-03', '2021-06-01', '2021-06-04', '2021-06-02']];
     }
 
     public function testGetStarredEntriesWithBadSort()
