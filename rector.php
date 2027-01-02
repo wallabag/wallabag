@@ -2,6 +2,7 @@
 
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 
 return RectorConfig::configure()
@@ -23,6 +24,7 @@ return RectorConfig::configure()
         ],
     ])
     ->withRules([
+        RecastingRemovalRector::class,
         SimplifyIfReturnBoolRector::class,
     ])
     ->withPhpSets()

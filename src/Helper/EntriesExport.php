@@ -255,7 +255,7 @@ class EntriesExport
 
             try {
                 $book->addChapter($this->escapeXml($entry->getTitle()), "{$filename}.html", $chapter, true, EPub::EXTERNAL_REF_IGNORE);
-            } catch (\Error $e) {
+            } catch (\Error) {
                 $book->addChapter($this->escapeXml($entry->getTitle()), "{$filename}.html", $chapter, false, EPub::EXTERNAL_REF_IGNORE);
             }
         }
