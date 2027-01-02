@@ -21,10 +21,8 @@ class StringToListTransformer implements DataTransformerInterface
 
     /**
      * Transforms a list to a string.
-     *
-     * @return string
      */
-    public function transform($list)
+    public function transform($list): string
     {
         if (null === $list) {
             return '';
@@ -39,10 +37,8 @@ class StringToListTransformer implements DataTransformerInterface
 
     /**
      * Transforms a string to a list.
-     *
-     * @return array|null
      */
-    public function reverseTransform($string)
+    public function reverseTransform($string): ?array
     {
         if (null === $string) {
             return null;

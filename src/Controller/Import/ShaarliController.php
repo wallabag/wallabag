@@ -42,7 +42,7 @@ class ShaarliController extends HtmlController
         return $this->shaarliImport;
     }
 
-    protected function getImportTemplate()
+    protected function getImportTemplate(): string
     {
         return 'Import/Shaarli/index.html.twig';
     }

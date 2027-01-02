@@ -210,7 +210,7 @@ class Annotation
 
     #[VirtualProperty]
     #[SerializedName('annotator_schema_version')]
-    public function getVersion()
+    public function getVersion(): string
     {
         return 'v1.0';
     }

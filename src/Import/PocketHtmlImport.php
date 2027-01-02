@@ -8,27 +8,27 @@ class PocketHtmlImport extends HtmlImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Pocket HTML';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_pocket_html';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.pocket_html.description';
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('Pocket HTML Import: user is not defined');

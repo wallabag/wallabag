@@ -8,17 +8,17 @@ class PocketCsvImport extends AbstractFileImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Pocket CSV';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_pocket_csv';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.pocket_csv.description';
     }
@@ -30,12 +30,12 @@ class PocketCsvImport extends AbstractFileImport
         return $this;
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }
 
-    public function import()
+    public function import(): bool
     {
         if (!$this->user) {
             $this->logger->error('Pocket CSV Import: user is not defined');
@@ -141,7 +141,7 @@ class PocketCsvImport extends AbstractFileImport
         return $entry;
     }
 
-    protected function setEntryAsRead(array $importedEntry)
+    protected function setEntryAsRead(array $importedEntry): array
     {
         $importedEntry['is_archived'] = true;
 

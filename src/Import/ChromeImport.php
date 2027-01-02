@@ -6,22 +6,22 @@ class ChromeImport extends BrowserImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Chrome';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_chrome';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.chrome.description';
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['url']);
     }

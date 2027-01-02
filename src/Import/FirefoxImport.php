@@ -6,22 +6,22 @@ class FirefoxImport extends BrowserImport
 {
     protected $filepath;
 
-    public function getName()
+    public function getName(): string
     {
         return 'Firefox';
     }
 
-    public function getUrl()
+    public function getUrl(): string
     {
         return 'import_firefox';
     }
 
-    public function getDescription()
+    public function getDescription(): string
     {
         return 'import.firefox.description';
     }
 
-    public function validateEntry(array $importedEntry)
+    public function validateEntry(array $importedEntry): bool
     {
         return !empty($importedEntry['uri']);
     }

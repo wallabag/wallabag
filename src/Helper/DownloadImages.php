@@ -308,10 +308,8 @@ class DownloadImages
      *
      * @param int  $entryId      ID of the entry
      * @param bool $createFolder Should we create the folder for the given id?
-     *
-     * @return string
      */
-    public function getRelativePath($entryId, $createFolder = true)
+    public function getRelativePath($entryId, $createFolder = true): string
     {
         $hashId = hash('crc32', (string) $entryId);
         $relativePath = $hashId[0] . '/' . $hashId[1] . '/' . $hashId;

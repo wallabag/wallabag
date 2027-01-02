@@ -10,10 +10,8 @@ class RedisEntryConsumer extends AbstractConsumer implements Job
      * Handle one message by one message.
      *
      * @param string $job Content of the message (directly from Redis)
-     *
-     * @return bool
      */
-    public function manage($job)
+    public function manage($job): bool
     {
         return $this->handleMessage($job);
     }
@@ -26,7 +24,7 @@ class RedisEntryConsumer extends AbstractConsumer implements Job
      *
      * @return false
      */
-    public function isStopJob($job)
+    public function isStopJob($job): bool
     {
         return false;
     }
@@ -39,7 +37,7 @@ class RedisEntryConsumer extends AbstractConsumer implements Job
      *
      * @return true
      */
-    public function isMyJob($job)
+    public function isMyJob($job): bool
     {
         return true;
     }

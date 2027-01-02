@@ -17,7 +17,7 @@ readonly class GrabySiteConfigBuilder implements SiteConfigBuilder
     ) {
     }
 
-    public function buildForHost($host)
+    public function buildForHost($host): false|SiteConfig
     {
         $user = $this->getUser();
 
