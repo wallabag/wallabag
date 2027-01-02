@@ -47,8 +47,8 @@ final class EntriesExportEpubTest extends TestCase
             '',
             $tokenStorage,
             $cleaner,
-            $this->createMock(InstanceImageLocator::class),
-            $this->createMock(DownloadImages::class),
+            $this->createStub(InstanceImageLocator::class),
+            $this->createStub(DownloadImages::class),
         );
 
         $response = $export->setEntries([$entry])->exportAs('epub');

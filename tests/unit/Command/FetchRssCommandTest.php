@@ -67,7 +67,7 @@ final class FetchRssCommandTest extends TestCase
 
             return 0;
         });
-        $tester = new CommandTester(new FetchRssCommand($feeds, $fetcher, $this->createMock(EntityManagerInterface::class), $tokens, $browser, new NullLogger()));
+        $tester = new CommandTester(new FetchRssCommand($feeds, $fetcher, $this->createStub(EntityManagerInterface::class), $tokens, $browser, new NullLogger()));
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         self::assertNull($tokens->getToken());

@@ -51,8 +51,8 @@ final class ExportMenuBuilderTest extends TestCase
     {
         $builder = new ExportMenuBuilder(
             new MenuFactory(),
-            $this->createMock(AuthorizationCheckerInterface::class),
-            $this->createMock(Config::class),
+            $this->createStub(AuthorizationCheckerInterface::class),
+            $this->createStub(Config::class),
         );
 
         $this->expectException(\InvalidArgumentException::class);
@@ -65,8 +65,8 @@ final class ExportMenuBuilderTest extends TestCase
     {
         $builder = new ExportMenuBuilder(
             new MenuFactory(),
-            $this->createMock(AuthorizationCheckerInterface::class),
-            $this->createMock(Config::class),
+            $this->createStub(AuthorizationCheckerInterface::class),
+            $this->createStub(Config::class),
         );
 
         $this->expectException(\InvalidArgumentException::class);

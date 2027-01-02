@@ -76,7 +76,7 @@ final class EntryActionsMenuBuilderTest extends TestCase
     {
         $builder = new EntryActionsMenuBuilder(
             new MenuFactory(),
-            $this->createMock(AuthorizationCheckerInterface::class),
+            $this->createStub(AuthorizationCheckerInterface::class),
         );
 
         $this->expectException(\InvalidArgumentException::class);
