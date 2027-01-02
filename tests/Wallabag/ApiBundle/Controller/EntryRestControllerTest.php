@@ -329,6 +329,55 @@ class EntryRestControllerTest extends WallabagApiTestCase
         $this->assertSame(2, $content['limit']);
     }
 
+    /**
+     * @dataProvider dataForSortedEntries
+     */
+    public function testGetSortedEntries(array $parameters, array $expectedTitles)
+    {
+        $em = $this->client->getContainer()->get(EntityManagerInterface::class);
+
+        // an import can save the entries in any order, and archive a lot of them at the same time
+        foreach (['2021-06-03', '2021-06-01', '2021-06-04', '2021-06-02'] as $createdAt) {
+            $entry = new Entry($this->user);
+            $entry->setUrl('http://sorted.example.com/' . $createdAt);
+            $entry->setTitle($createdAt);
+            $entry->setDomainName('sorted.example.com');
+            $entry->setCreatedAt(new \DateTime($createdAt));
+            $entry->setArchived(true);
+            $entry->setArchivedAt(new \DateTime('2021-06-05'));
+
+            $em->persist($entry);
+            $em->flush();
+        }
+
+        $titles = [];
+
+        foreach ([1, 2] as $page) {
+            $client = $this->createAuthorizedClient();
+            $client->request('GET', '/api/entries', $parameters + [
+                'domain_name' => 'sorted.example.com',
+                'page' => $page,
+                'perPage' => 2,
+            ]);
+
+            $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+            $content = json_decode($client->getResponse()->getContent(), true);
+            $titles = array_merge($titles, array_column($content['_embedded']['items'], 'title'));
+        }
+
+        $this->assertSame($expectedTitles, $titles);
+    }
+
+    public static function dataForSortedEntries(): iterable
+    {
+        yield 'most recent first by default' => [[], ['2021-06-04', '2021-06-03', '2021-06-02', '2021-06-01']];
+        yield 'most recent first' => [['sort' => 'created', 'order' => 'desc'], ['2021-06-04', '2021-06-03', '2021-06-02', '2021-06-01']];
+        yield 'oldest first' => [['sort' => 'created', 'order' => 'asc'], ['2021-06-01', '2021-06-02', '2021-06-03', '2021-06-04']];
+        yield 'same date, last saved first' => [['sort' => 'archived', 'order' => 'desc'], ['2021-06-02', '2021-06-04', '2021-06-01', '2021-06-03']];
+        yield 'same date, first saved first' => [['sort' => 'archived', 'order' => 'asc'], ['2021-06-03', '2021-06-01', '2021-06-04', '2021-06-02']];
+    }
+
     public function testGetStarredEntriesWithBadSort()
     {
         $this->client->request('GET', '/api/entries', ['starred' => 1, 'sort' => 'updated', 'order' => 'unknown']);
